@@ -379,7 +379,7 @@
     "tests/voice-and-talk-contract.test.mjs": "4029b20acea02ea7ddd4e03b89acfff77f878b66c087771b9a8064311e3eaf09",
     "src/components/AgentTriggers.astro": "ed1deca600e76a6d2e1762fb1313d034953230b766082d2058e2f453be848fbb",
     "src/lib/agent-triggers.mjs": "289e00f21c89f9521296e64f384fd580737578f7626b6ed3ca05d2941822141b",
-    "src/lib/agent-triggers-ui.mjs": "966c0aa625e20c4f570750d69af83632988d048c2b246eb93b00acb97bd89149",
+    "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
     "tests/agent-triggers.test.mjs": "330486fc198e42cdbfe89972c579c98f8b08901d8b5586f30ec9da74bd48925f",
     "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
     "docs/agent-triggers.md": "e30ec6bd06916cc8a54907f7612756617f58af6afa223704431d56e1b5229d4d",
@@ -7013,6 +7013,17 @@
         {
           "path": "src-tauri/Cargo.lock",
           "sha256": "4fcbf2b7282c9d8d1aa645a75bb5bfe651e788cb15df95328bc1090f58dbd438"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "summary": "Report trigger list reload failures after a confirmed write.",
+      "files": [
+        {
+          "path": "src/lib/agent-triggers-ui.mjs",
+          "previous_sha256": "966c0aa625e20c4f570750d69af83632988d048c2b246eb93b00acb97bd89149",
+          "sha256": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595"
         }
       ]
     }

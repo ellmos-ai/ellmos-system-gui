@@ -31,7 +31,7 @@ export function mountAgentTriggers(panel, client = createTriggerClient()) {
     field('enabled').checked = value?.enabled || false;
     form.hidden = false;
   }
-  async function refresh() {
+  async function refresh(confirmation = '') {
     const own = ++epoch;
     try {
       const values = await client.list();
@@ -45,7 +45,7 @@ export function mountAgentTriggers(panel, client = createTriggerClient()) {
         for (const [label, action] of [['Bearbeiten', () => edit(value)], ['Löschen', async () => {
           if (!available || busy) return;
           setBusy(true);
-          try { await client.remove(value); await refresh(); message('Definition gelöscht. Laufhistorie bleibt erhalten.'); }
+          try { await client.remove(value); await refresh('Definition gelöscht. Laufhistorie bleibt erhalten.'); }
           catch (error) { message(error.message); }
           finally { setBusy(false); }
         }]]) {
@@ -54,12 +54,18 @@ export function mountAgentTriggers(panel, client = createTriggerClient()) {
         }
         list.append(row);
       }
-      message(formatTriggerStatus(values.filter(v => !v.deleted).length));
-    } catch (error) { if (own !== epoch) return; available = false; list.replaceChildren(); message(error.message); }
+      message(confirmation || formatTriggerStatus(values.filter(v => !v.deleted).length));
+    } catch (error) {
+      if (own !== epoch) return;
+      available = false;
+      list.replaceChildren();
+      const listError = `Startregeln konnten nicht neu geladen werden. ${error.message}`;
+      message(confirmation ? `${confirmation} ${listError}` : listError);
+    }
     find('new').disabled = !available;
   }
   find('new').addEventListener('click', () => { if (available && !busy) edit(null); });
-  find('refresh').addEventListener('click', refresh);
+  find('refresh').addEventListener('click', () => refresh());
   find('cancel').addEventListener('click', () => { if (!busy) { form.hidden = true; snapshot = null; } });
   field('kind').addEventListener('change', () => {
     const examples = {once: {kind: 'once', at: ''}, daily: {kind: 'daily', time: '09:00', timezone: 'Europe/Berlin'}, interval: {kind: 'interval', seconds: 3600}, cron: {kind: 'cron', expression: '0 9 * * 1', timezone: 'Europe/Berlin'}, event: {kind: 'event', event_type: 'task.accepted'}};
@@ -73,7 +79,9 @@ export function mountAgentTriggers(panel, client = createTriggerClient()) {
       if (changes.schedule.kind !== field('kind').value) throw new Error('Auslöser und Zeitplan stimmen nicht überein.');
       if (snapshot) await client.update(snapshot, changes);
       else await client.create({id: field('id').value.trim(), ...changes});
-      form.hidden = true; snapshot = null; await refresh(); message('Definition unabhängig bestätigt. Kein Worker gestartet.');
+      form.hidden = true;
+      snapshot = null;
+      await refresh('Definition unabhängig bestätigt. Kein Worker gestartet.');
     } catch (error) { message(error.message); }
     finally { setBusy(false); }
   });
