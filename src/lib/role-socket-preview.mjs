@@ -46,8 +46,13 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const heading = element(document, 'div');
     Object.assign(heading.style, {display: 'flex', justifyContent: 'space-between', gap: '0.4rem'});
     const title = element(document, 'strong', text(template.label, text(template.role_id, 'Rolle')));
-    const badge = element(document, 'span', template.source === 'module_manifest_role'
-      ? '📦 ' + text(template.module_id) : '🧭 ' + text(template.tier, 'role'));
+    const moduleId = text(template.module_id);
+    const source = isModuleRole(template)
+      ? (moduleId ? 'Modulrolle: ' + moduleId : 'Modulrolle')
+      : template.source === 'ocean_role_socket_catalog'
+        ? 'Ocean-Rollenkatalog'
+        : text(template.tier, 'Rolle');
+    const badge = element(document, 'span', source);
     badge.className = 'studio-state';
     heading.append(title, badge);
 
