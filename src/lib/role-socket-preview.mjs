@@ -101,6 +101,8 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   };
   const count = document.getElementById('ocean-module-role-count');
   if (count) count.textContent = '';
+  container.replaceChildren();
+  if (more) more.hidden = true;
   select.addEventListener('change', render);
   source?.addEventListener('change', () => {
     limit = PAGE_SIZE;
@@ -123,9 +125,14 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   try {
     const response = await fetcher('/api/agenten/library');
     if (response.ok) {
-      catalogue = await response.json();
-      const roles = countModuleRoles(catalogue);
-      if (count && roles !== null) count.textContent = roles + ' ';
+      const payload = await response.json();
+      const roles = countModuleRoles(payload);
+      if (roles === null) {
+        if (status) status.textContent = 'Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.';
+        return;
+      }
+      catalogue = payload;
+      if (count) count.textContent = roles + ' ';
       render();
     } else if (status) {
       status.textContent = `Rollenkatalog nicht bestätigt (HTTP ${response.status}).`;

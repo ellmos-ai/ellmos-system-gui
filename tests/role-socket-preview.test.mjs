@@ -169,9 +169,15 @@ test('the heading shows the counted number, and no number when the catalogue is 
   await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({templates: [{source: 'module_manifest_role'}, {source: 'module_manifest_role'}, {source: 'module_manifest_role'}]})}));
   assert.equal(count.textContent, '3 ');
   const none = new Element('span'); none.textContent = 'x';
-  f.document.getElementById = id => ({'ocean-role-socket-list': f.container, 'ocean-socket-provider-select': f.select, 'ocean-module-role-count': none})[id];
+  const status = new Element('p');
+  f.document.getElementById = id => ({'ocean-role-socket-list': f.container, 'ocean-socket-provider-select': f.select, 'ocean-module-role-count': none, 'ocean-role-socket-status': status})[id];
   await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({})}));
   assert.equal(none.textContent, '');
+  assert.equal(f.container.children.length, 0);
+  assert.match(status.textContent, /Rollenliste fehlt oder ist ungültig/);
+  await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({templates: []})}));
+  assert.equal(none.textContent, '0 ');
+  assert.equal(status.textContent, '0 passende Rollen im Katalog.');
   await mountRoleSocketPreview(f.document, async () => { throw Error('offline'); });
   assert.equal(none.textContent, '');
   const page = readFileSync(new URL('../src/pages/agenten/blueprints.astro', import.meta.url), 'utf8');
