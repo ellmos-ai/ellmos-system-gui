@@ -124,8 +124,45 @@ import BachLayout from "../../layouts/BachLayout.astro";
         <article class="lifecycle-step"><span class="step-number">04</span><div><strong>Entfernen</strong><p>Abhängigkeiten und Datenerhalt prüfen</p></div><span class="step-state">Noch nicht verbunden</span></article>
         <article class="lifecycle-step"><span class="step-number">05</span><div><strong>Ergebnis prüfen</strong><p>Änderung belegen und bei Bedarf zurückrollen</p></div><span class="step-state">Noch nicht verbunden</span></article>
       </div>
+      <form id="onboarding-preview" class="action-row">
+        <fieldset disabled>
+          <legend>Einrichtungsvorschau</legend>
+          <label for="onboarding-edition">Edition</label>
+          <select id="onboarding-edition" name="edition">
+            <option value="ocean">Ocean</option><option value="bach">BACH</option>
+          </select>
+          <label for="onboarding-step">Stufe</label>
+          <select id="onboarding-step" name="step">
+            <option value="all">Alle vier Stufen</option>
+            <option value="1">Modelle und Zugänge</option>
+            <option value="2">System-MCPs und Berechtigungen</option>
+            <option value="3">Kommunikationskanäle</option>
+            <option value="4">Erweiterungen</option>
+          </select>
+          <label for="onboarding-extent">Installationsumfang (Stufe 4)</label>
+          <select id="onboarding-extent" name="extent">
+            <option value="rinnsal">Rinnsal</option>
+            <option value="bach" selected>BACH</option>
+            <option value="meer">Meer</option>
+          </select>
+          <label for="onboarding-tier">Autorisierungsprofil (Stufe 4)</label>
+          <select id="onboarding-tier" name="tier">
+            <option value="full-ocean">Full Ocean</option>
+            <option value="ocean-dev">Ocean Dev</option>
+            <option value="ocean-admin">Ocean Admin</option>
+          </select>
+          <button type="submit" class="btn">Einrichtungsplan laden</button>
+        </fieldset>
+      </form>
+      <p id="onboarding-preview-status" role="status"></p>
+      <ul id="onboarding-preview-stages"></ul>
+      <form id="installer-preview" class="action-row">
+        <label for="installer-profile">Installer-Profil-ID</label>
+        <input id="installer-profile" name="profile" required maxlength="80" pattern="[a-z][a-z0-9\-]{0,79}" disabled />
+        <button type="submit" class="btn" disabled>Profilvorschau laden</button>
+      </form>
+      <p id="installer-preview-status" role="status">Systemanbindung wird geprüft.</p>
       <div class="action-row" aria-describedby="lifecycle-reason">
-        <button type="button" class="btn" disabled title="Der Installationsdienst ist noch nicht verbunden">Planvorschau</button>
         <button type="button" class="btn btn-primary" disabled title="Der Installationsdienst ist noch nicht verbunden">Installieren oder aktualisieren</button>
         <button type="button" class="btn btn-danger" disabled title="Der Installationsdienst ist noch nicht verbunden">Entfernen</button>
       </div>
