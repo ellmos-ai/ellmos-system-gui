@@ -121,7 +121,11 @@ def run_signed_update(source, scratch, version):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            env = {**os.environ, "OCEAN_SIGNED_UPDATE_FIXTURE": str(scratch)}
+            env = {
+                **os.environ,
+                "OCEAN_SIGNED_UPDATE_FIXTURE": str(scratch),
+                "OCEAN_SIGNED_UPDATE_VERSION": version,
+            }
             if os.name == "nt":
                 temp = scratch / "temp"
                 temp.mkdir()

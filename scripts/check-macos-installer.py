@@ -177,10 +177,16 @@ def verify_signed_update(directory, current, previous, applications, scratch, ho
     proof = run_signed_update(source, scratch, current.version)
     proof["archive_sha256"] = proof.pop("package_sha256")
     verify_bundle(old_app, current)
+    new_path = applications / current.app_name
+    require(not new_path.exists() and not new_path.is_symlink(),
+            "Signed update created a second application bundle")
+    installed_sha = digest(old_app / current.entry_point)
     updated_window = start(old_app, current, home, probe)
     remove(old_app, applications)
     require(digest(marker) == marker_sha, "User file changed during signed update")
     return {"previous_start": old_window, "updated_start": updated_window,
+            "installed_bundle_name": old_app.name, "installed_version": current.version,
+            "installed_binary_sha256": installed_sha,
             **proof, "synthetic_user_file_preserved": True}
 
 

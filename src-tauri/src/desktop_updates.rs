@@ -328,7 +328,8 @@ mod tests {
                 .unwrap()
                 .unwrap();
             assert_eq!(update.current_version, previous_version);
-            assert_eq!(update.version, "0.2.40");
+            let expected_version = std::env::var("OCEAN_SIGNED_UPDATE_VERSION").unwrap();
+            assert_eq!(update.version, expected_version);
             #[cfg(windows)]
             {
                 // NSIS runs as a separate process and the updater exits this test process

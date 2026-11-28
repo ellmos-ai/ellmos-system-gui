@@ -103,10 +103,11 @@ function Close-TestDesktop($Process) {
 }
 
 function Test-SignedNsisUpdate($Installer, $InstallerHash, $PayloadHash, $Version, $RegistrationKey, $ProfileSamples) {
-    if ((Test-Path -LiteralPath $RegistrationKey) -or $Version -cne '0.2.40') {
-        throw 'Expected a clean registration and the 0.2.40 update candidate.'
-    }
     $baselineVersion = '0.2.39'
+    if ((Test-Path -LiteralPath $RegistrationKey) -or
+        $Version -cnotmatch '^\d+\.\d+\.\d+$' -or [version]$Version -le [version]$baselineVersion) {
+        throw "Expected a clean registration and an update candidate newer than $baselineVersion."
+    }
     $fixture = Join-Path $env:RUNNER_TEMP ('ocean-signed-nsis-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $fixture | Out-Null
     $baselineConfig = Join-Path $fixture 'baseline.json'
