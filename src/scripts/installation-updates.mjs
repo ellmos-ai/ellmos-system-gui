@@ -28,6 +28,112 @@ if (root) {
     refresh: document.querySelector('#install-refresh'),
   };
   let viewSources = [];
+  const previewForm = root.querySelector('#installer-preview');
+  const profileInput = root.querySelector('#installer-profile');
+  const previewButton = previewForm.querySelector('button');
+  const previewStatus = root.querySelector('#installer-preview-status');
+  const onboardingForm = root.querySelector('#onboarding-preview');
+  const onboardingControls = onboardingForm.querySelector('fieldset');
+  const onboardingStatus = root.querySelector('#onboarding-preview-status');
+  const onboardingStages = root.querySelector('#onboarding-preview-stages');
+  let onboardingAvailable = false;
+  let onboardingLoading = false;
+
+  onboardingForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!onboardingAvailable || onboardingLoading) return;
+    const params = new URLSearchParams(new FormData(onboardingForm));
+    onboardingLoading = true;
+    onboardingControls.disabled = true;
+    onboardingStages.replaceChildren();
+    setText(onboardingStatus, 'Einrichtungsplan wird geladen …');
+    try {
+      const plan = await requestJson(`/api/installer/onboarding/preview?${params}`);
+      if (plan?.schema !== 'ellmos.installer.onboarding.v1'
+          || plan.branding?.edition !== params.get('edition') || !Array.isArray(plan.stages)) {
+        throw new Error('onboarding contract mismatch');
+      }
+      const selected = plan.stages.filter((stage) => stage?.selected_for_run === true);
+      if (selected.length !== (params.get('step') === 'all' ? 4 : 1)
+          || selected.some((stage) => typeof stage.title_de !== 'string')) {
+        throw new Error('invalid onboarding stages');
+      }
+      if (['all', '4'].includes(params.get('step'))) {
+        const scope = selected.find((stage) => stage.stage_id === 'extensions_plugins_mcps_skills');
+        if (scope?.extent_profile !== params.get('extent') || scope?.authorization_tier !== params.get('tier')) {
+          setText(onboardingStatus, 'Das Backend hat den gewählten Umfang oder das Profil nicht bestätigt.');
+          return;
+        }
+      }
+      for (const stage of selected) {
+        const li = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = safeText(stage.title_de, 'Einrichtungsstufe');
+        li.append(title);
+        const options = stage.providers ?? stage.system_mcps ?? stage.channels;
+        const labels = Array.isArray(options)
+          ? options.slice(0, 20).map((option) => safeText(option?.label, '')).filter(Boolean)
+          : [];
+        if (stage.stage_id === 'extensions_plugins_mcps_skills') {
+          const profile = safeText(stage.extent_profile, '');
+          const tier = safeText(stage.authorization_tier, '');
+          if (profile) labels.push('Umfang: ' + profile);
+          if (tier) labels.push('Profil: ' + tier);
+        }
+        if (labels.length) {
+          const detail = document.createElement('p');
+          detail.textContent = labels.join(' · ');
+          li.append(detail);
+        }
+        onboardingStages.append(li);
+      }
+      setText(onboardingStatus, 'Vorschau geladen. Einstellungen werden beim Laden nicht angewendet.');
+    } catch (error) {
+      setText(onboardingStatus, [401, 403].includes(error.status)
+        ? 'Für den Einrichtungsplan ist eine Geräteanmeldung erforderlich.'
+        : 'Der Einrichtungsplan konnte nicht geladen werden.');
+    } finally {
+      onboardingLoading = false;
+      onboardingControls.disabled = !onboardingAvailable;
+    }
+  });
+  let previewAvailable = false;
+  let previewInFlight = false;
+
+  const previewLabels = {
+    ready: 'Profilvorschau verfügbar',
+    awaiting_audit: 'Entwurf verfügbar, Audit steht aus',
+    unavailable: 'Profilvorschau nicht verfügbar',
+  };
+
+  previewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const profile = profileInput.value.trim();
+    if (!previewAvailable || previewInFlight || !/^[a-z][a-z0-9-]{0,79}$/.test(profile)) return;
+    previewInFlight = true;
+    previewButton.disabled = true;
+    profileInput.disabled = true;
+    setText(previewStatus, 'Profilvorschau wird geladen …');
+    try {
+      const result = await requestJson(`/api/installer/profiles/${profile}/preview`);
+      if (result?.schema !== 'bach.installer.profile-preview.v1' || result.profile_id !== profile
+          || result.apply_allowed !== false || result.deployable !== false
+          || !Object.hasOwn(previewLabels, result.status)) {
+        throw new Error('preview contract mismatch');
+      }
+      const reason = /^[a-z][a-z0-9_]{0,95}$/.test(result.reason_code ?? '') ? ` (${result.reason_code})` : '';
+      const count = Array.isArray(result.component_refs) ? ` · ${result.component_refs.length} Komponenten` : '';
+      setText(previewStatus, `${profile} · ${previewLabels[result.status]}${count}${reason}`);
+    } catch (error) {
+      setText(previewStatus, [401, 403].includes(error.status)
+        ? 'Für die Profilvorschau ist eine Geräteanmeldung erforderlich.'
+        : 'Die Profilvorschau konnte nicht geladen werden.');
+    } finally {
+      previewInFlight = false;
+      previewButton.disabled = !previewAvailable;
+      profileInput.disabled = !previewAvailable;
+    }
+  });
 
   async function requestJson(url) {
     const response = await fetch(url, {
@@ -66,6 +172,22 @@ if (root) {
   }
 
   function setLifecycle(capabilities) {
+    onboardingAvailable = hasAdvertisedReadRoute(capabilities, '/api/installer/onboarding/preview');
+    onboardingControls.disabled = !onboardingAvailable || onboardingLoading;
+    if (!onboardingAvailable) {
+      onboardingStages.replaceChildren();
+      setText(onboardingStatus, 'Dieses Backend bietet keinen Einrichtungsplan an.');
+    } else if (!onboardingLoading) {
+      setText(onboardingStatus, 'Wähle eine Edition und die Stufen für die Vorschau.');
+    }
+    previewAvailable = hasAdvertisedReadRoute(capabilities, '/api/installer/profiles/{profile_id}/preview');
+    profileInput.disabled = !previewAvailable || previewInFlight;
+    previewButton.disabled = !previewAvailable || previewInFlight;
+    if (!previewInFlight) {
+      setText(previewStatus, previewAvailable
+        ? 'Gib die ID eines im Backend konfigurierten Profils ein.'
+        : 'Dieses Backend bietet keine Profilvorschau an.');
+    }
     const state = installerActionState(capabilities);
     setText(elements.lifecycleBadge, state.enabled ? 'Installationsdienst verbunden' : 'Installationsdienst noch nicht verbunden');
     setText(elements.lifecycleReason, state.enabled

@@ -125,13 +125,17 @@ function initializeStudio() {
     if(showTeams) { renderTeams(); return; }
     const query=$("studio-search").value.toLocaleLowerCase("de"),kind=$("studio-kind").value;
     const items=(state.library==="templates"?templates:custom).filter(bp=>(!kind||bp.kind===kind)&&
-      [bp.title,bp.name,bp.description,bp.persona_role].join(" ").toLocaleLowerCase("de").includes(query));
+      [bp.title,bp.name,bp.description,bp.persona_role,bp.module_id].join(" ").toLocaleLowerCase("de").includes(query));
     $("studio-grid").innerHTML=items.map(bp=>{
       const id=Number(bp.id), slot=bp.instance, canExecute=["agent","role"].includes(bp.kind);
       const image=canExecute?'<span data-portrait-blueprint="'+id+'"></span>':'<span data-symbol-blueprint="'+id+'"></span>';
       const model=slot?.model||bp.contractus?.execution?.model;
+      const roleSource = bp.role_source === "module_manifest_role" && typeof bp.module_id === "string" && bp.module_id
+        ? "Modulrolle: " + bp.module_id
+        : bp.role_source === "ocean_role_socket_catalog" ? "Ocean-Rollenkatalog" : "";
       return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top">'+image+'<span class="studio-state" data-running="'+String(slot?.running===true)+'">'+escapeHtml(blueprintState(bp))+'</span></div>'+
-        '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3><p>'+escapeHtml(bp.description||bp.persona_role||labels[bp.kind])+'</p></div>'+
+        '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3><p>'+escapeHtml(bp.description||bp.persona_role||labels[bp.kind])+'</p>'+
+        (roleSource?'<p class="studio-note">'+escapeHtml(roleSource)+'</p>':"")+'</div>'+
         '<div class="studio-card-details"><span>'+escapeHtml(labels[bp.kind]||bp.kind)+'</span><span>· Version '+escapeHtml(bp.version)+'</span>'+(model?'<span>· '+escapeHtml(model)+'</span>':"")+'</div>'+
         '<div class="studio-card-actions"><button class="btn" data-revisions="'+id+'">Versionen</button><button class="btn" data-copy="'+id+'">'+(bp.is_template?"Kopie erstellen":"Duplizieren")+'</button>'+
         (!bp.is_template?'<button class="btn" data-edit="'+id+'">Bearbeiten</button>':"")+

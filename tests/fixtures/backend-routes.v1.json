@@ -196,6 +196,8 @@
     "GET /api/inbox/rules",
     "GET /api/inbox/status",
     "GET /api/inbox/unsorted",
+    "GET /api/installer/onboarding/preview",
+    "GET /api/installer/profiles/{}/preview",
     "GET /api/learning/hermes/candidates",
     "GET /api/learning/hermes/candidates/{}",
     "GET /api/learning/hermes/stats",

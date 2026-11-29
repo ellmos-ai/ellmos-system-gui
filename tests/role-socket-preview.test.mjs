@@ -62,7 +62,7 @@ test('normal preview preserves module badge, prompt, socket and selected provide
   const f = fixture();
   renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
   assert.equal(f.container.children.length, 1);
-  assert.equal(f.container.textContent, 'Entwicklung📦 examplePrompt: roles/developer.mdModell-Profil specialist → opus');
+  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt: roles/developer.mdModell-Profil specialist → opus');
   const codes = nodes(f.container).filter(node => node.tagName === 'code');
   assert.deepEqual(codes.map(node => node.textContent), ['roles/developer.md','specialist']);
   assertStaticElements(f.container);
@@ -93,11 +93,11 @@ for (const field of ['label','role_id','prompt','module_id','tier','socket_id','
 }
 
 test('semantic routes, role badges and the first twelve cards are rendered by default', () => {
-  const f = fixture(), data = catalogue({source:'role_catalogue', tier:'coordinator', semantic_route:'research-umbrella'});
+  const f = fixture(), data = catalogue({source:'ocean_role_socket_catalog', tier:'coordinator', semantic_route:'research-umbrella'});
   data.templates = Array.from({length:15}, (_, index) => ({...data.templates[0], label:'Role ' + index}));
   renderRoleSocketPreview(f.document, f.container, data, 'missing-provider');
   assert.equal(f.container.children.length, 12);
-  assert.match(f.container.children[0].textContent, /Role 0🧭 coordinatorUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
+  assert.match(f.container.children[0].textContent, /Role 0Ocean-RollenkatalogUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
   assertStaticElements(f.container);
 });
 
@@ -140,7 +140,7 @@ test('malformed metadata cannot supply conversion hooks, tags or provider attrib
   const f = fixture(), data = catalogue({label:{toString(){throw Error('must not coerce');}},
     role_id:'fallback role', prompt:[], socket_id:{}, module_id:null});
   renderRoleSocketPreview(f.document, f.container, data, 'claude');
-  assert.equal(f.container.textContent, 'fallback role📦 Prompt: SKILL.mdModell-Profil domain_specialist → Keine Modellbindung');
+  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt: SKILL.mdModell-Profil domain_specialist → Keine Modellbindung');
   assertStaticElements(f.container);
 });
 
@@ -169,9 +169,15 @@ test('the heading shows the counted number, and no number when the catalogue is 
   await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({templates: [{source: 'module_manifest_role'}, {source: 'module_manifest_role'}, {source: 'module_manifest_role'}]})}));
   assert.equal(count.textContent, '3 ');
   const none = new Element('span'); none.textContent = 'x';
-  f.document.getElementById = id => ({'ocean-role-socket-list': f.container, 'ocean-socket-provider-select': f.select, 'ocean-module-role-count': none})[id];
+  const status = new Element('p');
+  f.document.getElementById = id => ({'ocean-role-socket-list': f.container, 'ocean-socket-provider-select': f.select, 'ocean-module-role-count': none, 'ocean-role-socket-status': status})[id];
   await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({})}));
   assert.equal(none.textContent, '');
+  assert.equal(f.container.children.length, 0);
+  assert.match(status.textContent, /Rollenliste fehlt oder ist ungültig/);
+  await mountRoleSocketPreview(f.document, async () => ({ok: true, json: async () => ({templates: []})}));
+  assert.equal(none.textContent, '0 ');
+  assert.equal(status.textContent, '0 passende Rollen im Katalog.');
   await mountRoleSocketPreview(f.document, async () => { throw Error('offline'); });
   assert.equal(none.textContent, '');
   const page = readFileSync(new URL('../src/pages/agenten/blueprints.astro', import.meta.url), 'utf8');

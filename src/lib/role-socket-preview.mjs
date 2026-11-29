@@ -46,8 +46,13 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const heading = element(document, 'div');
     Object.assign(heading.style, {display: 'flex', justifyContent: 'space-between', gap: '0.4rem'});
     const title = element(document, 'strong', text(template.label, text(template.role_id, 'Rolle')));
-    const badge = element(document, 'span', template.source === 'module_manifest_role'
-      ? '📦 ' + text(template.module_id) : '🧭 ' + text(template.tier, 'role'));
+    const moduleId = text(template.module_id);
+    const source = isModuleRole(template)
+      ? (moduleId ? 'Modulrolle: ' + moduleId : 'Modulrolle')
+      : template.source === 'ocean_role_socket_catalog'
+        ? 'Ocean-Rollenkatalog'
+        : text(template.tier, 'Rolle');
+    const badge = element(document, 'span', source);
     badge.className = 'studio-state';
     heading.append(title, badge);
 
@@ -96,6 +101,8 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   };
   const count = document.getElementById('ocean-module-role-count');
   if (count) count.textContent = '';
+  container.replaceChildren();
+  if (more) more.hidden = true;
   select.addEventListener('change', render);
   source?.addEventListener('change', () => {
     limit = PAGE_SIZE;
@@ -118,9 +125,14 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   try {
     const response = await fetcher('/api/agenten/library');
     if (response.ok) {
-      catalogue = await response.json();
-      const roles = countModuleRoles(catalogue);
-      if (count && roles !== null) count.textContent = roles + ' ';
+      const payload = await response.json();
+      const roles = countModuleRoles(payload);
+      if (roles === null) {
+        if (status) status.textContent = 'Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.';
+        return;
+      }
+      catalogue = payload;
+      if (count) count.textContent = roles + ' ';
       render();
     } else if (status) {
       status.textContent = `Rollenkatalog nicht bestätigt (HTTP ${response.status}).`;

@@ -2218,6 +2218,18 @@
   "/system/installation-updates": [
    {
     "method": "GET",
+    "path": "/api/installer/onboarding/preview",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/installer/profiles/{profile_id}/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#(module)"
+   },
+   {
+    "method": "GET",
     "path": "/api/gui/capabilities",
     "required": true
    },

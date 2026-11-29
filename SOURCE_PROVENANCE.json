@@ -24,7 +24,7 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "2200274facf36e92a39972fe6fbdb86b8b592797a2bead290f0e299ed735eef5",
-    "public/page-reads.v1.json": "4b80dc2c75c68120686c19023c0aba596052e122d6c46605df8643b9c4630e82",
+    "public/page-reads.v1.json": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
@@ -318,7 +318,7 @@
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
     "src/pages/skills/software.astro": "25289586822281d3e694765d4544f4483e6bced8d306a3792e4f7a991458d003",
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
-    "src/pages/system/installation-updates.astro": "346beb210bb661cf253e878b100cae2ebc3553ca516c89c812bf02db8e50d394",
+    "src/pages/system/installation-updates.astro": "93471657cfed4d71888bfd59789184bc6622056f03dba2d498152e91ad22f2dc",
     "src/pages/talk.astro": "ca50759d9a4d59353320ce2172fc6f535fdfce03afdf11d1b38575cdbe924e06",
     "src/pages/tasks.astro": "39ef57d90a17b7b6f67575de84919cd1d157e4e2b995f94ffa761e2316e142cb",
     "src/pages/tools.astro": "8f967ac26069007ca028010b0de9126f95c82e6f23b93e75b1dc19d026a44585",
@@ -326,9 +326,9 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "78c88b79ee723f679a66da8ba77d9c575a0dcf743d346b7b4caf6847072032d0",
+    "src/scripts/blueprint-studio.mjs": "3e68727afa0d48645fada77b53fd295d7eee5bcc389f429bbd02e12368b9046a",
     "src/scripts/domain-studio.mjs": "19ffecacf34c784f3eeb9459b192a86572ca73780758baed5c797822c7d82896",
-    "src/scripts/installation-updates.mjs": "c6fcc4aaee0cb0056246cb870008e27e6a538cb18037ca4fe6793f68cbbbcb6c",
+    "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
     "src/styles/main.css": "8ae7efb60f10cabc4ed3c671c9403e09d66c985b66124ee544a8221371d991ab",
@@ -379,12 +379,12 @@
     "tests/voice-and-talk-contract.test.mjs": "4029b20acea02ea7ddd4e03b89acfff77f878b66c087771b9a8064311e3eaf09",
     "src/components/AgentTriggers.astro": "ed1deca600e76a6d2e1762fb1313d034953230b766082d2058e2f453be848fbb",
     "src/lib/agent-triggers.mjs": "289e00f21c89f9521296e64f384fd580737578f7626b6ed3ca05d2941822141b",
-    "src/lib/agent-triggers-ui.mjs": "966c0aa625e20c4f570750d69af83632988d048c2b246eb93b00acb97bd89149",
+    "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
     "tests/agent-triggers.test.mjs": "330486fc198e42cdbfe89972c579c98f8b08901d8b5586f30ec9da74bd48925f",
     "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
     "docs/agent-triggers.md": "e30ec6bd06916cc8a54907f7612756617f58af6afa223704431d56e1b5229d4d",
-    "src/lib/role-socket-preview.mjs": "8312854c45d17d9a3911ee97451fa7d98b653e7146e4d437417498ca4c21d992",
-    "tests/role-socket-preview.test.mjs": "fdc005f10679c79aa86a34a0299318627d36902d4b75df595aa1cffc98b2351a",
+    "src/lib/role-socket-preview.mjs": "634b02cfb3dccdb5cf1cb795367b34d98127bd2a7e3361b089a3de93f76c45a3",
+    "tests/role-socket-preview.test.mjs": "0d3c3187a36600b02ceddf0d8fb6bd0dea2774be64c0513b950e33d4bb9c3ae9",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
@@ -409,7 +409,8 @@
     "src/scripts/foerderplaner-page.mjs": "3e40325dacacedc2830839dd47fcb60ddf46c694cdb5d1af24921fcc9ee9188a",
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
-    "tests/report-session.test.mjs": "e3dc57aa01a5a5db8d6727822ba3f4963e0dc7f507eae490f54c5cc3bcd07a81"
+    "tests/report-session.test.mjs": "e3dc57aa01a5a5db8d6727822ba3f4963e0dc7f507eae490f54c5cc3bcd07a81",
+    "src/pages/system/ocean.astro": "e0c1454a44a79e52974189fed1b27223090f5be3fa1e676093662c45dfa6c05a"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -7002,6 +7003,60 @@
           "sha256": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17"
         }
       ]
+    },
+    {
+      "scope": "Ocean PB-18: authenticated installer profile and onboarding previews",
+      "source_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "03aaae828a15db96b3a38c13b49e73f2be68bb6fa5cb11d0b185a34b119c170e",
+          "sha256": "81f5c7e682b8c1b0a77cdf7f5a9b5c9b6c99afd701ab1f8cd55af851245d938d"
+        },
+        {
+          "path": "src/pages/system/installation-updates.astro",
+          "previous_sha256": "346beb210bb661cf253e878b100cae2ebc3553ca516c89c812bf02db8e50d394",
+          "sha256": "93471657cfed4d71888bfd59789184bc6622056f03dba2d498152e91ad22f2dc"
+        },
+        {
+          "path": "src/scripts/installation-updates.mjs",
+          "previous_sha256": "c6fcc4aaee0cb0056246cb870008e27e6a538cb18037ca4fe6793f68cbbbcb6c",
+          "sha256": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "previous_sha256": "0454726cd94d7f3570cfd90a3feb914d185d3b2b5758ec94038e7c3e7242a427",
+          "sha256": "2d899438e54858751fe661ef43c5f4f5423e217624fa880b62d04dadf653c4aa"
+        }
+      ],
+      "summary": "Installer GET route snapshot bound to BACH integration commit aa8f9df1c816abfbfb9a5f15585d2dcbcdc845f5."
+    },
+    {
+      "date": "2026-11-29",
+      "scope": "OCEAN joint candidate: integrate deployed GUI candidate and current main without losing branch provenance",
+      "source_base_commit": "ad1e5284778b97b2018ee4cb7f566db8a983b259",
+      "merged_source_commit": "98cf85b8c22372fdf9d36c341cab7f6f35c93ae8",
+      "common_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
+      "branch_bases": [
+        "7fb721a540960e8de279672b0af5d8ce238c7d53"
+      ],
+      "changes": [
+        "Merge current main (98cf85b8c223, PB-26 Markdown download) into the joint Ocean GUI candidate (ad1e5284778b) and recompute merged file hashes."
+      ],
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "sha256": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
+          "previous_sha256": "81f5c7e682b8c1b0a77cdf7f5a9b5c9b6c99afd701ab1f8cd55af851245d938d",
+          "other_parent_sha256": "4b80dc2c75c68120686c19023c0aba596052e122d6c46605df8643b9c4630e82"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "sha256": "bcef9a59eb482e13c1f9756f9a16c57d919b97c84cc426a9461ae3b194fe7f91",
+          "previous_sha256": "2d899438e54858751fe661ef43c5f4f5423e217624fa880b62d04dadf653c4aa",
+          "other_parent_sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
+        }
+      ]
     }
   ],
   "readme_banner": {
@@ -7039,6 +7094,17 @@
         {
           "path": "src-tauri/Cargo.lock",
           "sha256": "4fcbf2b7282c9d8d1aa645a75bb5bfe651e788cb15df95328bc1090f58dbd438"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "summary": "Report trigger list reload failures after a confirmed write.",
+      "files": [
+        {
+          "path": "src/lib/agent-triggers-ui.mjs",
+          "previous_sha256": "966c0aa625e20c4f570750d69af83632988d048c2b246eb93b00acb97bd89149",
+          "sha256": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595"
         }
       ]
     }

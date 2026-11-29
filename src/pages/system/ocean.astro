@@ -192,7 +192,24 @@ import OceanSystem from '../../components/OceanSystem.astro';
           const meta = document.createElement('div');
           meta.style.cssText = 'font-size:0.75rem;color:var(--text-muted);';
           meta.textContent = `${mod.id || ''}${mod.category ? ' · ' + mod.category : ''}`;
+          const sourceLabel = mod.surface_source === 'module_manifest' ? 'Modulmanifest'
+            : mod.surface_source === 'ocean_matrix' ? 'Ocean-Matrix' : '';
+          if (sourceLabel) meta.append(document.createTextNode(' / ' + sourceLabel));
           card.append(meta);
+
+          const languages = Array.isArray(mod.declared_languages)
+            ? mod.declared_languages.filter(language => typeof language === 'string') : [];
+          if (languages.length) {
+            const labels = new Intl.DisplayNames(['de'], { type: 'language' });
+            const names = languages.map(language => {
+              try { return labels.of(language) || language; }
+              catch { return language; }
+            });
+            const docs = document.createElement('div');
+            docs.style.cssText = meta.style.cssText;
+            docs.textContent = 'Dokumentationssprachen: ' + names.join(', ');
+            card.append(docs);
+          }
 
           const surfaces = Array.isArray(mod?.ui?.surfaces) ? mod.ui.surfaces : [];
           const row = document.createElement('div');
