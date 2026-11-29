@@ -706,7 +706,8 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
         }
         renderTaskResultGates(data);
         text.textContent = result.result; text.hidden = false;
-        if (Number.isSafeInteger(result.result_id) && result.result_id > 0 && /^[a-f0-9]{64}$/.test(result.result_sha256)) {
+        if (['awaiting_review', 'accepted'].includes(result.reason)
+            && Number.isSafeInteger(result.result_id) && result.result_id > 0 && /^[a-f0-9]{64}$/.test(result.result_sha256)) {
           download.hidden = false; download.disabled = false;
         }
         const provenance = resultSourceSummary(data);
@@ -950,15 +951,17 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
         if (!response.ok) throw new Error('Download nicht verfügbar (HTTP ' + response.status + ').');
         const bytes = new Uint8Array(await response.arrayBuffer());
         if (!isCurrent()) return;
+        const filename = 'task-' + id + '-result-' + result.result_id + '.md';
         const expected = new TextEncoder().encode(result.result);
-        if (response.headers.get('X-Content-SHA256') !== result.result_sha256
+        if (response.headers.get('Content-Disposition') !== 'attachment; filename="' + filename + '"'
+            || response.headers.get('X-Content-SHA256') !== result.result_sha256
             || bytes.length !== expected.length || bytes.some((value, index) => value !== expected[index])) {
           throw new Error('Ergebnis hat sich geändert. Task erneut öffnen.');
         }
         const url = URL.createObjectURL(new Blob([bytes], {type: 'text/markdown;charset=utf-8'}));
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'task-' + id + '-result-' + result.result_id + '.md';
+        link.download = filename;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (cause) {

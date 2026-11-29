@@ -276,6 +276,45 @@ function resultReadback(text, requestCorrection) {
       task_version:version}};
 }
 
+test('Markdown download cannot silently substitute an identical result under another ID', async () => {
+  const h=resultLoaderHarness();
+  const read=h.context.__loadTaskResult(taskId,8);
+  const resultText='# Dokument';
+  h.resolve(0,resultReadback(resultText,false));
+  await read;
+
+  const page=readFileSync(new URL('../src/pages/tasks.astro',import.meta.url),'utf8');
+  const start=page.indexOf("    document.getElementById('task-result-download').addEventListener(");
+  const end=page.indexOf("\n\n    document.getElementById('task-result-accept').addEventListener(",start);
+  assert.ok(start >= 0 && end > start);
+  const button=h.nodes['task-result-download'];
+  let clicked;
+  button.addEventListener=(type, handler) => {
+    assert.equal(type,'click');
+    clicked=handler;
+  };
+  const downloads=[];
+  h.context.document.createElement=() => ({
+    click() {downloads.push(this.download);}
+  });
+  const bytes=new TextEncoder().encode(resultText);
+  const filename='task-' + taskId + '-result-41.md';
+  let disposition='attachment; filename="task-' + taskId + '-result-42.md"';
+  Object.assign(h.context,{
+    TextEncoder, Blob, URL:{createObjectURL:() => 'blob:test'}, setTimeout:() => {},
+    fetch:async () => ({ok:true, headers:new Headers({
+      'Content-Disposition':disposition, 'X-Content-SHA256':resultHash
+    }), arrayBuffer:async () => bytes.buffer})
+  });
+  new vm.Script(page.slice(start,end)).runInContext(h.context);
+  await clicked({currentTarget:button});
+  assert.deepEqual(downloads,[]);
+  assert.match(h.nodes['task-result-status'].textContent,/Ergebnis hat sich geändert/);
+  disposition='attachment; filename="' + filename + '"';
+  await clicked({currentTarget:button});
+  assert.deepEqual(downloads,[filename]);
+});
+
 test('operator-key reload responses are generation-bound when they arrive out of order', async () => {
   const h=resultLoaderHarness('old-key');
   const oldRead=h.context.__loadTaskResult(taskId,8);
