@@ -407,6 +407,13 @@
     "found_in": "src/pages/tasks.astro#loadTaskResult"
    },
    {
+    "method": "GET",
+    "path": "/api/tasks/{id}/result/document",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#(module)"
+   },
+   {
     "method": "POST",
     "path": "/api/tasks/{id}/result/accept",
     "required": false,

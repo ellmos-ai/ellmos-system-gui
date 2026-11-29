@@ -313,6 +313,7 @@
     "GET /api/tasks/{}/lease/correction-context",
     "GET /api/tasks/{}/legacy-review/eligibility",
     "GET /api/tasks/{}/result",
+    "GET /api/tasks/{}/result/document",
     "GET /api/tasks/{}/result/history",
     "GET /api/tasks/{}/returns",
     "GET /api/tasks/{}/worker-policy",

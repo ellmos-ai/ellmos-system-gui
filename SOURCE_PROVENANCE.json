@@ -24,7 +24,7 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "2200274facf36e92a39972fe6fbdb86b8b592797a2bead290f0e299ed735eef5",
-    "public/page-reads.v1.json": "81f5c7e682b8c1b0a77cdf7f5a9b5c9b6c99afd701ab1f8cd55af851245d938d",
+    "public/page-reads.v1.json": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
@@ -320,7 +320,7 @@
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "93471657cfed4d71888bfd59789184bc6622056f03dba2d498152e91ad22f2dc",
     "src/pages/talk.astro": "ca50759d9a4d59353320ce2172fc6f535fdfce03afdf11d1b38575cdbe924e06",
-    "src/pages/tasks.astro": "5a61f8316afc4d0fe1d78749955bc426cae3c75f67b20c2596507067652491d9",
+    "src/pages/tasks.astro": "39ef57d90a17b7b6f67575de84919cd1d157e4e2b995f94ffa761e2316e142cb",
     "src/pages/tools.astro": "8f967ac26069007ca028010b0de9126f95c82e6f23b93e75b1dc19d026a44585",
     "src/pages/user-inbox.astro": "f3af2fd6664351ae5df9243157fa894872922e25c9059a733f557cc3a1b09700",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
@@ -365,7 +365,7 @@
     "tests/task-lease-panel.test.mjs": "80bad387eba8c34a121a5e097c8a3603a9f5f3e860c00ef59f2727709a719a21",
     "tests/task-rationale.test.mjs": "b4b110fb3ea3ca97e1d385a460c03aac4a69e50cf58f39c1a10fb0f25ffa7889",
     "tests/task-result-completion.test.mjs": "4fc173ff298fa78a11713f917a2da15b885ac33ca3f6e31235913e74dfcd5ee8",
-    "tests/task-result-history.test.mjs": "a8e65cb916164a023482cc2215a86c75aa6b85f40fdde167f250b03f7355381a",
+    "tests/task-result-history.test.mjs": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17",
     "tests/task-result-source.test.mjs": "bd049ed077424589a4dd44750761c0b8f089c2bc48e2ffe9833ed729e77b0c43",
     "tests/task-summary.test.mjs": "d2481b2dc978b4a1a689171aebabf12b3d9be093dc0fea5e8a6bea02da42aa46",
     "tests/tasks-routines.test.mjs": "6f7d425e389176b1676e1da690c6c0da565f0c41d5baa293c91059cd994704d1",
@@ -6952,6 +6952,59 @@
       ]
     },
     {
+      "date": "2026-11-29",
+      "scope": "Ocean PB-26: download verified canonical task results as Markdown",
+      "source_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
+      "changes": [
+        "Download only the confirmed current worker-result revision.",
+        "Declare the optional attachment route and verify the downloaded bytes before saving.",
+        "Record the attachment route from the isolated BACH #808 route export."
+      ],
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "03aaae828a15db96b3a38c13b49e73f2be68bb6fa5cb11d0b185a34b119c170e",
+          "sha256": "4b80dc2c75c68120686c19023c0aba596052e122d6c46605df8643b9c4630e82"
+        },
+        {
+          "path": "src/pages/tasks.astro",
+          "previous_sha256": "5a61f8316afc4d0fe1d78749955bc426cae3c75f67b20c2596507067652491d9",
+          "sha256": "62956666de05bcdbfcfa71f1a2f256562ca89beb53e38589ae4d2faf70ecc374"
+        },
+        {
+          "path": "tests/task-result-history.test.mjs",
+          "previous_sha256": "a8e65cb916164a023482cc2215a86c75aa6b85f40fdde167f250b03f7355381a",
+          "sha256": "2b380d427d3937f12945c01d25cff0a728b145b4442c710cc0f3c46532fce6a3"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "previous_sha256": "0454726cd94d7f3570cfd90a3feb914d185d3b2b5758ec94038e7c3e7242a427",
+          "sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "scope": "Ocean PB-26: bind Markdown downloads to the current result ID",
+      "source_base_commit": "659ae3dd11fe593dabb3f2919d39007f21024598",
+      "changes": [
+        "Compare the returned attachment filename with the displayed task and result ID before saving.",
+        "Expose the download action only for results awaiting review or accepted."
+      ],
+      "files": [
+        {
+          "path": "src/pages/tasks.astro",
+          "previous_sha256": "62956666de05bcdbfcfa71f1a2f256562ca89beb53e38589ae4d2faf70ecc374",
+          "sha256": "39ef57d90a17b7b6f67575de84919cd1d157e4e2b995f94ffa761e2316e142cb"
+        },
+        {
+          "path": "tests/task-result-history.test.mjs",
+          "previous_sha256": "2b380d427d3937f12945c01d25cff0a728b145b4442c710cc0f3c46532fce6a3",
+          "sha256": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17"
+        }
+      ]
+    },
+    {
       "scope": "Ocean PB-18: authenticated installer profile and onboarding previews",
       "source_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
       "files": [
@@ -6977,6 +7030,33 @@
         }
       ],
       "summary": "Installer GET route snapshot bound to BACH integration commit aa8f9df1c816abfbfb9a5f15585d2dcbcdc845f5."
+    },
+    {
+      "date": "2026-11-29",
+      "scope": "OCEAN joint candidate: integrate deployed GUI candidate and current main without losing branch provenance",
+      "source_base_commit": "ad1e5284778b97b2018ee4cb7f566db8a983b259",
+      "merged_source_commit": "98cf85b8c22372fdf9d36c341cab7f6f35c93ae8",
+      "common_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
+      "branch_bases": [
+        "7fb721a540960e8de279672b0af5d8ce238c7d53"
+      ],
+      "changes": [
+        "Merge current main (98cf85b8c223, PB-26 Markdown download) into the joint Ocean GUI candidate (ad1e5284778b) and recompute merged file hashes."
+      ],
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "sha256": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
+          "previous_sha256": "81f5c7e682b8c1b0a77cdf7f5a9b5c9b6c99afd701ab1f8cd55af851245d938d",
+          "other_parent_sha256": "4b80dc2c75c68120686c19023c0aba596052e122d6c46605df8643b9c4630e82"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "sha256": "bcef9a59eb482e13c1f9756f9a16c57d919b97c84cc426a9461ae3b194fe7f91",
+          "previous_sha256": "2d899438e54858751fe661ef43c5f4f5423e217624fa880b62d04dadf653c4aa",
+          "other_parent_sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
+        }
+      ]
     }
   ],
   "readme_banner": {
