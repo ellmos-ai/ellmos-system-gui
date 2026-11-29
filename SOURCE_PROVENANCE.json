@@ -6956,7 +6956,8 @@
       "source_base_commit": "7fb721a540960e8de279672b0af5d8ce238c7d53",
       "changes": [
         "Download only the confirmed current worker-result revision.",
-        "Declare the optional attachment route and verify the downloaded bytes before saving."
+        "Declare the optional attachment route and verify the downloaded bytes before saving.",
+        "Record the attachment route from the isolated BACH #808 route export."
       ],
       "files": [
         {
@@ -6973,6 +6974,11 @@
           "path": "tests/task-result-history.test.mjs",
           "previous_sha256": "a8e65cb916164a023482cc2215a86c75aa6b85f40fdde167f250b03f7355381a",
           "sha256": "2b380d427d3937f12945c01d25cff0a728b145b4442c710cc0f3c46532fce6a3"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "previous_sha256": "0454726cd94d7f3570cfd90a3feb914d185d3b2b5758ec94038e7c3e7242a427",
+          "sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
         }
       ]
     }
