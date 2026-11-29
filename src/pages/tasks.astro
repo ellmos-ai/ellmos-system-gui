@@ -140,6 +140,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
           <button type="button" class="btn" id="task-result-forget-key">Freigabe vergessen</button>
           <p id="task-result-key-status" class="muted"></p>
         </details>
+        <button type="button" class="btn btn-secondary" id="task-result-download" hidden disabled>Markdown herunterladen</button>
         <button type="button" class="btn btn-primary" id="task-result-accept" hidden disabled>Geprüftes Ergebnis abnehmen</button>
         <form id="task-result-correction" class="task-result-correction" hidden>
           <h4>Korrektur anfordern</h4>
@@ -668,6 +669,8 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       const source = document.getElementById('task-result-source');
       const accept = document.getElementById('task-result-accept');
       const correction = document.getElementById('task-result-correction');
+      const download = document.getElementById('task-result-download');
+      download.hidden = true; download.disabled = true;
       selectedResult = null; taskResultReadback = null; accept.hidden = true; accept.disabled = true;
       window.dispatchEvent(new CustomEvent('bach:task-result-readback', {detail:{readback:null}}));
       taskResultCapabilities = {valid:false, accept_result:false, request_correction:false};
@@ -703,6 +706,9 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
         }
         renderTaskResultGates(data);
         text.textContent = result.result; text.hidden = false;
+        if (Number.isSafeInteger(result.result_id) && result.result_id > 0 && /^[a-f0-9]{64}$/.test(result.result_sha256)) {
+          download.hidden = false; download.disabled = false;
+        }
         const provenance = resultSourceSummary(data);
         source.textContent = provenance.label + ' ' + provenance.detail;
         source.hidden = false;
@@ -927,6 +933,41 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
         if (revision === taskDetailRevision && !correctionRequiresRefresh && !correctionPostInFlight) submit.disabled = false;
       }
     });
+    document.getElementById('task-result-download').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const id = selectedTask?.id;
+      const revision = taskDetailRevision;
+      const generation = taskResultReadGeneration;
+      const key = operatorKey();
+      const result = taskResultReadback?.result;
+      const isCurrent = () => isCurrentTaskResultRead(generation, id, revision, key);
+      if (button.disabled || !isCurrent() || result?.task_id !== id || !Number.isSafeInteger(result.result_id)) return;
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/tasks/' + encodeURIComponent(id) + '/result/document', {
+          redirect: 'error', headers: key ? {'X-BACH-Result-Operator': key} : {}
+        });
+        if (!response.ok) throw new Error('Download nicht verfügbar (HTTP ' + response.status + ').');
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (!isCurrent()) return;
+        const expected = new TextEncoder().encode(result.result);
+        if (response.headers.get('X-Content-SHA256') !== result.result_sha256
+            || bytes.length !== expected.length || bytes.some((value, index) => value !== expected[index])) {
+          throw new Error('Ergebnis hat sich geändert. Task erneut öffnen.');
+        }
+        const url = URL.createObjectURL(new Blob([bytes], {type: 'text/markdown;charset=utf-8'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'task-' + id + '-result-' + result.result_id + '.md';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (cause) {
+        if (isCurrent()) document.getElementById('task-result-status').textContent = cause.message;
+      } finally {
+        if (isCurrent()) button.disabled = false;
+      }
+    });
+
     document.getElementById('task-result-accept').addEventListener('click', async event => {
       const observed = selectedResult;
       const key = operatorKey();
@@ -994,6 +1035,8 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       resetTaskResultHistory();
       const correctionForm = document.getElementById('task-result-correction');
       correctionForm.hidden = true; correctionForm.querySelector('button[type="submit"]').disabled = true;
+      document.getElementById('task-result-download').hidden = true;
+      document.getElementById('task-result-download').disabled = true;
       document.getElementById('task-result-accept').hidden = true;
       const panel = document.getElementById('task-detail');
       panel.hidden = false;

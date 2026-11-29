@@ -219,6 +219,7 @@ function resultLoaderHarness(initialKey='operator-key', gate={}) {
     'task-result-content':{textContent:'',hidden:true},
     'task-result-meta':{textContent:'',hidden:true},
     'task-result-source':{textContent:'',hidden:true},
+    'task-result-download':{hidden:true,disabled:true},
     'task-result-accept':{hidden:true,disabled:true},
     'task-result-correction':correctionForm,
     'task-result-key-status':{textContent:''}
