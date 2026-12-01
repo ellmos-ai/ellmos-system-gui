@@ -23,7 +23,7 @@
     "ellmos-module.v2.json": "e53a8729e2e9a515832356b227ab9b1fc5a55bdfcf015070e96ed977c270fd8e",
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
-    "public/device-fetch.js": "2200274facf36e92a39972fe6fbdb86b8b592797a2bead290f0e299ed735eef5",
+    "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
     "public/page-reads.v1.json": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
@@ -339,7 +339,7 @@
     "tests/agent-overview.test.mjs": "be2ce93eadd913a8e5a49b7d21e6a48a76002a60307e6d3d92428c8e875fff56",
     "tests/blueprint-studio.test.mjs": "f28da3d7589131ca81b69df628af0a81204f1a119bc6cb8782e043095a50dfef",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
-    "tests/device-fetch.test.mjs": "a87bc1a4120d6a2aa97af8bd628ffb42e5b0272262ece13c58dae316fb329fa1",
+    "tests/device-fetch.test.mjs": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
     "tests/domain-pins.test.mjs": "f082e8231d3445f3eb40de7a8563285e16168f81f85c5ba4c3374105a381a925",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
     "tests/dompurify-compatibility.test.mjs": "96e94426818ae76bff1d11de09be051b2a351575291c58c5f8b2f254f86f76d6",
@@ -378,11 +378,11 @@
     "src/lib/voice-and-talk-contract.mjs": "ae0b57f627bc47143784b10160ccfb51883530fc9869f9e31b602c5f33055980",
     "tests/voice-and-talk-contract.test.mjs": "4029b20acea02ea7ddd4e03b89acfff77f878b66c087771b9a8064311e3eaf09",
     "src/components/AgentTriggers.astro": "ed1deca600e76a6d2e1762fb1313d034953230b766082d2058e2f453be848fbb",
-    "src/lib/agent-triggers.mjs": "289e00f21c89f9521296e64f384fd580737578f7626b6ed3ca05d2941822141b",
+    "src/lib/agent-triggers.mjs": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866",
     "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
-    "tests/agent-triggers.test.mjs": "330486fc198e42cdbfe89972c579c98f8b08901d8b5586f30ec9da74bd48925f",
+    "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
     "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
-    "docs/agent-triggers.md": "e30ec6bd06916cc8a54907f7612756617f58af6afa223704431d56e1b5229d4d",
+    "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
     "src/lib/role-socket-preview.mjs": "634b02cfb3dccdb5cf1cb795367b34d98127bd2a7e3361b089a3de93f76c45a3",
     "tests/role-socket-preview.test.mjs": "0d3c3187a36600b02ceddf0d8fb6bd0dea2774be64c0513b950e33d4bb9c3ae9",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
@@ -7055,6 +7055,37 @@
           "sha256": "bcef9a59eb482e13c1f9756f9a16c57d919b97c84cc426a9461ae3b194fe7f91",
           "previous_sha256": "2d899438e54858751fe661ef43c5f4f5423e217624fa880b62d04dadf653c4aa",
           "other_parent_sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "summary": "Carry the reviewed shared trigger session CSRF transport from PR #118 onto current main, retaining the current trigger UI tests and earlier provenance entries.",
+      "files": [
+        {
+          "path": "src/lib/agent-triggers.mjs",
+          "previous_sha256": "289e00f21c89f9521296e64f384fd580737578f7626b6ed3ca05d2941822141b",
+          "sha256": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866"
+        },
+        {
+          "path": "public/device-fetch.js",
+          "previous_sha256": "2200274facf36e92a39972fe6fbdb86b8b592797a2bead290f0e299ed735eef5",
+          "sha256": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169"
+        },
+        {
+          "path": "tests/agent-triggers.test.mjs",
+          "previous_sha256": "330486fc198e42cdbfe89972c579c98f8b08901d8b5586f30ec9da74bd48925f",
+          "sha256": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e"
+        },
+        {
+          "path": "tests/device-fetch.test.mjs",
+          "previous_sha256": "a87bc1a4120d6a2aa97af8bd628ffb42e5b0272262ece13c58dae316fb329fa1",
+          "sha256": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2"
+        },
+        {
+          "path": "docs/agent-triggers.md",
+          "previous_sha256": "e30ec6bd06916cc8a54907f7612756617f58af6afa223704431d56e1b5229d4d",
+          "sha256": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6"
         }
       ]
     }
