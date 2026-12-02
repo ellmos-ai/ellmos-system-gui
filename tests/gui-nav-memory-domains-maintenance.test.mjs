@@ -107,3 +107,78 @@ test('maintenance page wires live backend readers safely without unsafe HTML sin
   assert.match(get('maint-db-detail').textContent, /42 Fakten/);
   assert.equal(get('maint-kpi-sources').textContent, '4 / 4 erreichbar');
 });
+
+test('maintenance page does not count unavailable DB or lock payloads as confirmed (T-20261201-580385549)', async () => {
+  const makeDoc = () => {
+    const elements = new Map();
+    const get = (id) => {
+      if (!elements.has(id)) elements.set(id, { id, textContent: '', dataset: {} });
+      return elements.get(id);
+    };
+    return { doc: { getElementById: (id) => get(id) }, get };
+  };
+
+  // Case 1: DB unavailable HTTP 200 + locks unavailable HTTP 200
+  {
+    const { doc, get } = makeDoc();
+    const fetcher = async (url) => {
+      const map = {
+        '/api/wartung/status': { backup: { backup_count: 0, last_backup: null } },
+        '/api/daemon/status': { running: true, pid: 100, stats: { active_jobs: 0, runs_today: 0 } },
+        '/api/governance/locks': { availability: 'unavailable', count: null, error: 'lock_cache_missing' },
+        '/api/memory/cognitive-state': {
+          availability: 'unavailable',
+          error: 'bach_memory_unavailable',
+          langzeit_gedaechtnis: { facts: { count: null }, lessons: { count: null } },
+        },
+      };
+      return { ok: true, status: 200, async json() { return map[url]; } };
+    };
+    const res = await refreshMaintenanceStatus(doc, fetcher);
+    assert.equal(res.okCount, 2);
+    assert.equal(get('maint-db-badge').dataset.tone, 'err');
+    assert.notEqual(get('maint-db-badge').textContent, 'bach.db erreichbar');
+    assert.equal(get('maint-locks-badge').dataset.tone, 'warn');
+    assert.equal(get('maint-kpi-locks').textContent, 'Unbekannt');
+    assert.equal(get('maint-kpi-sources').textContent, '2 / 4 erreichbar');
+  }
+
+  // Case 2: Valid measured zeros count as confirmed 4/4
+  {
+    const { doc, get } = makeDoc();
+    const fetcher = async (url) => {
+      const map = {
+        '/api/wartung/status': { backup: { backup_count: 0 } },
+        '/api/daemon/status': { running: false, stats: { active_jobs: 0, runs_today: 0 } },
+        '/api/governance/locks': { availability: 'available', count: 0, source: 'lock_scan_cache', scanned_at: '2026-12-01T00:00:00Z' },
+        '/api/memory/cognitive-state': {
+          availability: 'available',
+          langzeit_gedaechtnis: { facts: { count: 0 }, lessons: { count: 0 }, working: { count: 0 }, sessions: { count: 0 } },
+        },
+      };
+      return { ok: true, status: 200, async json() { return map[url]; } };
+    };
+    const res = await refreshMaintenanceStatus(doc, fetcher);
+    assert.equal(res.okCount, 4);
+    assert.equal(get('maint-db-badge').dataset.tone, 'ok');
+    assert.equal(get('maint-locks-badge').textContent, '0 Sperren');
+    assert.equal(get('maint-kpi-sources').textContent, '4 / 4 erreichbar');
+  }
+
+  // Case 3: Inconsistent available status with null count or device 401
+  {
+    const { doc, get } = makeDoc();
+    const fetcher = async (url) => {
+      if (url === '/api/memory/cognitive-state') return { ok: false, status: 401, async json() { return {}; } };
+      const map = {
+        '/api/wartung/status': { backup: { backup_count: 1 } },
+        '/api/daemon/status': { running: true, pid: 1 },
+        '/api/governance/locks': { availability: 'available', count: null },
+      };
+      return { ok: true, status: 200, async json() { return map[url]; } };
+    };
+    const res = await refreshMaintenanceStatus(doc, fetcher);
+    assert.equal(res.okCount, 2);
+    assert.equal(get('maint-kpi-locks').textContent, 'Unbekannt');
+  }
+});

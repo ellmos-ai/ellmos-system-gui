@@ -68,17 +68,32 @@ export async function refreshMaintenanceStatus(doc = document, fetcher = globalT
   }
 
   // 2. Datenbankpflege & Backups
-  if (memory.ok && memory.data?.langzeit_gedaechtnis) {
+  const memData = memory.ok && memory.data && typeof memory.data === 'object' ? memory.data : null;
+  const memLzg = memData?.langzeit_gedaechtnis && typeof memData.langzeit_gedaechtnis === 'object' ? memData.langzeit_gedaechtnis : null;
+  const memParts = memLzg
+    ? [
+        Number.isInteger(memLzg.facts?.count) ? `${memLzg.facts.count.toLocaleString('de-DE')} Fakten` : null,
+        Number.isInteger(memLzg.lessons?.count) ? `${memLzg.lessons.count.toLocaleString('de-DE')} Lessons` : null,
+        Number.isInteger(memLzg.working?.count) ? `${memLzg.working.count.toLocaleString('de-DE')} Working` : null,
+        Number.isInteger(memLzg.sessions?.count) ? `${memLzg.sessions.count.toLocaleString('de-DE')} Sessions` : null,
+      ].filter(Boolean)
+    : [];
+  const memAvail = memData?.availability;
+  const memConfirmed = Boolean(
+    memData
+    && memLzg
+    && !memData.error
+    && (memAvail === undefined || memAvail === 'available')
+    && memParts.length > 0
+  );
+  if (memConfirmed) {
     okCount += 1;
-    const lzg = memory.data.langzeit_gedaechtnis;
-    const parts = [
-      Number.isInteger(lzg.facts?.count) ? `${lzg.facts.count.toLocaleString('de-DE')} Fakten` : null,
-      Number.isInteger(lzg.lessons?.count) ? `${lzg.lessons.count.toLocaleString('de-DE')} Lessons` : null,
-      Number.isInteger(lzg.working?.count) ? `${lzg.working.count.toLocaleString('de-DE')} Working` : null,
-      Number.isInteger(lzg.sessions?.count) ? `${lzg.sessions.count.toLocaleString('de-DE')} Sessions` : null,
-    ].filter(Boolean);
-    setText(doc, 'maint-db-detail', parts.length ? parts.join(' · ') : 'Keine Tabellenwerte bestätigt.');
+    setText(doc, 'maint-db-detail', memParts.join(' · '));
     setBadge(doc, 'maint-db-badge', 'bach.db erreichbar', 'ok');
+  } else if (memData && (memAvail === 'unavailable' || memData.error)) {
+    const reason = memData.error || memAvail || 'unbekannt';
+    setBadge(doc, 'maint-db-badge', 'Nicht verfügbar', 'err');
+    setText(doc, 'maint-db-detail', `Datenbank-Bestände nicht verfügbar (${reason}).`);
   } else {
     setBadge(doc, 'maint-db-badge', 'Nicht geprüft', 'warn');
     setText(doc, 'maint-db-detail', 'Datenbank-Bestände (/api/memory/cognitive-state) nicht bestätigt.');
@@ -98,17 +113,17 @@ export async function refreshMaintenanceStatus(doc = document, fetcher = globalT
 
   // 3. Lock-Hygiene & Sperren
   if (locks.ok && locks.data) {
-    okCount += 1;
-    const avail = locks.data.availability === 'available';
     const count = Number.isInteger(locks.data.count) ? locks.data.count : null;
+    const avail = locks.data.availability === 'available' && !locks.data.error && count !== null;
+    if (avail) okCount += 1;
     setBadge(doc, 'maint-locks-badge', avail ? (count === 0 ? '0 Sperren' : `${count} aktiv`) : 'Unbekannt', avail ? 'ok' : 'warn');
-    setText(doc, 'maint-kpi-locks', avail && count !== null ? `${count} aktiv` : 'Unbekannt');
+    setText(doc, 'maint-kpi-locks', avail ? `${count} aktiv` : 'Unbekannt');
     setText(
       doc,
       'maint-locks-detail',
       avail
         ? `Quelle: ${locks.data.source || 'lock_scan'} · Stand: ${formatIso(locks.data.scanned_at)}`
-        : `Lock-Quelle nicht verfügbar (${locks.data.error || 'unbekannt'}).`,
+        : `Lock-Quelle nicht verfügbar (${locks.data.error || locks.data.availability || 'unbekannt'}).`,
     );
   } else {
     setBadge(doc, 'maint-locks-badge', 'Nicht erreichbar', 'err');
