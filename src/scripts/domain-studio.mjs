@@ -5,7 +5,7 @@ const node=(tag,className,text)=>{const n=document.createElement(tag);if(classNa
 function initialize(){
   const grid=document.getElementById('domains-grid');if(!grid)return;
   const status=document.getElementById('domains-pin-status'),orphans=document.getElementById('domains-orphan-pins');
-  let inventory=[],snapshot=null,busy=false,loading=false;
+  let inventory=[],sourceAvailable=false,snapshot=null,busy=false,loading=false;
   const feedback=(text,error=false)=>{status.textContent=text;status.dataset.error=String(error);};
   function makePinButton(id){
     const b=node('button','btn btn-secondary btn-sm','Pinstand prüfen');b.type='button';b.dataset.pinId=id;
@@ -36,7 +36,7 @@ function initialize(){
       b.title=snapshot?.persisted===false&&pinned?'Voreinstellung; noch keine Pin-Konfiguration gespeichert':'Im Domänenmenü anzeigen';
     }
     orphans.replaceChildren();
-    if(snapshot){
+    if(snapshot&&sourceAvailable){
       const missing=snapshot.pins.filter(pin=>!inventory.some(d=>d.id===pin.id));
       if(missing.length){
         orphans.append(node('h2','', 'Pins außerhalb des aktuellen Katalogs'));
@@ -47,12 +47,13 @@ function initialize(){
   }
   subscribePins((data,pending)=>{snapshot=data;busy=pending;updatePins();});
   function render(data){
-    inventory=Array.isArray(data.domains)?data.domains:[];
-    document.getElementById('stat-count-modules').textContent=data.source_available?String(inventory.length):'?';
-    document.getElementById('stat-count-installed').textContent=data.installed_count!=null?String(data.installed_count):'?';
-    document.getElementById('stat-count-running').textContent=data.running_count!=null?String(data.running_count):'?';
+    sourceAvailable=data?.source_available===true;
+    inventory=sourceAvailable&&Array.isArray(data.domains)?data.domains:[];
+    document.getElementById('stat-count-modules').textContent=sourceAvailable?String(inventory.length):'?';
+    document.getElementById('stat-count-installed').textContent=sourceAvailable&&data.installed_count!=null?String(data.installed_count):'?';
+    document.getElementById('stat-count-running').textContent=sourceAvailable&&data.running_count!=null?String(data.running_count):'?';
     grid.replaceChildren();
-    if(!data.source_available){grid.append(node('p','text-muted','Manifestquelle nicht erreichbar. Modulregister am Host anbinden.'));updatePins();return;}
+    if(!sourceAvailable){grid.append(node('p','text-muted','Manifestquelle nicht erreichbar. Modulregister am Host anbinden.'));updatePins();return;}
     if(!inventory.length){grid.append(node('p','text-muted','Keine Fachmodule gefunden. Modulregister prüfen.'));updatePins();return;}
     const selected=new URLSearchParams(location.search).get('domain');
     let selectionFound=false;
@@ -99,7 +100,7 @@ function initialize(){
       const response=await fetch('/api/domains/installed?scope=all&probe=true',{cache:'no-store'});
       if(!response.ok)throw new Error('Domänenkatalog nicht bestätigt');
       const data=await response.json();await pins;render(data);
-    }catch(error){inventory=[];document.getElementById('stat-count-modules').textContent='?';grid.replaceChildren(node('p','text-danger','Fachmodule nicht verfügbar. API- und Modulquelle prüfen.'));feedback(error.message,true);updatePins();}
+    }catch(error){inventory=[];sourceAvailable=false;document.getElementById('stat-count-modules').textContent='?';document.getElementById('stat-count-installed').textContent='?';document.getElementById('stat-count-running').textContent='?';grid.replaceChildren(node('p','text-danger','Fachmodule nicht verfügbar. API- und Modulquelle prüfen.'));feedback(error.message,true);updatePins();}
     finally{loading=false;}
   }
   document.getElementById('domains-refresh')?.addEventListener('click',load);load();
