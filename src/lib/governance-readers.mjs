@@ -89,6 +89,7 @@ export function parseLocks(body) {
 // GET /api/governance/status (unified_api.py:1044-1063)
 export function parseStatus(body) {
   if (!isObject(body) || !text(body.availability) || !Array.isArray(body.active_locks)) fail('/status');
+  const polarisPayload = isObject(body.polaris) ? body.polaris : (isObject(body.star) ? body.star : null);
   return {
     kind: 'status', availability: body.availability, source: text(body.source), error: text(body.error),
     observedAt: text(body.timestamp), scannedAt: text(body.scanned_at), schema: null, version: null,
@@ -98,6 +99,7 @@ export function parseStatus(body) {
     policies: Array.isArray(body.policies) ? body.policies.map(registryEntry) : null,
     policiesAvailability: text(body.policies_availability), policiesReason: text(body.policies_reason),
     enforcementVerified: body.enforcement_verified === true,
+    polaris: polarisPayload ? parsePolarisStatus(polarisPayload) : null,
   };
 }
 
@@ -276,34 +278,50 @@ export function parsePermissionMatrix(body) {
 }
 
 // Task #2134: Polaris star lease status for the decision panel (holder, fence, held, journal_open, last_rebaseline).
+// Accepts both direct Polaris status payloads and decision-clicker api.status() / star.status() payloads.
 export function parsePolarisStatus(body) {
   if (!isObject(body)) fail('/polaris');
-  const held = body.held === true;
-  const holder = text(body.holder);
-  const fence = Number.isInteger(body.fence) ? body.fence : text(body.fence);
-  const journalOpen = body.journal_open === true;
-  const lastRebaseline = text(body.last_rebaseline);
+  const raw = 'star' in body ? body.star : body;
+  if (!isObject(raw)) fail('/polaris');
+  const held = raw.held === true;
+  const holder = text(raw.holder) || text(raw.worker);
+  const fence = Number.isInteger(raw.fence) ? raw.fence : (text(raw.fence) ?? null);
+  const journalState = typeof raw.journal_open === 'boolean' ? raw.journal_open : null;
+  const journalOpen = journalState === true;
+  const lastRebaseline = text(raw.last_rebaseline);
+  const error = text(raw.error);
+  const resource = text(raw.resource);
+  const kind = text(raw.kind);
   return {
     raw: body,
     held,
     holder,
-    fence: fence ?? null,
+    fence,
     journalOpen,
+    journalState,
     lastRebaseline,
+    resource,
+    kind,
+    error,
     canCommitDecision: held && !journalOpen,
     badgeLabel: held
-      ? 'Polaris-Stern gehalten (' + (holder || 'lokal') + (fence !== null && fence !== undefined ? ', Fence ' + fence : '') + ')'
+      ? 'Polaris-Stern gehalten (' + (holder || 'lokal') + (fence !== null ? ', Fence ' + fence : '') + ')'
       : 'Kein Polaris-Stern gehalten (nur Vorschau/Entwurf)',
   };
 }
 
 export function describePolarisWriteConflict(status, body) {
-  const code = text(body?.code) || text(body?.detail) || text(body?.error);
-  if (status === 409 && (code === 'no_star_held' || code === 'polaris_star_required' || code === 'fence_conflict')) {
+  const code = text(body?.code) || text(body?.detail) || text(body?.error) || text(body?.message);
+  const isStarConflict = code === 'no_star_held' || code === 'polaris_star_required'
+    || code === 'fence_conflict' || code === 'journal_open'
+    || (typeof code === 'string' && /kein polaris\s*star/i.test(code));
+  if (status === 409 && isStarConflict) {
     return {
       state: 'no_star',
       badge: '409 Kein Stern',
-      label: 'Schreibzugriff abgelehnt (409 Kein Stern): Vor dem Speichern zuerst den Polaris-Stern anfordern und Rebaseline ausführen.',
+      label: code === 'journal_open'
+        ? 'Schreibzugriff abgelehnt (409 Kein Stern): Offenes Polaris-Journal blockiert Rebaseline/Schreiben bis zur Operator-Auflösung.'
+        : 'Schreibzugriff abgelehnt (409 Kein Stern): Vor dem Speichern zuerst den Polaris-Stern anfordern und Rebaseline ausführen.',
       code,
     };
   }

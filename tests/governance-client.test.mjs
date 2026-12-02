@@ -194,4 +194,36 @@ test('Polaris status parser and 409 Kein Stern write conflict helper (#2134)', (
   const conflict = describePolarisWriteConflict(409, {code: 'no_star_held'});
   assert.equal(conflict.state, 'no_star');
   assert.equal(conflict.badge, '409 Kein Stern');
+
+  const journalConflict = describePolarisWriteConflict(409, {code: 'journal_open'});
+  assert.equal(journalConflict.state, 'no_star');
+  assert.match(journalConflict.label, /Journal/);
+
+  const clickerTextConflict = describePolarisWriteConflict(409, {error: 'Kein Polaris star: Kette ist nur lesbar.'});
+  assert.equal(clickerTextConflict.state, 'no_star');
+  assert.equal(clickerTextConflict.badge, '409 Kein Stern');
+
+  // Contract test against decision-clicker api.status() / star.status() payload shape (#2134).
+  const clickerService = parsePolarisStatus({
+    star: {
+      available: true,
+      kind: 'server',
+      mode: 'service',
+      resource: 'decisions-chain',
+      worker: 'clicker@mac-studio',
+      held: true,
+      fence: 42,
+      lost_count: 0,
+      error: null,
+    },
+  });
+  assert.equal(clickerService.held, true);
+  assert.equal(clickerService.holder, 'clicker@mac-studio');
+  assert.equal(clickerService.fence, 42);
+  assert.equal(clickerService.resource, 'decisions-chain');
+  assert.equal(clickerService.kind, 'server');
+  assert.equal(clickerService.journalState, null);
+  assert.equal(clickerService.canCommitDecision, true);
+  assert.ok(clickerService.badgeLabel.includes('clicker@mac-studio'));
+  assert.ok(clickerService.badgeLabel.includes('Fence 42'));
 });

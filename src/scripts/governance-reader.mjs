@@ -2,7 +2,8 @@
 // Shared read-only client of the governance pages (Control Room, Regeln, Sperren). Every function works on the elements
 // that exist on the page and ignores the rest, so each sub route mounts only the parts it shows.
 import {readTab, registryQuery, effectiveQuery, describeFailure, ageLabel, viewState, writerNotice, nextTabIndex, decisionsView, classifyBody, BODY_PROBLEM,
-  parseStatus, parseLocks, parseDecisions, parsePolicies, parseRegistry, parseEffective, parseCapabilities} from '../lib/governance-readers.mjs';
+  parseStatus, parseLocks, parseDecisions, parsePolicies, parseRegistry, parseEffective, parseCapabilities,
+  parsePolarisStatus, describePolarisWriteConflict} from '../lib/governance-readers.mjs';
 import {createGovernanceRequest} from '../lib/governance-request.mjs';
 
 const UNKNOWN = 'unbekannt';
@@ -173,6 +174,46 @@ export function mountCapabilities() {
   loadCapabilities();
 }
 
+export function renderPolarisStatus(polaris, getEl = $, problemLabel = null) {
+  const target = id => getEl(id) ?? {};
+  const badge = target('polaris-status-badge');
+  const heldEl = target('polaris-held');
+  const holderEl = target('polaris-holder');
+  const fenceEl = target('polaris-fence');
+  const journalEl = target('polaris-journal-open');
+  const rebaselineEl = target('polaris-last-rebaseline');
+  const conflictEl = target('polaris-conflict-hint');
+  if (!polaris) {
+    badge.textContent = problemLabel
+      ? 'Polaris-Status unbekannt (' + problemLabel + ')'
+      : 'Polaris-Status unbekannt (Antwort enthält kein polaris)';
+    heldEl.textContent = UNKNOWN;
+    holderEl.textContent = UNKNOWN;
+    fenceEl.textContent = UNKNOWN;
+    journalEl.textContent = UNKNOWN;
+    rebaselineEl.textContent = UNKNOWN;
+    conflictEl.textContent = describePolarisWriteConflict(409, {code: 'no_star_held'}).label;
+    return;
+  }
+  badge.textContent = polaris.badgeLabel;
+  heldEl.textContent = polaris.held ? 'Ja (Stern gehalten)' : 'Nein (kein Stern gehalten)';
+  holderEl.textContent = show(polaris.holder);
+  fenceEl.textContent = polaris.fence === null || polaris.fence === undefined ? UNKNOWN : String(polaris.fence);
+  journalEl.textContent = polaris.journalState === true
+    ? 'Ja (offen — Schreibsperre)'
+    : polaris.journalState === false ? 'Nein' : UNKNOWN;
+  rebaselineEl.textContent = polaris.lastRebaseline
+    ? polaris.lastRebaseline + ' (' + ageLabel(polaris.lastRebaseline) + ')'
+    : UNKNOWN;
+  if (polaris.canCommitDecision) {
+    conflictEl.textContent = 'Polaris-Stern aktiv; Schreibvorgänge laufen weiterhin ausschließlich über den gebundenen Writer (decision-clicker).';
+  } else {
+    conflictEl.textContent = describePolarisWriteConflict(409, {
+      code: polaris.journalOpen ? 'journal_open' : 'no_star_held',
+    }).label;
+  }
+}
+
 const STATUS_FAIL = 'Status nicht geladen: ';
 export async function loadStatus() {
   const badge = el('governance-status-badge'), lockBadge = el('locks-count-badge'), decisionBadge = el('decisions-count-badge');
@@ -181,6 +222,7 @@ export async function loadStatus() {
     badge.textContent = '● ' + text; lockBadge.textContent = 'Lock-Lage unbekannt';
     decisionBadge.textContent = 'Entscheidungen unbekannt';
     list.textContent = text + '. Es werden keine Ersatzdaten angezeigt.'; meta.textContent = '';
+    renderPolarisStatus(null, $, text);
   };
   let response;
   try { response = await fetch('/api/governance/status', {method:'GET', cache:'no-store'}); } catch (_) { failed(STATUS_FAIL + describeFailure(0, null).label); return; }
@@ -218,6 +260,7 @@ export async function loadStatus() {
   decisionBadge.textContent = view.label;
   if (label) label.textContent = view.state === 'unknown' ? 'Entscheidungsregister unbekannt'
     : view.state === 'empty' ? 'Keine Registerdateien gefunden' : 'Entscheidungsregister geladen';
+  renderPolarisStatus(model.polaris ?? (body.polaris ? parsePolarisStatus(body.polaris) : null), $);
 }
 
 // Reader panel of one tab (locks, decisions, policies, registry, effective).
