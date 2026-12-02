@@ -165,6 +165,7 @@
     "GET /api/financial/subscriptions",
     "GET /api/financial/subscriptions-unified",
     "GET /api/financial/summary",
+    "GET /api/financial/wishlist",
     "GET /api/gardener/search",
     "GET /api/governance/audit",
     "GET /api/governance/decision-rules",

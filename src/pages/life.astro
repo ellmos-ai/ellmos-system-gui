@@ -259,6 +259,18 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         <p id="finance-summary-status" class="load-status" role="status" aria-live="polite"></p>
         <div id="finance-summary" data-source="unchecked"></div>
       </div>
+
+      <div class="glass-card" id="finance-wishlist-card" style="margin-top:1rem;">
+        <div class="card-header-action" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <div>
+            <h3><span class="icon">🎯</span> Konsum-Wunschliste &amp; Sparziele (Bewährungsfrist statt Kleinkredit)</h3>
+            <p class="card-desc">Einmalige Wünsche abkühlen lassen, Sparfortschritt verfolgen und Kreditzinsen sparen</p>
+          </div>
+          <span class="badge badge-secondary" id="finance-wishlist-badge">Wird geprüft …</span>
+        </div>
+        <p id="finance-wishlist-status" class="load-status" role="status" aria-live="polite"></p>
+        <div id="finance-wishlist" data-source="unchecked"></div>
+      </div>
     </div>
 
     <!-- TAB 6: LEBENSBEREICHE -->
@@ -273,13 +285,13 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       <div class="glass-card" id="inline-health-module-panel" data-inline-health-view="true">
         <div class="card-header-action" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <div>
-             <h3><span class="icon">🩺</span> Gesundheit</h3>
-             <p class="card-desc">Integrierte Gesundheitsansicht im Life-Tab (ohne externe Port-Weiterleitung, GUX-051)</p>
+             <h3><span class="icon">🩺</span> Gesundheit &amp; Energie (Zero-PII)</h3>
+             <p class="card-desc">Lokale aggregierte Kennzahlen ohne Klartext-Diagnosen oder Cloud-Sync</p>
            </div>
            <span class="badge badge-secondary" id="health-provider-badge">Lokal integriert</span>
          </div>
-         <p id="health-provider-status">Die bisherige Gesundheitsansicht enthält nur geplante Funktionen. Für Vitalwerte, Arzttermine und Medikamente fehlen ein geprüfter Fachadapter, ein Datenvertrag und ein Gerätezugriffsvertrag. Hier werden keine Gesundheitsdaten gelesen oder angezeigt.</p>
-         <ul><li>Fachmodul und installierte Web-Oberfläche verifizieren</li><li>Autorisierte Gesundheits-API anbinden</li><li>Erst danach Eingabe und Anzeige ergänzen</li></ul>
+         <p id="health-provider-status" class="load-status" role="status" aria-live="polite">Prüfe lokalen Gesundheits-Store …</p>
+         <div id="health-energy-summary" data-source="unchecked"></div>
       </div>
     </div>
 
@@ -2034,6 +2046,8 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           if (tab === 'routinen') loadPersonalRoutines();
           if (tab === 'aufgaben') loadUserTasks();
           if (tab === 'finanzen') loadFinanceSummary();
+          if (tab === 'finanzen') loadFinanceWishlist();
+          if (tab === 'gesundheit') loadHealthSummary();
         });
       });
 
@@ -2058,6 +2072,200 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       if (initialTab) {
         const matchBtn = document.querySelector(`.tab-btn[data-tab="${initialTab}"]`);
         if (matchBtn) matchBtn.click();
+      }
+    }
+
+    // ── FINANZEN WUNSCHLISTE (U3A): /api/financial/wishlist ──
+    let _financeWishlistLoaded = false;
+
+    function wishlistStatusLabel(item) {
+      if (item.status === 'cooling_off') {
+        const days = Number.isFinite(item.days_remaining) ? item.days_remaining : 0;
+        return `Abkühlphase (${days} Tage)`;
+      }
+      if (item.status === 'review_due') return 'Prüffällig: Willst du es immer noch?';
+      if (item.status === 'approved') return 'Freigegeben';
+      if (item.status === 'saving') return 'Ansparen';
+      if (item.status === 'funded') return 'Finanziert';
+      if (item.status === 'discarded') return 'Verworfen';
+      return String(item.status || '–');
+    }
+
+    async function loadFinanceWishlist() {
+      if (_financeWishlistLoaded) return;
+      _financeWishlistLoaded = true;
+      const statusEl = document.getElementById('finance-wishlist-status');
+      const container = document.getElementById('finance-wishlist');
+      const badgeEl = document.getElementById('finance-wishlist-badge');
+      if (!statusEl || !container) return;
+
+      statusEl.textContent = 'Lade Konsum-Wunschliste …';
+      container.dataset.source = 'loading';
+      container.replaceChildren();
+
+      try {
+        const res = await lifeApiFetch('/api/financial/wishlist');
+        if (!res.ok) throw new Error('unavailable');
+        const data = await res.json();
+        if (
+          data?.schema !== 'bach.financial_wishlist.v1'
+          || data.status !== 'ok'
+          || data.data_source !== 'measured'
+          || data.source_checked !== true
+          || !data.summary
+          || !Array.isArray(data.items)
+        ) {
+          throw new Error('invalid');
+        }
+
+        container.dataset.source = 'measured';
+        if (badgeEl) badgeEl.textContent = `${data.items.length} Wünsche`;
+
+        const eurFmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+        if (data.items.length === 0) {
+          statusEl.textContent = 'Noch keine Konsumwünsche oder Sparziele erfasst (CLI: bach wish add).';
+          return;
+        }
+
+        const summaryLine = document.createElement('p');
+        summaryLine.className = 'load-status';
+        summaryLine.textContent =
+          `Aktiv im Sparplan: ${data.summary.active_saving_count ?? 0} · `
+          + `Prüffällig: ${data.summary.review_due_count ?? 0} · `
+          + `Gesamt gespart: ${eurFmt.format((data.summary.total_saved_cents || 0) / 100)} / `
+          + `${eurFmt.format((data.summary.total_target_cents || 0) / 100)} · `
+          + `Eingesparte Kreditzinsen: ${eurFmt.format((data.summary.total_interest_saved_cents || 0) / 100)}`;
+        container.append(summaryLine);
+
+        const table = document.createElement('table');
+        table.style.width = '100%';
+        table.style.borderCollapse = 'collapse';
+        const thead = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        for (const label of ['Wunsch', 'Status', 'Sparfortschritt', 'Monatsrate / Ziel', 'Zinsersparnis']) {
+          const th = document.createElement('th');
+          th.textContent = label;
+          th.style.textAlign = 'left';
+          th.style.padding = '0.5rem 0.65rem';
+          th.style.borderBottom = '1px solid var(--border, rgba(255,255,255,0.12))';
+          headRow.append(th);
+        }
+        thead.append(headRow);
+        table.append(thead);
+
+        const tbody = document.createElement('tbody');
+        for (const item of data.items) {
+          const tr = document.createElement('tr');
+          const progressText = `${eurFmt.format((item.saved_cents || 0) / 100)} / ${eurFmt.format((item.price_cents || 0) / 100)}`;
+          const rateTarget = item.monthly_rate_cents > 0
+            ? `${eurFmt.format(item.monthly_rate_cents / 100)}/Monat${item.target_date ? ` (${item.target_date})` : ''}`
+            : (item.target_date || 'offen');
+          const savedInterest = eurFmt.format((item.interest_saved_cents || 0) / 100);
+          for (const val of [String(item.title || '–'), wishlistStatusLabel(item), progressText, rateTarget, savedInterest]) {
+            const td = document.createElement('td');
+            td.textContent = val;
+            td.style.padding = '0.45rem 0.65rem';
+            td.style.borderBottom = '1px solid var(--border, rgba(255,255,255,0.06))';
+            tr.append(td);
+          }
+          tbody.append(tr);
+        }
+        table.append(tbody);
+        container.append(table);
+        statusEl.textContent = '';
+      } catch (_err) {
+        _financeWishlistLoaded = false;
+        container.dataset.source = 'unavailable';
+        container.replaceChildren();
+        if (badgeEl) badgeEl.textContent = 'Nicht verfügbar';
+        statusEl.textContent = 'Die Konsum-Wunschliste konnte nicht geladen werden.';
+      }
+    }
+
+    // ── GESUNDHEIT & ENERGIE (U4A Zero-PII): /api/life/overview ──
+    let _healthSummaryLoaded = false;
+
+    async function loadHealthSummary() {
+      if (_healthSummaryLoaded) return;
+      _healthSummaryLoaded = true;
+      const statusEl = document.getElementById('health-provider-status');
+      const container = document.getElementById('health-energy-summary');
+      const badgeEl = document.getElementById('health-provider-badge');
+      if (!statusEl || !container) return;
+
+      statusEl.textContent = 'Lade Zero-PII Gesundheits- und Energie-Übersicht …';
+      container.dataset.source = 'loading';
+      container.replaceChildren();
+
+      try {
+        const res = await lifeApiFetch('/api/life/overview');
+        if (!res.ok) throw new Error('unavailable');
+        const data = await res.json();
+        const health = data?.health_energy;
+        if (!health || health.zero_pii !== true || health.local_only !== true) {
+          throw new Error('invalid');
+        }
+
+        const sourceState = String(health.data_source || 'unavailable');
+        if (sourceState !== 'measured' && sourceState !== 'empty_configured') {
+          container.dataset.source = 'unavailable';
+          if (badgeEl) badgeEl.textContent = 'Blockiert / Nicht verfügbar';
+          statusEl.textContent = health.reason_code === 'cloud_path_forbidden'
+            ? 'Zugriff verweigert: Der Gesundheits-Store liegt in einem Cloud-Sync-Pfad (Zero-PII-Schutz).'
+            : 'Die Gesundheits- und Energie-Übersicht ist derzeit nicht verfügbar.';
+          return;
+        }
+
+        container.dataset.source = sourceState;
+        if (badgeEl) {
+          badgeEl.textContent = sourceState === 'measured' ? 'Zero-PII gemessen' : 'Store nicht angelegt';
+        }
+
+        const metrics = [
+          ['Energie / Spoon-Budget (1–10)', health.spoon_budget != null ? `${health.spoon_budget} / 10` : '–'],
+          ['Anstehende Vorsorge-/Untersuchungstermine (30 Tage)', String(health.upcoming_exams_30d ?? 0)],
+          ['Aktive Einträge (nur Anzahl)', String(health.active_entries_count ?? 0)],
+          ['Letzte Aktualisierung', health.last_recorded_at ? String(health.last_recorded_at) : '–'],
+        ];
+
+        const list = document.createElement('dl');
+        list.style.display = 'grid';
+        list.style.gridTemplateColumns = 'repeat(auto-fit, minmax(220px, 1fr))';
+        list.style.gap = '0.75rem';
+        list.style.margin = '0.75rem 0';
+        for (const [label, value] of metrics) {
+          const box = document.createElement('div');
+          box.style.padding = '0.65rem 0.85rem';
+          box.style.border = '1px solid var(--border, rgba(255,255,255,0.12))';
+          box.style.borderRadius = '8px';
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          dt.style.fontSize = '0.8rem';
+          dt.style.opacity = '0.8';
+          const dd = document.createElement('dd');
+          dd.textContent = value;
+          dd.style.margin = '0.25rem 0 0';
+          dd.style.fontWeight = '700';
+          dd.style.fontSize = '1.1rem';
+          box.append(dt, dd);
+          list.append(box);
+        }
+        container.append(list);
+
+        if (sourceState === 'empty_configured') {
+          statusEl.textContent =
+            'Noch keine lokale Datenbank unter ~/.ellmos/health/store.db (MEDIZIN_STORE) angelegt. '
+            + 'Klartext-Befunde und Diagnosen werden aus Datenschutzgründen dauerhaft nur lokal über /medizin-daten (CLI) verwaltet.';
+        } else {
+          statusEl.textContent =
+            'Gemessene Zero-PII-Aggregate geladen. Klartext-Befunde und Diagnosen bleiben dauerhaft nur lokal über /medizin-daten (CLI).';
+        }
+      } catch (_err) {
+        _healthSummaryLoaded = false;
+        container.dataset.source = 'unavailable';
+        container.replaceChildren();
+        if (badgeEl) badgeEl.textContent = 'Nicht verfügbar';
+        statusEl.textContent = 'Die Gesundheits- und Energie-Übersicht konnte nicht geladen werden.';
       }
     }
 

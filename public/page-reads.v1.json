@@ -628,6 +628,16 @@
     "required": false
    },
    {
+    "method": "GET",
+    "path": "/api/financial/wishlist",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/overview",
+    "required": false
+   },
+   {
     "method": "POST",
     "path": "/api/calendar/events/{id}/mirror",
     "required": false,

@@ -61,9 +61,19 @@ async function loadHealth() {
     byId('gh-provider-badge').textContent = hp.available ? 'verbunden' : (hp.status || 'in Arbeit');
     byId('gh-provider-message').textContent = hp.message || 'Für Vitalwerte und Medikamente ist derzeit kein Fachadapter angebunden.';
 
-    const sp = overview.health_energy?.spoon_budget || {};
-    byId('gh-kpi-spoons').textContent = sp.spoons_total != null ? `${sp.spoons_remaining ?? '–'} / ${sp.spoons_total}` : '–';
-    byId('gh-kpi-spoons-status').textContent = sp.status ? `Status: ${sp.status} (nur lokal)` : 'Keine Energie-Daten';
+    const rawSpoon = overview.health_energy?.spoon_budget;
+    if (typeof rawSpoon === 'number' && Number.isFinite(rawSpoon)) {
+      byId('gh-kpi-spoons').textContent = `${rawSpoon} / 10`;
+      byId('gh-kpi-spoons-status').textContent = 'Zero-PII Energie-Budget (nur lokal)';
+    } else if (rawSpoon && typeof rawSpoon === 'object' && rawSpoon.spoons_total != null) {
+      byId('gh-kpi-spoons').textContent = `${rawSpoon.spoons_remaining ?? '–'} / ${rawSpoon.spoons_total}`;
+      byId('gh-kpi-spoons-status').textContent = rawSpoon.status ? `Status: ${rawSpoon.status} (nur lokal)` : 'Keine Energie-Daten';
+    } else {
+      byId('gh-kpi-spoons').textContent = '–';
+      byId('gh-kpi-spoons-status').textContent = overview.health_energy?.data_source === 'empty_configured'
+        ? 'Store unter ~/.ellmos/health/store.db noch nicht angelegt'
+        : 'Keine Energie-Daten';
+    }
 
     const allContacts = Array.isArray(contactsR.contacts) ? contactsR.contacts : [];
     doctors = allContacts.filter((c) => c.category === 'arzt' || c.source === 'health_contacts');
