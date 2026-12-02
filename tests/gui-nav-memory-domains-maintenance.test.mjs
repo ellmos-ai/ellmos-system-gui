@@ -107,3 +107,12 @@ test('maintenance page wires live backend readers safely without unsafe HTML sin
   assert.match(get('maint-db-detail').textContent, /42 Fakten/);
   assert.equal(get('maint-kpi-sources').textContent, '4 / 4 erreichbar');
 });
+
+test('domain-studio clears installed/running KPIs and hides orphan pins when catalog source is unavailable (T-20261201-650140523)', () => {
+  const src = readFileSync(new URL('../src/scripts/domain-studio.mjs', import.meta.url), 'utf8');
+  assert.match(src, /sourceAvailable=data\?\.source_available===true/);
+  assert.match(src, /if\(snapshot&&sourceAvailable\)/);
+  assert.match(src, /stat-count-installed'\)\.textContent=sourceAvailable&&data\.installed_count!=null/);
+  assert.match(src, /stat-count-running'\)\.textContent=sourceAvailable&&data\.running_count!=null/);
+  assert.match(src, /catch\(error\)\{inventory=\[\];sourceAvailable=false;[^}]*stat-count-installed'\)\.textContent='\?'[^}]*stat-count-running'\)\.textContent='\?'/);
+});
