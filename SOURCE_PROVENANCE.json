@@ -24,7 +24,7 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
+    "public/page-reads.v1.json": "5a0c958643cbe1a9e4230c9e8de4fcf44bb0d9db6f3b5f4714696dd5e6ce9123",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
@@ -303,7 +303,7 @@
     "src/pages/inbox.astro": "bbf7ea46658020ff9c3a876a7d5cef373f5f74e602de6c05b35900047bb76d06",
     "src/pages/index.astro": "d9f10b606268c545b0063eac4a29ec0b7179f82a825da67e8d13949d842a7eb9",
     "src/pages/kontakte.astro": "ddabc8881b0fdda68a8cedaefdae47ffbb50e8687145ba777a52bbb4c14ed946",
-    "src/pages/life.astro": "bb1329ecdc7161bd9916a877e9c58c2d5e16ba323e3a4df802d75507b32ce319",
+    "src/pages/life.astro": "8774e594bb00e90241db680a9ff124f001207e72c688b123bdae4dfdb41f7974",
     "src/pages/maintenance.astro": "7294172005c792f600e9609281afa82ab8cfb78c4036335430dec8da8b0ae1a3",
     "src/pages/memory.astro": "3ba7a1abcb4253884ef1112a032c8cf42bb79e5e5479db9a19ff2f920f2ff761",
     "src/pages/modules.astro": "a2dfbdd640b9e7d95f31e36461fc386af276b8a668418b59b0bfaf34b6fa07f1",
@@ -7086,6 +7086,22 @@
           "path": "docs/agent-triggers.md",
           "previous_sha256": "e30ec6bd06916cc8a54907f7612756617f58af6afa223704431d56e1b5229d4d",
           "sha256": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "summary": "U3A/U4A life health and wishlist UI (T-20261114-327037444, T-20261122-882247717): bind Zero-PII health summary (/api/life/overview) and consumer wishlist (/api/financial/wishlist) in src/pages/life.astro; register reads in public/page-reads.v1.json.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "132c72be42796466de95021fdc159ee4d03e5a5e2ba92353c55c3677b149566b",
+          "sha256": "5a0c958643cbe1a9e4230c9e8de4fcf44bb0d9db6f3b5f4714696dd5e6ce9123"
+        },
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "bb1329ecdc7161bd9916a877e9c58c2d5e16ba323e3a4df802d75507b32ce319",
+          "sha256": "8774e594bb00e90241db680a9ff124f001207e72c688b123bdae4dfdb41f7974"
         }
       ]
     }
