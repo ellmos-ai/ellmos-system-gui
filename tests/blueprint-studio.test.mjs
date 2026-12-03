@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
+import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,blueprintEditorErrorMessage,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
 
 test("catalogue escapes saved names and prompts",()=>{
   assert.equal(escapeHtml('<img src=x onerror="alert(1)">'),"&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
@@ -81,6 +81,12 @@ test("module-origin readback compares identity fields independent of JSON key or
   assert.equal(sameModuleRoleOrigin(selected,{...stored,role_id:"other"}),false);
   assert.equal(sameModuleRoleOrigin(null,undefined),true);
   assert.equal(sameModuleRoleOrigin(selected,null),false);
+});
+
+test("module catalog drift errors are clear German feedback and preserve the draft",()=>{
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_origin_not_unique_or_current")),/nicht mehr eindeutig verfügbar.*Eingaben bleiben erhalten/);
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_catalog_unavailable")),/Modulrollenkatalog ist derzeit nicht erreichbar.*Eingaben bleiben erhalten/);
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_origin_invalid")),/Modulherkunft konnte nicht bestätigt werden.*Eingaben bleiben erhalten/);
 });
 
 test("core-prompt reset payload omits text field (required by BACH API 400 guard)",()=>{

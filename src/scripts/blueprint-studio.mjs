@@ -31,6 +31,16 @@ export function sameModuleRoleOrigin(left, right) {
     && left.module_id === right.module_id && left.role_id === right.role_id
     && left.source_revision === right.source_revision;
 }
+export function blueprintEditorErrorMessage(error) {
+  const reason = error instanceof Error ? error.message : String(error ?? '');
+  if (reason === 'module_role_origin_not_unique_or_current')
+    return 'Die ausgewählte Modulrolle ist im aktuellen Katalog nicht mehr eindeutig verfügbar. Deine Eingaben bleiben erhalten. Bitte aktualisiere den Katalog und wähle eine aktuelle Rolle aus.';
+  if (reason === 'module_role_catalog_unavailable')
+    return 'Der Modulrollenkatalog ist derzeit nicht erreichbar. Deine Eingaben bleiben erhalten. Bitte versuche es später erneut.';
+  if (reason === 'module_role_origin_invalid')
+    return 'Die Modulherkunft konnte nicht bestätigt werden. Deine Eingaben bleiben erhalten. Bitte wähle die Rolle erneut aus dem aktuellen Katalog.';
+  return reason || 'Die Änderung konnte nicht bestätigt werden.';
+}
 export function instanceSettings(blueprint, core) {
   const defaults = {...core?.agents?.find(slot => slot.id === "buddha_chat")};
   delete defaults.model_fallbacks;
@@ -318,7 +328,7 @@ function initializeStudio() {
       if (!disabled && Number($(id).value) === 0) $(id).value = "1";
     }
   }
-  const handle = (id,event,fn,status="studio-status") => $(id).addEventListener(event,async e=>{try{await fn(e);}catch(error){notify(status,error.message,true);}});
+  const handle = (id,event,fn,status="studio-status") => $(id).addEventListener(event,async e=>{try{await fn(e);}catch(error){notify(status,blueprintEditorErrorMessage(error),true);}});
   $("bp-pause-basis").addEventListener("change",syncPauseFields);
   $("bp-use-color").addEventListener("change",()=>{$("bp-color").disabled=!$("bp-use-color").checked;});
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>close(button.dataset.close)));

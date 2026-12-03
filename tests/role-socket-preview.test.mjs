@@ -28,19 +28,22 @@ class Element {
   addEventListener(name, callback) { this.events.set(name, callback); }
   change(value) { this.value = value; this.events.get('change')?.(); }
   click() { this.events.get('click')?.(); }
+  input(value) { if (value !== undefined) this.value = value; this.events.get('input')?.(); }
   focus() { this.focused = true; }
 }
 function fixture() {
   const container = new Element('div'), select = new Element('select');
   const source = new Element('select'), more = new Element('button');
+  const search = new Element('input'), status = new Element('p');
   select.value = 'claude';
   more.hidden = true;
   const document = {createElement: tag => new Element(tag),
     events: new Map(), addEventListener(name, callback) { this.events.set(name, callback); },
     dispatchEvent(event) { this.events.get(event.type)?.(event); },
     getElementById: id => ({'ocean-role-socket-list': container, 'ocean-socket-provider-select': select,
-      'ocean-role-source-select': source, 'ocean-role-show-more': more})[id]};
-  return {document, container, select, source, more};
+      'ocean-role-source-select': source, 'ocean-role-search': search, 'ocean-role-socket-status': status,
+      'ocean-role-show-more': more})[id]};
+  return {document, container, select, source, more, search, status};
 }
 function catalogue(template = {}) {
   return {templates: [{label:'Entwicklung', role_id:'developer', module_id:'example',
@@ -79,6 +82,28 @@ test('explicit module-role action emits only the selected source identity and ed
   assert.equal(button.textContent, 'Als Entwurf verwenden');
   button.click();
   assert.deepEqual(emitted, [{module_id:'example', role_id:'developer', label:'Entwicklung', prompt:'roles/developer.md'}]);
+});
+
+test('duplicate identities are unavailable across the full catalog even when filtering shows one row', async () => {
+  const f = fixture(), data = catalogue();
+  data.templates = [
+    {...data.templates[0], label:'Visible reviewer'},
+    {...data.templates[0], label:'Hidden duplicate'},
+    {source:'module_manifest_role', label:'Missing prompt', module_id:'other-module', role_id:'writer', prompt:''},
+  ];
+  f.source.value = 'module';
+  f.search.value = 'Visible reviewer';
+  await mountRoleSocketPreview(f.document, async () => ({ok:true, json:async () => data}));
+  assert.equal(f.container.children.length, 1);
+  assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  assert.match(f.container.textContent, /doppelt vorhanden/);
+  assert.match(f.status.textContent, /2 doppelte und 1 unvollständige Modulrollen/);
+
+  f.search.input('Missing prompt');
+  assert.equal(f.container.children.length, 1);
+  assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  assert.match(f.container.textContent, /Modulkennung, Rollenkennung oder Prompt/);
+  assert.match(f.status.textContent, /2 doppelte und 1 unvollständige Modulrollen/);
 });
 
 const payloads = [
@@ -153,7 +178,7 @@ test('malformed metadata cannot supply conversion hooks, tags or provider attrib
   const f = fixture(), data = catalogue({label:{toString(){throw Error('must not coerce');}},
     role_id:'fallback role', prompt:[], socket_id:{}, module_id:null});
   renderRoleSocketPreview(f.document, f.container, data, 'claude');
-  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt: SKILL.mdModell-Profil domain_specialist → Keine Modellbindung');
+  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt: SKILL.mdModell-Profil domain_specialist → Keine ModellbindungNicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt.');
   assertStaticElements(f.container);
 });
 
@@ -204,7 +229,7 @@ test('module roles behind builtin roles can be shown without losing the provider
   const moduleRole = data.templates[0];
   data.templates = [
     ...Array.from({length: 13}, (_, i) => ({...moduleRole, source: 'builtin', label: 'Ocean ' + i})),
-    ...Array.from({length: 19}, (_, i) => ({...moduleRole, label: 'Modul ' + i})),
+    ...Array.from({length: 19}, (_, i) => ({...moduleRole, role_id:'role-' + i, label: 'Modul ' + i})),
   ];
   await mountRoleSocketPreview(f.document, async () => ({ok:true, json:async () => data}));
   assert.equal(f.container.children.length, 12);
