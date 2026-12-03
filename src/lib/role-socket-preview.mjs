@@ -63,6 +63,19 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     binding.append('Modell-Profil ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, 'Keine Modellbindung')));
     card.append(heading, route, binding);
+    if (isModuleRole(template) && typeof template.module_id === 'string'
+        && typeof template.role_id === 'string' && typeof template.prompt === 'string') {
+      const choose = element(document, 'button', 'Als Entwurf verwenden');
+      choose.type = 'button';
+      choose.className = 'btn';
+      choose.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
+          module_id: template.module_id, role_id: template.role_id,
+          label: text(template.label, template.role_id), prompt: template.prompt,
+        }}));
+      });
+      card.append(choose);
+    }
     cards.push(card);
   }
   if (!cards.length && normalizedQuery) {

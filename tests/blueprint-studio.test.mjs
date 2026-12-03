@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
+import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
 
 test("catalogue escapes saved names and prompts",()=>{
   assert.equal(escapeHtml('<img src=x onerror="alert(1)">'),"&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
@@ -72,6 +72,15 @@ test("model readback checks the ordered fallback chain of the saved template",()
   assert.equal(modelBindingMatches(saved({...withoutFallbacks}),withoutFallbacks),true);
   assert.equal(modelBindingMatches(saved(sent),withoutFallbacks),false);
   assert.equal(modelBindingMatches(saved(withoutFallbacks),{...withoutFallbacks,model_fallbacks:[]}),false);
+});
+
+test("module-origin readback compares identity fields independent of JSON key order",()=>{
+  const selected={schema:"bach.module-role-origin.v1",source:"module_manifest_role",module_id:"mod-a",role_id:"reviewer",source_revision:null};
+  const stored={role_id:"reviewer",module_id:"mod-a",source_revision:null,source:"module_manifest_role",schema:"bach.module-role-origin.v1"};
+  assert.equal(sameModuleRoleOrigin(selected,stored),true);
+  assert.equal(sameModuleRoleOrigin(selected,{...stored,role_id:"other"}),false);
+  assert.equal(sameModuleRoleOrigin(null,undefined),true);
+  assert.equal(sameModuleRoleOrigin(selected,null),false);
 });
 
 test("core-prompt reset payload omits text field (required by BACH API 400 guard)",()=>{

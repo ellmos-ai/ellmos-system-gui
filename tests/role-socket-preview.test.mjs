@@ -36,6 +36,8 @@ function fixture() {
   select.value = 'claude';
   more.hidden = true;
   const document = {createElement: tag => new Element(tag),
+    events: new Map(), addEventListener(name, callback) { this.events.set(name, callback); },
+    dispatchEvent(event) { this.events.get(event.type)?.(event); },
     getElementById: id => ({'ocean-role-socket-list': container, 'ocean-socket-provider-select': select,
       'ocean-role-source-select': source, 'ocean-role-show-more': more})[id]};
   return {document, container, select, source, more};
@@ -50,10 +52,11 @@ function nodes(root) {
 }
 function assertStaticElements(root) {
   for (const node of nodes(root).filter(node => node.nodeType === 1)) {
-    assert.ok(['div','strong','span','code'].includes(node.tagName), node.tagName);
+    assert.ok(['div','strong','span','code','button'].includes(node.tagName), node.tagName);
     assert.deepEqual(node.attributes, {});
-    assert.equal(node.events.size, 0);
-    assert.ok(node.className === undefined || node.className === 'studio-state');
+    assert.equal(node.events.size, node.tagName === 'button' ? 1 : 0);
+    if (node.tagName === 'button') assert.ok(node.events.has('click'));
+    assert.ok(node.className === undefined || ['studio-state','btn'].includes(node.className));
     for (const value of Object.values(node.style)) assert.doesNotMatch(value, /javascript:|onerror|<|>/i);
   }
 }
@@ -62,10 +65,20 @@ test('normal preview preserves module badge, prompt, socket and selected provide
   const f = fixture();
   renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
   assert.equal(f.container.children.length, 1);
-  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt: roles/developer.mdModell-Profil specialist → opus');
+  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt: roles/developer.mdModell-Profil specialist → opusAls Entwurf verwenden');
   const codes = nodes(f.container).filter(node => node.tagName === 'code');
   assert.deepEqual(codes.map(node => node.textContent), ['roles/developer.md','specialist']);
   assertStaticElements(f.container);
+});
+
+test('explicit module-role action emits only the selected source identity and editable prompt proposal', () => {
+  const f = fixture(), emitted = [];
+  f.document.addEventListener('ocean-module-role-select', event => emitted.push(event.detail));
+  renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
+  const button = nodes(f.container).find(node => node.tagName === 'button');
+  assert.equal(button.textContent, 'Als Entwurf verwenden');
+  button.click();
+  assert.deepEqual(emitted, [{module_id:'example', role_id:'developer', label:'Entwicklung', prompt:'roles/developer.md'}]);
 });
 
 const payloads = [
@@ -104,10 +117,10 @@ test('semantic routes, role badges and the first twelve cards are rendered by de
 test('provider changes repaint cached text without fetching again or keeping stale cards', async () => {
   const f = fixture(), calls = [];
   await mountRoleSocketPreview(f.document, async path => { calls.push(path); return {ok:true, json:async()=>catalogue()}; });
-  assert.match(f.container.textContent, /→ opus$/);
+  assert.match(f.container.textContent, /→ opus(?:Als Entwurf verwenden)?$/);
   const firstCard = f.container.children[0];
   f.select.change('codex');
-  assert.match(f.container.textContent, /→ gpt$/);
+  assert.match(f.container.textContent, /→ gpt(?:Als Entwurf verwenden)?$/);
   assert.equal(f.container.children.length, 1);
   assert.notEqual(f.container.children[0], firstCard);
   assert.deepEqual(calls, ['/api/agenten/library']);
@@ -121,7 +134,7 @@ test('a provider selected before the response uses that latest selection', async
   f.select.change('codex');
   resolve({ok:true, json:async()=>catalogue()});
   await loading;
-  assert.match(f.container.textContent, /→ gpt$/);
+  assert.match(f.container.textContent, /→ gpt(?:Als Entwurf verwenden)?$/);
 });
 
 test('missing elements or unavailable catalogue do not create previews or execution requests', async () => {
@@ -206,13 +219,13 @@ test('module roles behind builtin roles can be shown without losing the provider
   assert.equal(f.more.hidden, true);
   f.select.change('codex');
   assert.equal(f.container.children.length, 19);
-  assert.match(f.container.children[18].textContent, /Modul 18.*→ gpt/);
+  assert.match(f.container.children[18].textContent, /Modul 18.*→ gptAls Entwurf verwenden/);
 });
 
 test('a provider excluded by the role or missing from the socket has no model binding', () => {
   const f = fixture(), data = catalogue({providers:['claude']});
   for (const provider of ['codex', 'unbekannt', '__proto__']) {
     renderRoleSocketPreview(f.document, f.container, data, provider);
-    assert.match(f.container.textContent, /→ Keine Modellbindung$/);
+    assert.match(f.container.textContent, /→ Keine Modellbindung(?:Als Entwurf verwenden)?$/);
   }
 });
