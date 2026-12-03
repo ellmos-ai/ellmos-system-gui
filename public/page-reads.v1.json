@@ -1503,6 +1503,27 @@
    },
    {
     "method": "GET",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#prepareTaskPinFromQuery"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
+   },
+   {
+    "method": "GET",
     "path": "/api/capabilities/skills/{id}/source",
     "required": false,
     "dynamic": true,

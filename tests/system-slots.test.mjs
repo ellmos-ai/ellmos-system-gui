@@ -86,7 +86,10 @@ test('timeline uses real activity events with safe DOM text rendering', () => {
   const source = snippet('async function refreshActivity()', '// ── WERKSTATT ABHOLEN');
   assert.match(source, /core-agents\/timeline/);
   assert.doesNotMatch(source, /created_at|\/api\/tasks/);
-  assert.match(source, /coreElement\('td', value\)/);
+  assert.match(source, /BachTaskTimelineView/);
+  assert.match(source, /link\.textContent = view\.description/);
+  assert.match(source, /descriptionCell\.append\(link\)/);
+  assert.doesNotMatch(source, /innerHTML/);
 });
 
 
