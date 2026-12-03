@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "3e68727afa0d48645fada77b53fd295d7eee5bcc389f429bbd02e12368b9046a",
+    "src/scripts/blueprint-studio.mjs": "f9a2c4bf84f59f68c7ec516c79a50209bbdb0afd2c5d271b662e100299d29d82",
     "src/scripts/domain-studio.mjs": "5aed1658c09b34dd7cbbc33d215c1debe9e73ded0921c2c31f999f6cfeb6d60f",
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
@@ -337,7 +337,7 @@
     "tests/agent-color.test.mjs": "8663e1a58154b0b8c2488a89990386e28595631b3d4dc4749efeed0e20a51b98",
     "tests/agent-history.test.mjs": "ed197be2bc69665feed7ded3ba358e2c1287140a5334f24761ae43d597ff217c",
     "tests/agent-overview.test.mjs": "be2ce93eadd913a8e5a49b7d21e6a48a76002a60307e6d3d92428c8e875fff56",
-    "tests/blueprint-studio.test.mjs": "f28da3d7589131ca81b69df628af0a81204f1a119bc6cb8782e043095a50dfef",
+    "tests/blueprint-studio.test.mjs": "ed28846ca3306e4fc6667911426590937def3755100dd9f4de5157d052f85023",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
     "tests/device-fetch.test.mjs": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
     "tests/domain-pins.test.mjs": "f082e8231d3445f3eb40de7a8563285e16168f81f85c5ba4c3374105a381a925",
@@ -383,8 +383,8 @@
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
     "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
-    "src/lib/role-socket-preview.mjs": "634b02cfb3dccdb5cf1cb795367b34d98127bd2a7e3361b089a3de93f76c45a3",
-    "tests/role-socket-preview.test.mjs": "0d3c3187a36600b02ceddf0d8fb6bd0dea2774be64c0513b950e33d4bb9c3ae9",
+    "src/lib/role-socket-preview.mjs": "85d2df85aad941b5409ca07be4be6104b78ceb2f81d48e02f765ac65ca9181bd",
+    "tests/role-socket-preview.test.mjs": "f63d0104d197b7d33ada9175bc1aa4d258faa9cef234687f9720c91b01b402fe",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
@@ -7102,6 +7102,36 @@
           "path": "src/pages/life.astro",
           "previous_sha256": "bb1329ecdc7161bd9916a877e9c58c2d5e16ba323e3a4df802d75507b32ce319",
           "sha256": "8774e594bb00e90241db680a9ff124f001207e72c688b123bdae4dfdb41f7974"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "scope": "T-20261203-154205971 local A9 overlay",
+      "changes": [
+        "Add an explicit Ocean module-role-to-draft editor action with an editable prompt and overwrite confirmation.",
+        "Read back module-role origin separately from blueprint lineage; the reviewed source commit remains unchanged."
+      ],
+      "files": [
+        {
+          "path": "src/lib/role-socket-preview.mjs",
+          "previous_sha256": "634b02cfb3dccdb5cf1cb795367b34d98127bd2a7e3361b089a3de93f76c45a3",
+          "sha256": "85d2df85aad941b5409ca07be4be6104b78ceb2f81d48e02f765ac65ca9181bd"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "3e68727afa0d48645fada77b53fd295d7eee5bcc389f429bbd02e12368b9046a",
+          "sha256": "f9a2c4bf84f59f68c7ec516c79a50209bbdb0afd2c5d271b662e100299d29d82"
+        },
+        {
+          "path": "tests/blueprint-studio.test.mjs",
+          "previous_sha256": "f28da3d7589131ca81b69df628af0a81204f1a119bc6cb8782e043095a50dfef",
+          "sha256": "ed28846ca3306e4fc6667911426590937def3755100dd9f4de5157d052f85023"
+        },
+        {
+          "path": "tests/role-socket-preview.test.mjs",
+          "previous_sha256": "0d3c3187a36600b02ceddf0d8fb6bd0dea2774be64c0513b950e33d4bb9c3ae9",
+          "sha256": "f63d0104d197b7d33ada9175bc1aa4d258faa9cef234687f9720c91b01b402fe"
         }
       ]
     }
