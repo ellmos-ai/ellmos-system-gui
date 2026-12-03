@@ -643,6 +643,13 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   </style>
 
   <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
+  <script>
+    import {taskTimelineView} from '../../lib/task-timeline.mjs';
+    import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
+    window.BachTaskTimelineView = taskTimelineView;
+    window.BachInspectTaskContinuation = inspectTaskContinuation;
+    window.BachParseTaskId = parseTaskId;
+  </script>
   <script is:inline>
     function escapeHtml(t) {
       if (t == null) return '';
@@ -657,6 +664,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     let editingWorker = null;
     let workerModelRequest = 0;
     let workerEditRequest = 0;
+    let taskPinPreparationAttempted = false;
     let _allBlueprintsList = [];
 
     // ── MODEL RESOURCES & HARDWARE EVIDENCE ──
@@ -1820,6 +1828,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         applyAgentOverviewControls();
         restoreTileDetailsState(document);
         window.BachWorkerLeaseCountdown?.update(runningWorkers);
+        if (!taskPinPreparationAttempted) {
+          taskPinPreparationAttempted = true;
+          void prepareTaskPinFromQuery(workers);
+        }
       } catch (error) {
         if (epoch !== workerRefreshEpoch) return;
         summary.textContent = 'Workerstatus konnte nicht geladen werden.';
@@ -2023,10 +2035,21 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
           const row = document.createElement('tr');
           const stamp = Date.parse(event.timestamp || '');
           const time = Number.isFinite(stamp) ? new Date(stamp).toLocaleString('de-DE') : 'Zeit unbekannt';
-          const description = event.task_id ? 'Task #' + event.task_id + ' · ' + (event.task_title || event.activity || event.event || '') :
-            (event.activity || event.event || 'Session') + (event.session_id ? ' · ' + event.session_id : '');
-          for (const value of [time, event.slot_id || event.source || 'System', description,
-            event.model_id || event.backend_id || '—', event.status || 'unknown']) row.append(coreElement('td', value));
+            const view = window.BachTaskTimelineView?.(event);
+            const descriptionCell = document.createElement('td');
+            if (view?.href) {
+              const link = document.createElement('a');
+              link.href = view.href;
+              link.textContent = view.description;
+              descriptionCell.append(link);
+            } else {
+              descriptionCell.textContent = view?.description || (event.status === 'error'
+                ? 'Workerfehler · Grund nicht klassifiziert'
+                : (event.activity || event.event || 'Session') + (event.session_id ? ' · ' + event.session_id : ''));
+            }
+            row.append(coreElement('td', time), coreElement('td', event.slot_id || event.source || 'System'),
+              descriptionCell, coreElement('td', event.model_id || event.backend_id || '—'),
+              coreElement('td', event.status || 'unknown'));
           tbody.append(row);
         }
       } catch (_error) {
@@ -2237,6 +2260,60 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         await loadWorkerBlueprintModels(config.model);
       } catch (e) {
         status.textContent = 'Ladefehler: ' + e.message;
+      }
+    }
+
+    async function prepareTaskPinFromQuery(workers) {
+      const params = new URLSearchParams(location.search);
+      if (params.get('prepare') !== 'task') return;
+      const taskText = params.get('task') || '';
+      const workerId = params.get('worker') || '';
+      const taskId = window.BachParseTaskId(taskText);
+      const feedback = document.getElementById('worker-action-feedback');
+      const report = message => { if (feedback) feedback.textContent = message; };
+      if (taskId === null || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(workerId)) {
+        report('Task-Vorbereitung nicht verfügbar: ungültige Task- oder Worker-ID.');
+        return;
+      }
+      const worker = workers.find(item => item && item.id === workerId && item.system !== true);
+      if (!worker) { report('Task-Vorbereitung nicht verfügbar: Workerprofil wurde nicht bestätigt.'); return; }
+      const state = workerReadiness(worker);
+      if (!state.canEdit || !['idle', 'paused', 'completed', 'error'].includes(worker.status)) {
+        report('Task-Vorbereitung blockiert: Workerprofil ist nicht in einem editierbaren Zustand.'); return;
+      }
+      try {
+        const eligibility = await window.BachInspectTaskContinuation(taskId, workerId);
+        if (eligibility.state !== 'ready_for_native_worker_claim') {
+          const reasons = {
+            task_not_pending:'Task ist nicht mehr offen.', dependency_blocked:'Task hat noch offene Abhängigkeiten.',
+            assigned_to_another_worker:'Task ist einem anderen Worker zugeordnet.', lease_held:'Task-Lease ist belegt.',
+            task_or_lease_unavailable:'Aktueller Task- oder Lease-Readback fehlt.',
+          };
+          report('Task-Vorbereitung blockiert: ' + (reasons[eligibility.reason] || 'Eligibility konnte nicht bestätigt werden.'));
+          return;
+        }
+        const configResponse = await fetch(`/api/system/workers/${encodeURIComponent(workerId)}/configuration`, {cache:'no-store', redirect:'error'});
+        const configData = await configResponse.json();
+        if (!configResponse.ok || configData.ok !== true || !configData.configuration
+            || typeof configData.configuration_version !== 'string') throw new Error('Workerkonfiguration nicht bestätigt');
+        if (configData.persistent_opt_in === true) {
+          report('Task-Vorbereitung blockiert: Dieses Profil hat eine persistente Opt-in-Bindung.');
+          return;
+        }
+        if (configData.persistent_opt_in !== false) throw new Error('Dauerfreigabezustand fehlt');
+        await editWorkerConfiguration(workerId);
+        if (!editingWorker || editingWorker.id !== workerId || editingWorker.version !== configData.configuration_version) {
+          report('Task-Vorbereitung abgebrochen: Workerprofil wurde zwischenzeitlich geändert.');
+          return;
+        }
+        const taskInput = document.getElementById('worker-blueprint-task-id');
+        if (!taskInput) { report('Task-Vorbereitung nicht verfügbar: Task-ID-Feld fehlt.'); return; }
+        taskInput.value = String(taskId);
+        document.getElementById('worker-blueprint-model-status').textContent =
+          `Task #${taskId} ist aktuell offen und ohne Lease beobachtet (Version ${eligibility.taskVersion.slice(0, 12)}…).`;
+        report(`Task #${taskId} wurde im Formular für ${workerId} vorbefüllt. Speichern nutzt die Konfigurationsversion; Start bleibt ein eigener Schritt. Die native Auswahl kann die Task beim tatsächlichen Claim erneut ablehnen.`);
+      } catch {
+        report('Task-Vorbereitung nicht verfügbar: frischer Worker- oder Task-Readback ist fehlgeschlagen.');
       }
     }
 
