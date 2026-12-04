@@ -45,7 +45,8 @@ function analyzeModuleRoles(templates) {
   for (const role of roles) {
     const key = identityKey(role);
     const issue = key && counts.get(key) > 1 ? 'ambiguous'
-      : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete' : null;
+      : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
+        : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null;
     if (issue) {
       issues.set(role, issue);
       if (issue === 'ambiguous') ambiguous++;
@@ -86,8 +87,16 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     heading.append(title, badge);
 
     const route = detail(document);
-    route.append(text(template.semantic_route) ? 'Umbrella: ' : 'Prompt: ',
-      element(document, 'code', text(template.semantic_route, text(template.prompt, 'SKILL.md'))));
+    const promptReference = text(template.prompt);
+    if (isModuleRole(template)) {
+      route.append('Prompt-Datei: ', element(document, 'code', promptReference));
+      if (text(template.semantic_route)) {
+        route.append(' · Umbrella: ', element(document, 'code', template.semantic_route));
+      }
+    } else {
+      route.append(text(template.semantic_route) ? 'Umbrella: ' : 'Prompt: ',
+        element(document, 'code', text(template.semantic_route, promptReference || 'SKILL.md')));
+    }
     const binding = detail(document);
     binding.append('Modell-Profil ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, 'Keine Modellbindung')));
@@ -97,7 +106,9 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       const notice = detail(document);
       notice.textContent = roleIssue === 'ambiguous'
         ? 'Nicht auswählbar: Diese Modulrolle ist im Katalog doppelt vorhanden.'
-        : 'Nicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt.';
+        : roleIssue === 'prompt_unavailable'
+          ? 'Nicht auswählbar: Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer.'
+          : 'Nicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.';
       card.append(notice);
     } else if (isModuleRole(template)) {
       const choose = element(document, 'button', 'Als Entwurf verwenden');
@@ -106,7 +117,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       choose.addEventListener('click', () => {
         document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
           module_id: template.module_id, role_id: template.role_id,
-          label: text(template.label, template.role_id), prompt: template.prompt,
+          label: text(template.label, template.role_id), prompt_text: template.prompt_text,
         }}));
       });
       card.append(choose);

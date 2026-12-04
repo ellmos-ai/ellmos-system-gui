@@ -47,7 +47,7 @@ function fixture() {
 }
 function catalogue(template = {}) {
   return {templates: [{label:'Entwicklung', role_id:'developer', module_id:'example',
-    source:'module_manifest_role', prompt:'roles/developer.md', socket_id:'specialist', ...template}],
+    source:'module_manifest_role', prompt:'roles/developer.md', prompt_text:'Lies den aktuellen Auftrag und prüfe ihn sorgfältig.', socket_id:'specialist', ...template}],
   role_socket_catalog: {provider_sockets: {specialist: {providers: {claude:'opus', codex:'gpt'}}}}};
 }
 function nodes(root) {
@@ -68,20 +68,30 @@ test('normal preview preserves module badge, prompt, socket and selected provide
   const f = fixture();
   renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
   assert.equal(f.container.children.length, 1);
-  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt: roles/developer.mdModell-Profil specialist → opusAls Entwurf verwenden');
+  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt-Datei: roles/developer.mdModell-Profil specialist → opusAls Entwurf verwenden');
   const codes = nodes(f.container).filter(node => node.tagName === 'code');
   assert.deepEqual(codes.map(node => node.textContent), ['roles/developer.md','specialist']);
   assertStaticElements(f.container);
 });
 
-test('explicit module-role action emits only the selected source identity and editable prompt proposal', () => {
+test('module-role selection keeps the declaration visible and sends resolved text to the editable proposal', () => {
   const f = fixture(), emitted = [];
   f.document.addEventListener('ocean-module-role-select', event => emitted.push(event.detail));
   renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
   const button = nodes(f.container).find(node => node.tagName === 'button');
   assert.equal(button.textContent, 'Als Entwurf verwenden');
   button.click();
-  assert.deepEqual(emitted, [{module_id:'example', role_id:'developer', label:'Entwicklung', prompt:'roles/developer.md'}]);
+  assert.deepEqual(emitted, [{module_id:'example', role_id:'developer', label:'Entwicklung', prompt_text:'Lies den aktuellen Auftrag und prüfe ihn sorgfältig.'}]);
+});
+
+test('missing or empty resolved module prompt is unavailable and cannot be selected', () => {
+  for (const prompt_text of [undefined, '']) {
+    const f = fixture(), data = catalogue({prompt_text});
+    renderRoleSocketPreview(f.document, f.container, data, 'claude');
+    assert.match(f.container.textContent, /Prompt-Datei: roles\/developer\.md/);
+    assert.match(f.container.textContent, /Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer/);
+    assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  }
 });
 
 test('duplicate identities are unavailable across the full catalog even when filtering shows one row', async () => {
@@ -102,7 +112,7 @@ test('duplicate identities are unavailable across the full catalog even when fil
   f.search.input('Missing prompt');
   assert.equal(f.container.children.length, 1);
   assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
-  assert.match(f.container.textContent, /Modulkennung, Rollenkennung oder Prompt/);
+  assert.match(f.container.textContent, /Modulkennung, Rollenkennung oder Prompt-Referenz/);
   assert.match(f.status.textContent, /2 doppelte und 1 unvollständige Modulrollen/);
 });
 
@@ -178,7 +188,7 @@ test('malformed metadata cannot supply conversion hooks, tags or provider attrib
   const f = fixture(), data = catalogue({label:{toString(){throw Error('must not coerce');}},
     role_id:'fallback role', prompt:[], socket_id:{}, module_id:null});
   renderRoleSocketPreview(f.document, f.container, data, 'claude');
-  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt: SKILL.mdModell-Profil domain_specialist → Keine ModellbindungNicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt.');
+  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt-Datei: Modell-Profil domain_specialist → Keine ModellbindungNicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.');
   assertStaticElements(f.container);
 });
 

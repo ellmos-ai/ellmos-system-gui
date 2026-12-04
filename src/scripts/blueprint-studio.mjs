@@ -369,7 +369,7 @@ function initializeStudio() {
   handle("studio-refresh","click",loadData);handle("studio-new","click",()=>{openEditor();if(state.library==="roles")$("bp-kind").value="role";});
   document.addEventListener("ocean-module-role-select",event=>{
     const role=event.detail;
-    if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt!=="string")return;
+    if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
     const editor=$("blueprint-editor");
     if(editor.open&&!confirm("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?"))return;
     if(editor.open)editor.close();
@@ -381,7 +381,7 @@ function initializeStudio() {
     $("bp-title").value=role.label;
     $("bp-kind").value="role";
     $("bp-role").value="task_worker";
-    $("bp-persona").value=role.prompt;
+    $("bp-persona").value=role.prompt_text;
     notify("editor-status","Vorschlag aus Modulrolle "+role.module_id+" · Prompt bleibt editierbar. Speichern erstellt einen eigenen Entwurf.");
   });
   handle("studio-search","input",render);handle("studio-kind","change",render);
