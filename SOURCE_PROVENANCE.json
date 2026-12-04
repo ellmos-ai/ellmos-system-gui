@@ -283,7 +283,7 @@
     "src/pages/agenten/blueprints.astro": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "18bf7582e7b5c12737ae29438287c0f33a41988b6445d8063c84a0387523ca74",
+    "src/pages/agenten/running.astro": "867e4f7da8b2e3436643066826efbd7eda1c2e303fbbebf9432a0557bc420303",
     "src/pages/agenten/sessions.astro": "ee647b30c35d394c2e12eab0e2b7bff4486eacc690473e608085473a1af9920c",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "572d4eac008e42ea7b99a06d268546d90cbe6582af0d964060c0119b2c46b16c",
@@ -345,7 +345,7 @@
     "tests/dompurify-compatibility.test.mjs": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285",
     "tests/fabrika.test.mjs": "a82d8c4fcde441ac2c430aea93a0b38019233860cfe753a9ecf1c9fb0bde25fc",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
-    "tests/frontend-parity.test.mjs": "bf07df534aec5700416568d1361b328d15217146a70c645dcb7e5b75eee2a99f",
+    "tests/frontend-parity.test.mjs": "fa14a4e728d09f385ad3a06c6e32e4e7cc699ffabf9351da76b6e985df298bbc",
     "tests/gui-shell-navigation.test.mjs": "10746987973e2b7ce7927b7c5c8810601a114d721af151ed7452f7a80e00ed7b",
     "tests/gui100-regressions.test.mjs": "c35ffdbc229a13da85b57619a3a225ddb821c6cebe05f01fcbe16eb401259d2b",
     "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
@@ -359,7 +359,7 @@
     "tests/run-dompurify-browser.mjs": "e15b469539f5ab0913591e5ddac4c9eafa1f5ab9e072c6e443f6e6db8a9a8f47",
     "tests/settings-connections.test.mjs": "5ad0a09c43b7a215a5f4924d00bd84becadee8e862483337927a2f36c1f35d6a",
     "tests/subscription-agents-client.test.mjs": "fd5fa5b1472e6e8466be9d5aacb78aa3eaf45fb54711fb124d129df6d6e7f56a",
-    "tests/system-slots.test.mjs": "69654fde6ca2fa4afc4aeb370e54ffdbfd952872852ffb85fc5fe964f6a7f2b9",
+    "tests/system-slots.test.mjs": "1ca978a015ab520a07317b0e1e7f43ac8bfd122fdfe8321673b367fb5c42b01d",
     "tests/task-assignment.test.mjs": "fb51be7fe8811413c213815b969655a73ad1146c974446c94f93a32cb216a5ef",
     "tests/task-filters.test.mjs": "096ca637679b3572ccd46ab1f1635f57268622cae25d6a2b6a83f097652a01aa",
     "tests/task-lease-panel.test.mjs": "80bad387eba8c34a121a5e097c8a3603a9f5f3e860c00ef59f2727709a719a21",
@@ -7500,6 +7500,32 @@
           "path": "tests/model-resource-reserve.browser.test.mjs",
           "previous_sha256": null,
           "sha256": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A10: Startblockierte Systemworker im Living-Running Status",
+      "source_base_commit": "631a2c5f9582a6bf347417e65f86058602d344f2",
+      "changes": [
+        "Zeige aktivierte Systemworker ohne bestätigte laufende Worker-Instanz als aktiviert mit ausstehender Startbestätigung; bestätigtes Warten, Status unbekannt und echtes Running bleiben getrennt.",
+        "Zeige beim abgelehnten Start den Backend-Detailtext ohne widersprüchliches Schalter-Präfix."
+      ],
+      "files": [
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "18bf7582e7b5c12737ae29438287c0f33a41988b6445d8063c84a0387523ca74",
+          "sha256": "867e4f7da8b2e3436643066826efbd7eda1c2e303fbbebf9432a0557bc420303"
+        },
+        {
+          "path": "tests/frontend-parity.test.mjs",
+          "previous_sha256": "bf07df534aec5700416568d1361b328d15217146a70c645dcb7e5b75eee2a99f",
+          "sha256": "fa14a4e728d09f385ad3a06c6e32e4e7cc699ffabf9351da76b6e985df298bbc"
+        },
+        {
+          "path": "tests/system-slots.test.mjs",
+          "previous_sha256": "69654fde6ca2fa4afc4aeb370e54ffdbfd952872852ffb85fc5fe964f6a7f2b9",
+          "sha256": "1ca978a015ab520a07317b0e1e7f43ac8bfd122fdfe8321673b367fb5c42b01d"
         }
       ]
     }

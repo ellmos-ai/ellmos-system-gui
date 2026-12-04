@@ -82,6 +82,20 @@ test('action buttons use clear verbs (Pausieren, Starten, Fortsetzen) and send t
 
 
 
+test('a rejected worker toggle shows the backend detail verbatim and reloads confirmed slot state', async () => {
+  const feedback = {textContent:''};
+  let reloads = 0;
+  const toggle = vm.runInNewContext('(' + snippet('async function toggleCoreSlot(', '// ── OPENROUTER CATALOG ──') + ')', {
+    coreConfigVersion:'revision-test',
+    coreRequest:async () => { throw new Error('Konfiguration gespeichert; Start blockiert: Ressourcenreserve fehlt.'); },
+    document:{getElementById:id => id === 'core-agent-feedback' ? feedback : null},
+    loadCoreSlots:async () => { reloads += 1; },
+  });
+  await toggle('worker-synthetic', true);
+  assert.equal(feedback.textContent, 'Konfiguration gespeichert; Start blockiert: Ressourcenreserve fehlt.');
+  assert.equal(reloads, 1);
+});
+
 test('timeline uses real activity events with safe DOM text rendering', () => {
   const source = snippet('async function refreshActivity()', '// ── WERKSTATT ABHOLEN');
   assert.match(source, /core-agents\/timeline/);

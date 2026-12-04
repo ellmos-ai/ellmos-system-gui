@@ -807,6 +807,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       if (agent.enabled !== true) return 'Deaktiviert';
       if (agent.pause_info?.is_paused || agent.status === 'paused') return 'Pausiert';
       if (!String(agent.backend || '').trim() || !String(agent.model || '').trim()) return 'Modell oder Anbieter fehlt';
+      const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
+      if (workerSlot && agent.worker_active !== true) return 'Aktiviert · Start nicht bestätigt';
       return ['idle', 'ready', 'completed'].includes(agent.status) ? 'Ready · Living' : 'Status unbekannt';
     }
 
@@ -1036,7 +1038,11 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         extraNodes.push(coreElement('small', 'Zerlegung: ' + receipt.state +
           (receipt.state === 'confirmed' ? ' · ' + receipt.created_ids.map(id => '#' + id).join(', ') : '')));
       }
-      const tone = source === 'core' && agent.enabled === false ? 'idle' : tileTools.tileStatusTone(agent);
+      const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
+      const enabledButNotRunning = source === 'core' && workerSlot && agent.enabled === true
+        && agent.running !== true && agent.worker_active !== true;
+      const tone = source === 'core' && (agent.enabled === false || enabledButNotRunning)
+        ? 'idle' : tileTools.tileStatusTone(agent);
       const card = tileTools.createAgentTile(document, {
         kind, name: agent.name || agent.id,
         kindLabel: sysRole ? (SYSTEM_ROLE_DESCRIPTIONS[agent.id] || 'System-Agent (Hardwareschnittstelle)')
@@ -1655,7 +1661,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         renderCoreAgents(data);
         feedback.textContent = enabled ? 'Start angefordert; Live-Status wird geprüft.' :
           'Agent pausiert. Laufende Arbeit wird beendet; Status neu prüfen.';
-      } catch (error) {feedback.textContent = 'Schalter nicht bestätigt: ' + error.message; await loadCoreSlots();}
+      } catch (error) {feedback.textContent = error.message; await loadCoreSlots();}
     }
 
     // ── OPENROUTER CATALOG ──
