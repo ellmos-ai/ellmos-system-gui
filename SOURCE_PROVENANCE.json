@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a2e041430e5848a19429b15999ac6af86613eedf05de1c3112d239e74894e746",
     "src/pages/sensation.astro": "7ae368e1056f07789041eb288e85add8eadebbbc5934fa76c2231bc93d506422",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958",
+    "src/pages/settings.astro": "000e2767bb7222c428977669ff70a27f8dca46d1ea254724d33787c939eb8c6e",
     "src/pages/skills.astro": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -429,7 +429,10 @@
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
     "tests/pb25-items-1-4-10-12.test.mjs": "cf67d230fb9bf7a844e017f6df11be912e55ea8b5adc2ca305f38b68037a33fc",
-    "tests/agent-roles-tab.browser.test.mjs": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9"
+    "tests/agent-roles-tab.browser.test.mjs": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9",
+    "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
+    "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
+    "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -7436,6 +7439,67 @@
           "path": "tests/agent-roles-tab.browser.test.mjs",
           "previous_sha256": null,
           "sha256": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A11: local model resource-reserve settings panel and CAS-safe editor",
+      "source_base_commit": "95cf176ba7f80bf94ce56de8fa15a9aab5a975e0",
+      "changes": [
+        "Add a collapsible reserve-policy editor to the existing Models and Resources settings card, using the authenticated same-origin resource-reserve API contract.",
+        "Keep byte values exact through MiB display and parsing; require backend-valid values and preserve drafts across conflict readback."
+      ],
+      "files": [
+        {
+          "path": "src/pages/settings.astro",
+          "sha256": "000e2767bb7222c428977669ff70a27f8dca46d1ea254724d33787c939eb8c6e",
+          "previous_sha256": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958"
+        },
+        {
+          "path": "src/lib/model-resource-reserve.mjs",
+          "sha256": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3"
+        },
+        {
+          "path": "tests/model-resource-reserve.test.mjs",
+          "sha256": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5"
+        },
+        {
+          "path": "tests/model-resource-reserve.browser.test.mjs",
+          "sha256": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A11 resource-reserve panel integrated into staged A12 GUI candidate",
+      "source_base_commit": "420968c3a12af0e6ab4963eddce3239720195ffb",
+      "merged_source_commit": "cb0d1b18f3304b07013dfffcd80d450811b0321b",
+      "common_base_commit": "95cf176ba7f80bf94ce56de8fa15a9aab5a975e0",
+      "changes": [
+        "Preserve the staged A12 navigation, roles, Memory, Skills, MCP, chat and module-list work while integrating the reserve-policy editor.",
+        "Recompute the settings and added reserve source/test hashes against the integrated tree."
+      ],
+      "files": [
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958",
+          "sha256": "000e2767bb7222c428977669ff70a27f8dca46d1ea254724d33787c939eb8c6e"
+        },
+        {
+          "path": "src/lib/model-resource-reserve.mjs",
+          "previous_sha256": null,
+          "sha256": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3"
+        },
+        {
+          "path": "tests/model-resource-reserve.test.mjs",
+          "previous_sha256": null,
+          "sha256": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5"
+        },
+        {
+          "path": "tests/model-resource-reserve.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
         }
       ]
     }
