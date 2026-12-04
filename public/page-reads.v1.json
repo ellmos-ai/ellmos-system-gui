@@ -1421,6 +1421,11 @@
     "path": "/api/system/workers",
     "required": false
    },
+    {
+     "method": "GET",
+     "path": "/api/system/worker-queue",
+     "required": false
+    },
    {
     "method": "GET",
     "path": "/api/system/workers/blueprint",

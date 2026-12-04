@@ -108,6 +108,9 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <h3 id="local-agent-ready-title">🤖 Deine Agenten</h3>
       <p class="section-description">Konfigurierte Agentenprofile in Ruhestellung. Die Modellbindung steht direkt beim Agentenprofil.</p>
       <p id="worker-status-summary" role="status" aria-live="polite" style="font-size:0.78rem;color:var(--text-muted);margin:0.25rem 0 0.65rem 0;">Workerstatus wird geprüft…</p>
+      <div id="worker-task-inventory" class="worker-task-inventory text-muted" role="status" aria-live="polite" data-state="loading">
+        <p class="worker-task-inventory-loading">Aufgabenübersicht wird geprüft…</p>
+      </div>
       <p id="worker-action-feedback" role="status"></p>
       <div id="local-core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;margin-bottom:0.85rem;"></div>
       <div id="ready-agents-grid" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
@@ -484,6 +487,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     :global(.worker-selection-policy p), :global(.worker-selection-policy li) {margin:.3rem 0}
     :global(.worker-selection-policy ul), :global(.worker-selection-policy ol) {padding-left:1.25rem}
     :global(.worker-selection-policy small) {display:block;color:var(--text-muted);margin-top:.4rem}
+    :global(.worker-task-inventory) {font-size:.78rem;line-height:1.45;margin:0 0 .65rem;overflow-wrap:anywhere}
+    :global(.worker-task-inventory p), :global(.worker-task-inventory small) {display:block;margin:.2rem 0}
     .talk-slot-section {margin-bottom:1.25rem}
     .talk-groups {display:grid;gap:1.15rem;padding:.9rem 0 .25rem}
     .talk-group {min-width:0;margin:0;padding:0;border:0}
@@ -644,6 +649,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import {providerFailureSummary} from '../../lib/provider-failure.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachProviderFailureSummary=providerFailureSummary;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
   <script>
+    import {renderWorkerTaskInventory} from '../../lib/worker-task-inventory.mjs';
     import {taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
     window.BachTaskTimelineView = taskTimelineView;
@@ -1713,6 +1719,22 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // ── BACKGROUND WORKERS (EINSATZBEREIT vs. RUNNING) ──
     let workerQueueSnapshots = new Map();
     let workerQueueAvailable = false;
+    let workerTaskInventoryEpoch = 0;
+
+    async function refreshWorkerTaskInventory() {
+      const epoch = ++workerTaskInventoryEpoch;
+      const container = document.getElementById('worker-task-inventory');
+      try {
+        const response = await fetch('/api/system/worker-queue', {cache:'no-store', redirect:'error'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const inventory = await response.json();
+        if (epoch !== workerTaskInventoryEpoch) return;
+        renderWorkerTaskInventory(document, container, inventory);
+      } catch {
+        if (epoch !== workerTaskInventoryEpoch) return;
+        renderWorkerTaskInventory(document, container, null);
+      }
+    }
 
     function renderWorkerSelectionPolicies() {
       if (!window.BachWorkerSelectionPolicy) return;
@@ -1756,6 +1778,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
     async function loadBackgroundWorkers() {
       const epoch = ++workerRefreshEpoch;
+      void refreshWorkerTaskInventory();
       const summary = document.getElementById('worker-status-summary');
       const readyGrid = document.getElementById('ready-agents-grid');
       const runningList = document.getElementById('running-workers-list');
