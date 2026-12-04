@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,blueprintEditorErrorMessage,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
+import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,rolePromptMaxLength,blueprintEditorErrorMessage,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
 
 test("catalogue escapes saved names and prompts",()=>{
   assert.equal(escapeHtml('<img src=x onerror="alert(1)">'),"&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
@@ -81,6 +81,16 @@ test("module-origin readback compares identity fields independent of JSON key or
   assert.equal(sameModuleRoleOrigin(selected,{...stored,role_id:"other"}),false);
   assert.equal(sameModuleRoleOrigin(null,undefined),true);
   assert.equal(sameModuleRoleOrigin(selected,null),false);
+});
+test("only a well-formed module-role origin raises the editable prompt limit",()=>{
+  const origin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",module_id:"mod-a",role_id:"reviewer",source_revision:null};
+  assert.equal(rolePromptMaxLength(origin),65536);
+  assert.equal(rolePromptMaxLength({...origin,source:"other"}),20000);
+  assert.equal(rolePromptMaxLength({...origin,module_id:" "}),20000);
+  assert.equal(rolePromptMaxLength(null),20000);
+  const source=fs.readFileSync(new URL("../src/scripts/blueprint-studio.mjs",import.meta.url),"utf8");
+  assert.match(source, /maxLength=rolePromptMaxLength\(state\.edit\?\.module_role_origin\)/);
+  assert.match(source, /maxLength=rolePromptMaxLength\(state\.pendingModuleRoleOrigin\)/);
 });
 
 test("module catalog drift errors are clear German feedback and preserve the draft",()=>{

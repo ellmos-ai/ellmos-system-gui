@@ -31,6 +31,13 @@ export function sameModuleRoleOrigin(left, right) {
     && left.module_id === right.module_id && left.role_id === right.role_id
     && left.source_revision === right.source_revision;
 }
+export function rolePromptMaxLength(origin) {
+  return origin?.schema === "bach.module-role-origin.v1" && origin.source === "module_manifest_role"
+    && typeof origin.module_id === "string" && !!origin.module_id.trim()
+    && typeof origin.role_id === "string" && !!origin.role_id.trim()
+    && (origin.source_revision === null || typeof origin.source_revision === "string")
+    ? 65536 : 20000;
+}
 export function blueprintEditorErrorMessage(error) {
   const reason = error instanceof Error ? error.message : String(error ?? '');
   if (reason === 'module_role_origin_not_unique_or_current')
@@ -241,6 +248,7 @@ function initializeStudio() {
     state.pendingModuleRoleOrigin=null;
     const bp=blueprint||{}, config=executionSettings(bp,currentLocal());
     $("blueprint-form").reset();$("bp-name").readOnly=!!state.edit;
+    $("bp-persona").maxLength=rolePromptMaxLength(state.edit?.module_role_origin);
     $("bp-name").value=copy?(bp.name+"-kopie-"+crypto.randomUUID().slice(0,6)):bp.name||"";
     $("bp-title").value=copy?(bp.title||bp.name)+" · Kopie":bp.title||"";
     $("bp-description").value=bp.description||"";choose($("bp-kind"),bp.kind||"agent");
@@ -376,6 +384,7 @@ function initializeStudio() {
     openEditor();
     state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
       module_id:role.module_id,role_id:role.role_id,source_revision:null};
+    $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
     const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
     $("bp-name").value=slug||"modulrollen-entwurf";
     $("bp-title").value=role.label;
