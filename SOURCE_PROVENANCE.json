@@ -283,7 +283,7 @@
     "src/pages/agenten/blueprints.astro": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "8357b8f7d163da25fe3114efe21126ada47afd2c794a083fdd5b14377b8f1a22",
+    "src/pages/agenten/running.astro": "c60982a76bd0c53c8f22ebf88d1eb2e2a98cd432a0336e1dbd12f2e2a723a6ab",
     "src/pages/agenten/sessions.astro": "ee647b30c35d394c2e12eab0e2b7bff4486eacc690473e608085473a1af9920c",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "572d4eac008e42ea7b99a06d268546d90cbe6582af0d964060c0119b2c46b16c",
@@ -433,8 +433,9 @@
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
     "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c",
-    "src/lib/provider-failure.mjs": "17cf6d082cb4288b5687467cc01448f10f74df83d2a24b60fc050ad4d554f3f4",
-    "tests/provider-failure.test.mjs": "8de55ae004c4c63f1cb5e7b6666472b4fccad518791b13abf034cd4390ea5226"
+    "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
+    "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
+    "src/lib/task-timeline.mjs": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -1028,6 +1029,37 @@
           "path": "src-tauri/Cargo.lock",
           "previous_sha256": "6df7a3e41d6a7073a613ba15a7b4c48ba86688c8e18fa1126bfb5d25e0c192db",
           "sha256": "0de817793fabb1140b07717c9a3dac9c4bdaa31b65a70585fbaaaf7c5d894b66"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A4/A11: native observation in error tiles and activity timeline",
+      "source_base_commit": "75f1524629a5a11fd2093fc4ebfee7ab905228d7",
+      "changes": [
+        "Accept the native Python UTC timestamp and optional diagnostic flags.",
+        "Share the German empty-reply summaries across the error tile and task timeline."
+      ],
+      "files": [
+        {
+          "path": "src/lib/provider-failure.mjs",
+          "previous_sha256": "17cf6d082cb4288b5687467cc01448f10f74df83d2a24b60fc050ad4d554f3f4",
+          "sha256": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd"
+        },
+        {
+          "path": "src/lib/task-timeline.mjs",
+          "sha256": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166",
+          "previous_sha256": "670809d7e915ebc017261e0e38afb7a55c421b0bc335cc8b0a8047b37ba39e0a"
+        },
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "8357b8f7d163da25fe3114efe21126ada47afd2c794a083fdd5b14377b8f1a22",
+          "sha256": "c60982a76bd0c53c8f22ebf88d1eb2e2a98cd432a0336e1dbd12f2e2a723a6ab"
+        },
+        {
+          "path": "tests/provider-failure.test.mjs",
+          "previous_sha256": "8de55ae004c4c63f1cb5e7b6666472b4fccad518791b13abf034cd4390ea5226",
+          "sha256": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569"
         }
       ]
     }

@@ -872,7 +872,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // the worker waits for, and the return shield of the task it holds. PB-5b: these go into the tile's error slot.
     function abortNodes(agent, source) {
       const nodes = [];
-      const providerFailure = window.BachProviderFailureSummary?.(agent);
+      const currentActivity = source === 'worker' ? String(agent.current_activity || '') : '';
+      const providerFailure = window.BachProviderFailureSummary?.(agent, {
+        includeLabel: !currentActivity.includes('Ollama lieferte eine leere Antwort'),
+      });
       if (providerFailure) {
         const line = document.createElement('p');
         line.className = 'provider-failure-diagnostic';

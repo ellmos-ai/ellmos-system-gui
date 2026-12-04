@@ -1,3 +1,5 @@
+import {providerFailureSummary} from './provider-failure.mjs';
+
 const ERROR_LABELS = Object.freeze({
   backend_error: 'Workerfehler · Backendantwort fehlgeschlagen',
   local_reserve_invalid_policy: 'Workerfehler · Ressourcenregel ungültig',
@@ -22,8 +24,9 @@ export function taskTimelineView(event) {
   const error = event?.status === 'error';
   const workerId = error && typeof event?.source === 'string' && SAFE_WORKER_ID.test(event.source)
     ? event.source : null;
-  const errorLabel = error ? (Object.hasOwn(ERROR_LABELS, event.reason)
-    ? ERROR_LABELS[event.reason] : 'Workerfehler · Grund nicht klassifiziert') : null;
+  const errorLabel = error ? (providerFailureSummary(event, {includeTime: false})
+    || (Object.hasOwn(ERROR_LABELS, event.reason)
+      ? ERROR_LABELS[event.reason] : 'Workerfehler · Grund nicht klassifiziert')) : null;
   const title = boundedText(event?.task_title, boundedText(event?.activity || event?.event, 'Task'));
   const description = error
     ? `${taskId ? `Task #${taskId} · ` : ''}${errorLabel}`
