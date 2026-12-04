@@ -808,7 +808,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       if (agent.pause_info?.is_paused || agent.status === 'paused') return 'Pausiert';
       if (!String(agent.backend || '').trim() || !String(agent.model || '').trim()) return 'Modell oder Anbieter fehlt';
       const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
-      if (workerSlot && agent.worker_active !== true) return 'Aktiviert · Start nicht bestätigt';
+      if (workerSlot && agent.worker_active === false) return 'Aktiviert · Start nicht bestätigt';
+      if (workerSlot && agent.worker_active !== true) return 'Status unbekannt';
       return ['idle', 'ready', 'completed'].includes(agent.status) ? 'Ready · Living' : 'Status unbekannt';
     }
 
@@ -1039,9 +1040,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
           (receipt.state === 'confirmed' ? ' · ' + receipt.created_ids.map(id => '#' + id).join(', ') : '')));
       }
       const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
-      const enabledButNotRunning = source === 'core' && workerSlot && agent.enabled === true
-        && agent.running !== true && agent.worker_active !== true;
-      const tone = source === 'core' && (agent.enabled === false || enabledButNotRunning)
+      const startNotConfirmed = source === 'core' && ctx.statusLabel === 'Aktiviert · Start nicht bestätigt';
+      const tone = source === 'core' && (agent.enabled === false || startNotConfirmed)
         ? 'idle' : tileTools.tileStatusTone(agent);
       const card = tileTools.createAgentTile(document, {
         kind, name: agent.name || agent.id,
