@@ -283,7 +283,7 @@
     "src/pages/agenten/blueprints.astro": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "0736f6f2f4bdadd0cba4a1485a8ffa6d17491f324674ac98d7040cc46fbf2efa",
+    "src/pages/agenten/running.astro": "8357b8f7d163da25fe3114efe21126ada47afd2c794a083fdd5b14377b8f1a22",
     "src/pages/agenten/sessions.astro": "ee647b30c35d394c2e12eab0e2b7bff4486eacc690473e608085473a1af9920c",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "572d4eac008e42ea7b99a06d268546d90cbe6582af0d964060c0119b2c46b16c",
@@ -432,7 +432,9 @@
     "tests/agent-roles-tab.browser.test.mjs": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
-    "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
+    "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c",
+    "src/lib/provider-failure.mjs": "17cf6d082cb4288b5687467cc01448f10f74df83d2a24b60fc050ad4d554f3f4",
+    "tests/provider-failure.test.mjs": "8de55ae004c4c63f1cb5e7b6666472b4fccad518791b13abf034cd4390ea5226"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -7547,6 +7549,32 @@
           "path": "tests/frontend-parity.test.mjs",
           "previous_sha256": "fa14a4e728d09f385ad3a06c6e32e4e7cc699ffabf9351da76b6e985df298bbc",
           "sha256": "5a727678063cada5d3d83aec609fd24110fb50694ed8d643efd1f7ad07459e7b"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A11: Typed empty Ollama reply in existing worker error tile",
+      "source_base_commit": "e33402f1ccf95ea6f16bdfa27d9de0101d7e0c88",
+      "changes": [
+        "Render only validated provider_failure records for empty completed Ollama replies on error-state core and worker tiles.",
+        "Show the safe completion reason, output-token count and UTC observation time; ignore malformed metadata and never render provider payloads."
+      ],
+      "files": [
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "0736f6f2f4bdadd0cba4a1485a8ffa6d17491f324674ac98d7040cc46fbf2efa",
+          "sha256": "8357b8f7d163da25fe3114efe21126ada47afd2c794a083fdd5b14377b8f1a22"
+        },
+        {
+          "path": "src/lib/provider-failure.mjs",
+          "previous_sha256": null,
+          "sha256": "17cf6d082cb4288b5687467cc01448f10f74df83d2a24b60fc050ad4d554f3f4"
+        },
+        {
+          "path": "tests/provider-failure.test.mjs",
+          "previous_sha256": null,
+          "sha256": "8de55ae004c4c63f1cb5e7b6666472b4fccad518791b13abf034cd4390ea5226"
         }
       ]
     }

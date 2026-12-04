@@ -642,7 +642,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     :global(.agent-session-form-actions) { display:flex; align-items:center; justify-content:flex-end; gap:.5rem; flex-wrap:wrap; }
   </style>
 
-  <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
+  <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import {providerFailureSummary} from '../../lib/provider-failure.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachProviderFailureSummary=providerFailureSummary;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
   <script>
     import {taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
@@ -872,6 +872,14 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // the worker waits for, and the return shield of the task it holds. PB-5b: these go into the tile's error slot.
     function abortNodes(agent, source) {
       const nodes = [];
+      const providerFailure = window.BachProviderFailureSummary?.(agent);
+      if (providerFailure) {
+        const line = document.createElement('p');
+        line.className = 'provider-failure-diagnostic';
+        line.setAttribute('aria-label', 'Diagnose der Providerantwort');
+        line.textContent = providerFailure;
+        nodes.push(line);
+      }
       if (source !== 'worker') return nodes;
       const providerStatus = window.BachProviderRequestStatus?.(agent) || '';
       if (providerStatus) {
