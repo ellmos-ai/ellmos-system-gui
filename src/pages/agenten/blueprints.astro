@@ -17,23 +17,26 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
     </div>
   </header>
   <p id="studio-status" class="studio-message" role="status" aria-live="polite">Vorlagen werden geladen…</p>
-  <div class="studio-tabs" role="tablist" aria-label="Vorlagen-Bibliothek">
-    <button role="tab" type="button" aria-selected="true" data-library="templates">Mitgelieferte Vorlagen <span id="count-templates">–</span></button>
-    <button role="tab" type="button" aria-selected="false" data-library="custom">Eigene Vorlagen <span id="count-custom">–</span></button>
-    <button role="tab" type="button" aria-selected="false" data-library="prompt-agents">Prompt-Agenten</button>
-    <button role="tab" type="button" aria-selected="false" data-library="teams">Teams <span id="count-teams">–</span></button>
+  <div class="studio-tabs" role="tablist" aria-label="Agenten-Bibliothek">
+    <button id="tab-templates" role="tab" type="button" aria-selected="true" aria-controls="studio-library-panel" data-library="templates">Mitgelieferte Vorlagen <span id="count-templates">–</span></button>
+    <button id="tab-custom" role="tab" type="button" aria-selected="false" aria-controls="studio-library-panel" data-library="custom">Eigene Vorlagen <span id="count-custom">–</span></button>
+    <button id="tab-roles" role="tab" type="button" aria-selected="false" aria-controls="studio-roles-panel" data-library="roles">Rollen <span id="count-roles">–</span></button>
+    <button id="tab-prompt-agents" role="tab" type="button" aria-selected="false" aria-controls="studio-prompt-agents" data-library="prompt-agents">Prompt-Agenten</button>
+    <button id="tab-teams" role="tab" type="button" aria-selected="false" aria-controls="studio-teams" data-library="teams">Teams <span id="count-teams">–</span></button>
   </div>
   <div class="studio-toolbar" id="studio-toolbar">
     <label class="studio-search">Suchen<input id="studio-search" type="search" placeholder="Name, Rolle oder Beschreibung" /></label>
-    <label>Typ<select id="studio-kind"><option value="">Alle Typen</option><option value="agent">Agenten</option><option value="role">Rollen</option><option value="skill">Skill-Vorlagen</option><option value="workflow">Workflow-Vorlagen</option><option value="service">Service-Vorlagen</option><option value="contractus">Arbeitsverträge</option></select></label>
+    <label>Typ<select id="studio-kind"><option value="">Alle Typen</option><option value="agent">Agenten</option><option value="skill">Skill-Vorlagen</option><option value="workflow">Workflow-Vorlagen</option><option value="service">Service-Vorlagen</option><option value="contractus">Arbeitsverträge</option></select></label>
   </div>
-  <section id="studio-grid" class="studio-grid" aria-label="Blueprints"></section>
-  <section id="studio-teams" hidden>
+  <section id="studio-library-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-templates">
+    <section id="studio-grid" class="studio-grid" aria-label="Agenten- und Vorlagen-Blueprints"></section>
+  </section>
+  <section id="studio-teams" role="tabpanel" tabindex="0" aria-labelledby="tab-teams" hidden>
     <div class="studio-section-heading"><h2>Teams</h2><button id="studio-new-team" class="btn">Team anlegen</button></div>
     <p class="studio-note">Mitglieder und Koordination werden gespeichert. Ausführbare Abläufe und ihre Aufgaben stehen unter <a href="/agenten/marblerun">Ketten</a>.</p>
     <div id="studio-team-grid" class="studio-grid"></div>
   </section>
-  <section id="studio-prompt-agents" class="subscription-board" aria-labelledby="subscription-title" hidden>
+  <section id="studio-prompt-agents" class="subscription-board" role="tabpanel" tabindex="0" aria-labelledby="tab-prompt-agents" hidden>
     <header class="subscription-header">
       <div>
         <p class="studio-eyebrow">Agenten-Bibliothek · Prompt-Agenten</p>
@@ -114,6 +117,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
       <p class="studio-note">„Für Review bereit“ beschreibt nur den Quellenstatus. Es ist kein Client-Readiness-, Launcher-, Governance- oder Laufzeitnachweis. Das Kopieren geschieht ausschließlich nach Klick im Browser.</p>
     </section>
   </section>
+  <section id="studio-roles-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-roles" hidden>
   <section id="ocean-role-socket-panel" class="studio-header" data-schema="ellmos.role-socket-catalog.v1" style="margin-top:1.25rem;margin-bottom:1.1rem;">
     <div style="width:100%;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">
@@ -155,6 +159,9 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
       <div id="ocean-role-socket-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.65rem;font-size:0.8rem;"></div>
       <button type="button" class="btn" id="ocean-role-show-more" style="margin-top:0.65rem;" hidden>Weitere Rollen anzeigen</button>
     </div>
+  </section>
+  <div class="studio-section-heading"><h2 id="studio-role-blueprints-title">Rollen-Blueprints <span id="studio-role-blueprint-count" class="studio-note"></span></h2></div>
+  <section id="studio-role-grid" class="studio-grid" aria-label="Rollen-Blueprints"></section>
   </section>
   <script>
     import {mountRoleSocketPreview} from "../../lib/role-socket-preview.mjs";

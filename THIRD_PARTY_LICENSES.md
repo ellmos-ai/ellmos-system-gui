@@ -23,7 +23,7 @@ every named library has a license entry here that lists the icon.
 
 Source: feather-icons 4.29.2, https://github.com/feathericons/feather
 
-Control icons (ui-icons.mjs): bell, bell-off, camera, edit, external, mic, more, package, pause, play, plus, save, send, speaker, stop, trash.
+Control icons (ui-icons.mjs): bell, bell-off, camera, edit, external, more, package, pause, play, plus, save, send, speaker, stop, trash.
 
 Shell icons (Header.astro, domain-pins.mjs): domain-pins:coins, domain-pins:heart, domain-pins:mask, domain-pins:users, header-theme:dark, header:artifacts, header:chains, header:chat, header:governance, header:governance-control, header:library, header:locks, header:memory, header:models-resources, header:profile-prompts.
 
@@ -84,7 +84,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Own icons
 
-Control icons (ui-icons.mjs): ear, radio, sparkles.
+Control icons (ui-icons.mjs): ear, mic, radio, sparkles.
 
 Shell icons (Header.astro, domain-pins.mjs): domain-pins:film, domain-pins:puzzle, domain-pins:scale, domain-pins:wrench, header-inline:help-inline, header-inline:users, header-theme:ocean, header-theme:warm, header:agent-library, header:agents, header:assistant, header:audit, header:authority, header:connections, header:dashboard, header:domains, header:find-tools, header:help, header:hooks-guards, header:installation-updates, header:life, header:living-running, header:maintenance, header:messages, header:notes, header:ocean-modules, header:overview, header:prompt-agents, header:quality, header:routines, header:services, header:settings, header:skill-keeper, header:software, header:start, header:system, header:systems, header:tasks.
 

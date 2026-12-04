@@ -46,8 +46,18 @@ const tabs = [
           <strong style="font-size:1.05rem;color:var(--text);">ellmos-controlcenter-mcp (ControlCenter-MCP)</strong>
         </div>
         <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
-          Zentraler Meta-Server für Capability-Discovery (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>), Profile, Tool-Bundles, Locks und Governance. Alte Servernamen wie <code>bach-codecommander</code> oder <code>bach-filecommander</code> sind als <strong>veraltet</strong> gekennzeichnet und durch <code>ellmos-codecommander</code> / <code>ellmos-filecommander</code> ersetzt.
+          Zentraler Meta-Server für Capability-Discovery (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>), Profile, Tool-Bundles, Locks und Governance. Die Standardliste zeigt aktuelle MCP-Namen; historische BACH-Aliasse werden ausgeblendet.
         </p>
+        <details id="mcp-legacy-aliases" class="mcp-legacy-aliases">
+          <summary>Historische BACH-Namen und Migration</summary>
+          <p>Diese Aliasnamen sind nicht Teil der MCP-Standardliste. Bestehende Direktverweise mit ihrer Komponenten-ID zeigen den Eintrag weiterhin an.</p>
+          <ul>
+            <li><code>bach-codecommander</code> → <code>ellmos-codecommander-mcp</code></li>
+            <li><code>bach-filecommander</code> → <code>ellmos-filecommander-mcp</code></li>
+            <li><code>bach-homebase</code> → <code>ellmos-homebase-mcp</code></li>
+            <li><code>bach-servercommander</code> → aktuelle Zuordnung in der Liste prüfen</li>
+          </ul>
+        </details>
       </div>
       <a href="/tools" class="btn btn-secondary btn-sm">🔎 Werkzeug finden →</a>
     </section>
@@ -75,23 +85,6 @@ const tabs = [
     <p id="recipe-status" role="status"></p>
   </section>}
   {board!=='skills' && <details class="board-sources"><summary>Quellen dieses Hosts</summary><div id="board-sources"></div></details>}
-  {board==='skills' && (
-    <section id="skill-keeper" class="card" style="margin-top:1.75rem;padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;">
-        <div>
-          <span class="badge">🌙 Skill Keeper · Skill-Gärtner</span>
-          <h2 style="margin:0.35rem 0 0.25rem;font-size:1.2rem;">Skill-Gärtner &amp; Destillation</h2>
-          <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
-            Extrahiert wiederverwendbare Abläufe und Lessons Learned aus Sitzungen nach Rauschfilterung (~76%) und schlägt neue <code>SKILL.md</code>-Kandidaten zur Operator-Freigabe vor.
-          </p>
-        </div>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="/tools" class="btn btn-secondary btn-sm">🛠️ Werkzeuge an Modulen &amp; Suche</a>
-          <a href="/memory" class="btn btn-secondary btn-sm">💾 Langzeitgedächtnis (Lessons)</a>
-        </div>
-      </div>
-    </section>
-  )}
   </div>
   {board==='skills' && <section id="persona-routing-panel" role="tabpanel" aria-labelledby="tab-persona-routing" data-tab="persona-routing" hidden>
     <div class="persona-routing-card" style="padding:1.4rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);margin-top:1rem;">

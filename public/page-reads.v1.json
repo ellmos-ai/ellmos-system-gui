@@ -677,38 +677,9 @@
    },
    {
     "method": "GET",
-    "path": "/api/memory/working",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/memory/sessions",
-    "required": false,
-    "query": "limit=20"
-   },
-   {
-    "method": "GET",
     "path": "/api/memory/search",
     "required": false,
     "query": "q"
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/stats",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/candidates",
-    "required": false,
-    "query": "status,limit"
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/candidates/{id}",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#viewCandidateModal"
    },
    {
     "method": "POST",
@@ -740,25 +711,6 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/pages/memory.astro#deleteLesson"
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/distill",
-    "required": false
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/candidates/{id}/approve",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#approveCandidate"
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/candidates/{id}/reject",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#rejectCandidate"
    }
   ],
   "/domains": [
@@ -1807,6 +1759,43 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/stats",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates",
+    "required": false,
+    "query": "status,limit"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#viewCandidateModal"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/distill",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/approve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#approveCandidate"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/reject",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#rejectCandidate"
    },
    {
     "method": "GET",

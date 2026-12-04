@@ -63,8 +63,8 @@ test('negative control: a manifest entry without a call in the code fails', () =
   manifest.pages['/domains'].push({method: 'GET', path: '/api/domains/ghost', required: false});
   has(run(manifest), 'dead entry /domains: GET /api/domains/ghost');
   const moved = fresh();
-  moved.pages['/tasks'].push(moved.pages['/memory'].find(e => e.path === '/api/memory/working'));
-  has(run(moved), 'dead entry /tasks: GET /api/memory/working');
+  moved.pages['/tasks'].push(moved.pages['/memory'].find(e => e.path === '/api/memory/search'));
+  has(run(moved), 'dead entry /tasks: GET /api/memory/search');
 });
 
 test('negative control: the method of the call site must be the declared one', () => {

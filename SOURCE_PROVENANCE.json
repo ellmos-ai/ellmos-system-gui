@@ -24,7 +24,7 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "49146ae31c020e0ee196f0788dd5d8dcf9385ac498ab73a9bebd375fa10dfa48",
+    "public/page-reads.v1.json": "af373425eee00dcdffb19f7b6a50e8959b58a6241c831f66eea1db00bf800aee",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
@@ -233,9 +233,9 @@
     "src/assets/ticket-symbols/topics_uni.svg": "45b565524ec66eff4b5f87a12729afc958d5ff2027af337f8472ecde0fe1bd19",
     "src/assets/ticket-symbols/usr.svg": "33e53da93147ad81a3b26822669ac7465866736b500ac47ea6ef9f849dd2383c",
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
-    "src/components/CapabilityBoard.astro": "91ba5db6c0b2805d7ba85d419eed5e6372e89b0fd0ad486cd5869f55617d025b",
+    "src/components/CapabilityBoard.astro": "b253051c2fa0b03ffc5b3d2a8943a4a5291c3b6da965d1a2d43ad4d763cce149",
     "src/components/GitHubReviewEvidence.astro": "7a98dd86a8788add6abe62ac668da790a962bcad41aa4777f15186634bf66a99",
-    "src/components/Header.astro": "2e0b757a89f9ae6ffe9c2904fc2f259f4eb212e273ac8edba18e9afed779b7dd",
+    "src/components/Header.astro": "4a6064cb1497f267e0f27842fccb8337980cbe43939efc0f01e2ae06232292f2",
     "src/components/LegacyRouteFallback.astro": "42da78dd7d17e210b11a06834e5ae795e86c48950825076cf16719dcf206cbce",
     "src/components/ModelSockets.astro": "0731da6fd9b03e939aa87762e8421d43880ecf025f23ab850385e50c80ec767d",
     "src/components/SystemClusterStatus.astro": "e90a0ad37359ee0f7ecef0340e2b795582a18d127d7837ded3ad19aaf5c9ddbe",
@@ -244,7 +244,7 @@
     "src/components/TaskWorkerPolicySettings.astro": "05e7dd0922a685ae13c370fd92768d9e0d3f9ccdddaed86e3e120cada8e7429a",
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "5f18aa3fe8fbba8fcc76f36c306beab94b64be5154cdec086074ffd651a077d0",
-    "src/config/nav_config.json": "8f2c52707b169f7a0162b597e4f29d63aaf71ccce30b921b50892021535e8fb1",
+    "src/config/nav_config.json": "ef4cb6b40713ee47d3e897b917967658fc0c21b434dcb62e720dffab539d487c",
     "src/i18n/world.json": "5162900f4327c3b9143f7a38c29276e1f6ed9cee0617da86d361881a462fc2db",
     "src/layouts/BachLayout.astro": "280095e742e9b86c19bc7d22ac356ab829962a0c7d3821b41cf4f30312616185",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
@@ -254,7 +254,7 @@
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
     "src/lib/capability-board-client.mjs": "7a80423bc472ade80f05065c57ef9b732493b40cd2900f0705b2c3af8f72d831",
-    "src/lib/capability-board-ui.mjs": "04be2b8a001d45a9a86937a4779371f183bd8e9b9439ea0a20763f75ebac41ff",
+    "src/lib/capability-board-ui.mjs": "ca569b1588541b1c0e7a2eba4a1bf4105c3b9754b072cc6461d1fbe0ecabcf6a",
     "src/lib/consumer-api-auth.mjs": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
     "src/lib/domain-pins.mjs": "e6c4fd1700f0cfc0995c17c0ec3cb66d3ac12f7457eff13b96421d314999a813",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -280,7 +280,7 @@
     "src/lib/worker-lease-countdown.mjs": "1f25d802e7ba42a57560ff3b95daa426201603577ad13e517cd751febc9ee9e9",
     "src/lib/worker-policy-settings.mjs": "cf8e63a8d2c90ca67e198596395f1467550b3605d0f332bcb7a1569a8f92ae1a",
     "src/lib/worker-selection-policy.mjs": "bd39e8550fb9c356580f55289c79218f0d407d53395db2999a4b48d43394e198",
-    "src/pages/agenten/blueprints.astro": "5e153f87d3908ac6b7521284a8d1f59f93364e8ce599102a3f39f12d8a5da1de",
+    "src/pages/agenten/blueprints.astro": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
     "src/pages/agenten/running.astro": "18bf7582e7b5c12737ae29438287c0f33a41988b6445d8063c84a0387523ca74",
@@ -288,7 +288,7 @@
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "572d4eac008e42ea7b99a06d268546d90cbe6582af0d964060c0119b2c46b16c",
     "src/pages/ati.astro": "3b5b999dfc0c05e6ba276555f88938190c638879e0ccb5d8533fd0550517e89e",
-    "src/pages/chat.astro": "bf8b82351dba4b25baf2cd677f5e3f3ee5d1e77273ff9050edb625caaca1aebc",
+    "src/pages/chat.astro": "1c8dee345a679b1e34da39133f906372ebc3de729363912b035b7e1584059ca1",
     "src/pages/connectors.astro": "193bbba5e7a616562bfe059f2f84f2e020c4ae812f67ad14b44d4781585bd710",
     "src/pages/daemon.astro": "e60efb1dc73998b2d3ea7627d071def5ed4ba53369885288e9c0aeef54551061",
     "src/pages/denkarium.astro": "1094dbea038bc026ebda80e5a9a0259b3244600d3e9d6509fb6dc397f4751f81",
@@ -299,34 +299,34 @@
     "src/pages/governance/index.astro": "5b5ce800eff6bfa95996c969416394d4af11a3aac05352947897e5bf29f775e3",
     "src/pages/governance/logs.astro": "1227c2cb3cb5306990090b2adf9b7d6384f3e4a118db0c309011004a26e73a1d",
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
-    "src/pages/help.astro": "07c56825acee95d6baf44cfd15b96538665fabf6b2e27fd6cddda10e8d6d9ee7",
+    "src/pages/help.astro": "8957a8a10a807f74d080b9768f8b9be15ce3f8cdeb886ae01b033bb296bcb39b",
     "src/pages/inbox.astro": "bbf7ea46658020ff9c3a876a7d5cef373f5f74e602de6c05b35900047bb76d06",
     "src/pages/index.astro": "d9f10b606268c545b0063eac4a29ec0b7179f82a825da67e8d13949d842a7eb9",
     "src/pages/kontakte.astro": "ddabc8881b0fdda68a8cedaefdae47ffbb50e8687145ba777a52bbb4c14ed946",
     "src/pages/life.astro": "8774e594bb00e90241db680a9ff124f001207e72c688b123bdae4dfdb41f7974",
     "src/pages/maintenance.astro": "7294172005c792f600e9609281afa82ab8cfb78c4036335430dec8da8b0ae1a3",
-    "src/pages/memory.astro": "3ba7a1abcb4253884ef1112a032c8cf42bb79e5e5479db9a19ff2f920f2ff761",
+    "src/pages/memory.astro": "b6e1b7621b75b91463afe3591cdad825451170b84937f82d04634229c1689746",
     "src/pages/modules.astro": "a2dfbdd640b9e7d95f31e36461fc386af276b8a668418b59b0bfaf34b6fa07f1",
     "src/pages/notizen.astro": "55f9b57e345d574794d67a458184128d6f675dfbe4b212b1d2770d4ff4cd7865",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
     "src/pages/routinen.astro": "a2e041430e5848a19429b15999ac6af86613eedf05de1c3112d239e74894e746",
-    "src/pages/sensation.astro": "110ae810922ef21fe8aee85d370f296c860b005f1873f6bf79996d4e76bbfed0",
+    "src/pages/sensation.astro": "7ae368e1056f07789041eb288e85add8eadebbbc5934fa76c2231bc93d506422",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
     "src/pages/settings.astro": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958",
-    "src/pages/skills.astro": "3ccae291007149701434108f0d09ca190a3576b5013275f922fd2f43404158d8",
+    "src/pages/skills.astro": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
     "src/pages/skills/software.astro": "25289586822281d3e694765d4544f4483e6bced8d306a3792e4f7a991458d003",
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "93471657cfed4d71888bfd59789184bc6622056f03dba2d498152e91ad22f2dc",
-    "src/pages/talk.astro": "ca50759d9a4d59353320ce2172fc6f535fdfce03afdf11d1b38575cdbe924e06",
+    "src/pages/talk.astro": "286fbbe6b13080225de0f6d71e897cd1f4f26046e68070abd38e7c6ac75c4fdc",
     "src/pages/tasks.astro": "69d3c28f1fb9042257e276b2dc24424168fd53344eab0ee4712c15a5f5bf8cb7",
     "src/pages/tools.astro": "8f967ac26069007ca028010b0de9126f95c82e6f23b93e75b1dc19d026a44585",
     "src/pages/user-inbox.astro": "f3af2fd6664351ae5df9243157fa894872922e25c9059a733f557cc3a1b09700",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "0a8ec4bbe848d913b2f562320fb27587427bb17b215bb99bca686ef89ac6b706",
+    "src/scripts/blueprint-studio.mjs": "e696416d9cabaed6a21b27944dc6790bb0804159beb1b4a7ae2e3ce31931a749",
     "src/scripts/domain-studio.mjs": "5aed1658c09b34dd7cbbc33d215c1debe9e73ded0921c2c31f999f6cfeb6d60f",
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
@@ -342,7 +342,7 @@
     "tests/device-fetch.test.mjs": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
     "tests/domain-pins.test.mjs": "f082e8231d3445f3eb40de7a8563285e16168f81f85c5ba4c3374105a381a925",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
-    "tests/dompurify-compatibility.test.mjs": "96e94426818ae76bff1d11de09be051b2a351575291c58c5f8b2f254f86f76d6",
+    "tests/dompurify-compatibility.test.mjs": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285",
     "tests/fabrika.test.mjs": "a82d8c4fcde441ac2c430aea93a0b38019233860cfe753a9ecf1c9fb0bde25fc",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
     "tests/frontend-parity.test.mjs": "bf07df534aec5700416568d1361b328d15217146a70c645dcb7e5b75eee2a99f",
@@ -351,9 +351,9 @@
     "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
     "tests/legacy-route-fallback.test.mjs": "10029232d6ed906ffc2a24cac55bbe7c03a69c773334758103046f418d11c573",
     "tests/marblerun-studio.test.mjs": "f21ec6d0b86120108e29f76c0b5f3417d7198719bf2ed480ef9b1fe30513e0f3",
-    "tests/memory-facts.test.mjs": "9b270f3d733fba2c857a5e57641f37da57a65bf6535908615d7ee53ae088f05b",
+    "tests/memory-facts.test.mjs": "7d3ebe2b9f5201ee8047c7db537c19b224890b50ca6ed7b39d78e8027aac9e1d",
     "tests/model-sockets.test.mjs": "913d9db58885d022165cf219c5399e5038a4213b115d0f4da820d6d554ca36f6",
-    "tests/page-reads.test.mjs": "f226fa12ff79755c248580b26c7c123f45ffb5392270a5c314a0481beff67909",
+    "tests/page-reads.test.mjs": "1a87811dc67b54852024dbe1a3b36ae8096321b3aee4c7afd04dc1dff8986e94",
     "tests/readable-themes.test.mjs": "aedb452430b94f244853cc8c24c7bbd2587e988122dd68df402e77e0897ca72e",
     "tests/release-provenance.test.mjs": "15b7cc57e906331ec27975e00f1d41c11417768dc9f6027dbb2a39dc00f9fbd3",
     "tests/run-dompurify-browser.mjs": "e15b469539f5ab0913591e5ddac4c9eafa1f5ab9e072c6e443f6e6db8a9a8f47",
@@ -410,7 +410,26 @@
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
     "tests/report-session.test.mjs": "e3dc57aa01a5a5db8d6727822ba3f4963e0dc7f507eae490f54c5cc3bcd07a81",
-    "src/pages/system/ocean.astro": "e0c1454a44a79e52974189fed1b27223090f5be3fa1e676093662c45dfa6c05a"
+    "src/pages/system/ocean.astro": "e0c1454a44a79e52974189fed1b27223090f5be3fa1e676093662c45dfa6c05a",
+    "THIRD_PARTY_LICENSES.md": "3ad4d7b6b11db09954f353240cf5a1b61fdb2aa29701d3c321869f2bcbb485d0",
+    "src/components/MemoryModelDiagram.astro": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
+    "src/components/OceanSystem.astro": "d514ac6ca1729c1b372be1f1a4a8924e4380cfca271bf38efd1b2d284a34e989",
+    "src/components/SkillKeeper.astro": "fcb88be6967ecfe71b5efb92e47213cff10aef23069e925cbf91ed814c639c71",
+    "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
+    "src/lib/ocean-system-ui.mjs": "732b4b3157cbb580ed275bc571df1240c72295ce2d4bd472271dfd5ff6782f46",
+    "src/lib/ocean-system.mjs": "f76eadd3445313f9b20c2b4ac367cd9aed4b645117aca85dbc12c02774c4a96f",
+    "src/lib/ui-icons.mjs": "0c4c6e8d95c6aa2fe810b5404603c0f83afbc0ea6639e982f186163de64a41f7",
+    "tests/capability-board-mcp-list.browser.test.mjs": "4c7bd25ad05e74a7dfc239593476372483303264e0f3c337ce480a0173a0b0d5",
+    "tests/capability-board-mcp-list.test.mjs": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
+    "tests/gui-nav-memory-domains-maintenance.test.mjs": "0b3546ad3e93d9827c253304fe98a6cb949a4726363d9967e36cb9e6a7dab49e",
+    "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
+    "tests/learning-confidence.test.mjs": "7c82fe5187991f4ec13473c40ad608e4fa814c991ddeae83d005f72044f21624",
+    "tests/memory-map-default.test.mjs": "99462ecf5e51621cece5cec84616eaed303e36ec86575936a460d3b53aabc054",
+    "tests/ocean-module-list.browser.test.mjs": "2ff05b2f4318b7450f8cb680f7aede696be168a8336c6ba4439efcb231155ca4",
+    "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
+    "tests/ocean-system.test.mjs": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
+    "tests/pb25-items-1-4-10-12.test.mjs": "cf67d230fb9bf7a844e017f6df11be912e55ea8b5adc2ca305f38b68037a33fc",
+    "tests/agent-roles-tab.browser.test.mjs": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -7213,6 +7232,210 @@
         {
           "path": "tests/task-timeline.test.mjs",
           "sha256": "d7c49294ea4ab77d6337fe607ce8e417b3a9558eb44beb2e502235e11dedf549"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "scope": "A12: integrate tested Ocean and BACH GUI improvements",
+      "source_base_commit": "79d8ef45bc45fd9df4752305e59106cbd31081c1",
+      "changes": [
+        "Use microphone variant B consistently in Chat, Talk, and Sensation, including the recording state.",
+        "Offer a compact module list with category selection, accessible descriptions, and measured installation status alongside the system map.",
+        "Hide exact retired BACH MCP aliases from the active inventory and preserve their direct links and migration information.",
+        "Keep long-term memory on Memory, move the Skill Keeper to Skills and the historical model documentation to Help, and update the page-read bindings."
+      ],
+      "input_patch_sha256": {
+        "microphone_variant_b": "ce7bb230b3b6c09780629bd666ec4bb52959101a891f5415e6a6559017fbb1ea",
+        "ocean_module_list": "09b77807dfa0d1b847877d389a220c39c8c58dece03d85992ebec926f5f039b6",
+        "mcp_inventory": "5c7ee9e625d23f984a88af55e1977a33d0c3a60efd7d2427936856ceb37f0c5c",
+        "memory_and_skill_keeper": "dfac5f7cc4f7a99c605653d3b52a893ad284dd7c5baa8031ce77e42704ea6685"
+      },
+      "files": [
+        {
+          "path": "THIRD_PARTY_LICENSES.md",
+          "previous_sha256": "a77afe444385eb34e8036f011efdc3be50a0fcdf0a25744e1612e9e5aa221bae",
+          "sha256": "3ad4d7b6b11db09954f353240cf5a1b61fdb2aa29701d3c321869f2bcbb485d0"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "49146ae31c020e0ee196f0788dd5d8dcf9385ac498ab73a9bebd375fa10dfa48",
+          "sha256": "af373425eee00dcdffb19f7b6a50e8959b58a6241c831f66eea1db00bf800aee"
+        },
+        {
+          "path": "src/components/CapabilityBoard.astro",
+          "previous_sha256": "91ba5db6c0b2805d7ba85d419eed5e6372e89b0fd0ad486cd5869f55617d025b",
+          "sha256": "b253051c2fa0b03ffc5b3d2a8943a4a5291c3b6da965d1a2d43ad4d763cce149"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "2e0b757a89f9ae6ffe9c2904fc2f259f4eb212e273ac8edba18e9afed779b7dd",
+          "sha256": "4a6064cb1497f267e0f27842fccb8337980cbe43939efc0f01e2ae06232292f2"
+        },
+        {
+          "path": "src/components/MemoryModelDiagram.astro",
+          "previous_sha256": null,
+          "sha256": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2"
+        },
+        {
+          "path": "src/components/OceanSystem.astro",
+          "previous_sha256": "6e836082b56c1e535bbe9dcf686bde392ca0547f17d46e62c2fb8eb999805eb4",
+          "sha256": "d514ac6ca1729c1b372be1f1a4a8924e4380cfca271bf38efd1b2d284a34e989"
+        },
+        {
+          "path": "src/components/SkillKeeper.astro",
+          "previous_sha256": null,
+          "sha256": "fcb88be6967ecfe71b5efb92e47213cff10aef23069e925cbf91ed814c639c71"
+        },
+        {
+          "path": "src/components/UiIcon.astro",
+          "previous_sha256": "a3a7801653f405856a87b739efbf3950926a4d6dc294c0b082872e5336245320",
+          "sha256": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9"
+        },
+        {
+          "path": "src/config/nav_config.json",
+          "previous_sha256": "8f2c52707b169f7a0162b597e4f29d63aaf71ccce30b921b50892021535e8fb1",
+          "sha256": "ef4cb6b40713ee47d3e897b917967658fc0c21b434dcb62e720dffab539d487c"
+        },
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "04be2b8a001d45a9a86937a4779371f183bd8e9b9439ea0a20763f75ebac41ff",
+          "sha256": "ca569b1588541b1c0e7a2eba4a1bf4105c3b9754b072cc6461d1fbe0ecabcf6a"
+        },
+        {
+          "path": "src/lib/ocean-system-ui.mjs",
+          "previous_sha256": "5c142cb38851a3141b8d140dad5240cb5a0dad68c49722712edbd093ff3447bb",
+          "sha256": "732b4b3157cbb580ed275bc571df1240c72295ce2d4bd472271dfd5ff6782f46"
+        },
+        {
+          "path": "src/lib/ocean-system.mjs",
+          "previous_sha256": "9d1134d5419397b092dccc3b35a91390e2e0467ca14c89ab696c719fd55975e2",
+          "sha256": "f76eadd3445313f9b20c2b4ac367cd9aed4b645117aca85dbc12c02774c4a96f"
+        },
+        {
+          "path": "src/lib/ui-icons.mjs",
+          "previous_sha256": "f1c012c194a747556933730485fd98cbb425a96e13e2acdc44480b9775661ed6",
+          "sha256": "0c4c6e8d95c6aa2fe810b5404603c0f83afbc0ea6639e982f186163de64a41f7"
+        },
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "bf8b82351dba4b25baf2cd677f5e3f3ee5d1e77273ff9050edb625caaca1aebc",
+          "sha256": "1c8dee345a679b1e34da39133f906372ebc3de729363912b035b7e1584059ca1"
+        },
+        {
+          "path": "src/pages/help.astro",
+          "previous_sha256": "07c56825acee95d6baf44cfd15b96538665fabf6b2e27fd6cddda10e8d6d9ee7",
+          "sha256": "8957a8a10a807f74d080b9768f8b9be15ce3f8cdeb886ae01b033bb296bcb39b"
+        },
+        {
+          "path": "src/pages/memory.astro",
+          "previous_sha256": "3ba7a1abcb4253884ef1112a032c8cf42bb79e5e5479db9a19ff2f920f2ff761",
+          "sha256": "b6e1b7621b75b91463afe3591cdad825451170b84937f82d04634229c1689746"
+        },
+        {
+          "path": "src/pages/sensation.astro",
+          "previous_sha256": "110ae810922ef21fe8aee85d370f296c860b005f1873f6bf79996d4e76bbfed0",
+          "sha256": "7ae368e1056f07789041eb288e85add8eadebbbc5934fa76c2231bc93d506422"
+        },
+        {
+          "path": "src/pages/skills.astro",
+          "previous_sha256": "3ccae291007149701434108f0d09ca190a3576b5013275f922fd2f43404158d8",
+          "sha256": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc"
+        },
+        {
+          "path": "src/pages/talk.astro",
+          "previous_sha256": "ca50759d9a4d59353320ce2172fc6f535fdfce03afdf11d1b38575cdbe924e06",
+          "sha256": "286fbbe6b13080225de0f6d71e897cd1f4f26046e68070abd38e7c6ac75c4fdc"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "4c7bd25ad05e74a7dfc239593476372483303264e0f3c337ce480a0173a0b0d5"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.test.mjs",
+          "previous_sha256": null,
+          "sha256": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be"
+        },
+        {
+          "path": "tests/dompurify-compatibility.test.mjs",
+          "previous_sha256": "96e94426818ae76bff1d11de09be051b2a351575291c58c5f8b2f254f86f76d6",
+          "sha256": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285"
+        },
+        {
+          "path": "tests/gui-nav-memory-domains-maintenance.test.mjs",
+          "previous_sha256": "9ece609a2b5ec2b3415596b9f0dc1ad703c76269cb5b92139d3ab3e9abe4d810",
+          "sha256": "0b3546ad3e93d9827c253304fe98a6cb949a4726363d9967e36cb9e6a7dab49e"
+        },
+        {
+          "path": "tests/katex-compatibility.test.mjs",
+          "previous_sha256": "0f56f3a37d163180915e15dc97ea47dc8743716681f7a8f862385aa1b7648527",
+          "sha256": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16"
+        },
+        {
+          "path": "tests/learning-confidence.test.mjs",
+          "previous_sha256": "9389a7ee5ccf40903448cb4cf71039f4d2b5498660dd85850203cea2a965583b",
+          "sha256": "7c82fe5187991f4ec13473c40ad608e4fa814c991ddeae83d005f72044f21624"
+        },
+        {
+          "path": "tests/memory-facts.test.mjs",
+          "previous_sha256": "9b270f3d733fba2c857a5e57641f37da57a65bf6535908615d7ee53ae088f05b",
+          "sha256": "7d3ebe2b9f5201ee8047c7db537c19b224890b50ca6ed7b39d78e8027aac9e1d"
+        },
+        {
+          "path": "tests/memory-map-default.test.mjs",
+          "previous_sha256": "5286a35f71ce96b9a1c23cfe9cc44fb6634b689d2cd387136653a6598caab474",
+          "sha256": "99462ecf5e51621cece5cec84616eaed303e36ec86575936a460d3b53aabc054"
+        },
+        {
+          "path": "tests/ocean-module-list.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "2ff05b2f4318b7450f8cb680f7aede696be168a8336c6ba4439efcb231155ca4"
+        },
+        {
+          "path": "tests/ocean-module-list.test.mjs",
+          "previous_sha256": null,
+          "sha256": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06"
+        },
+        {
+          "path": "tests/ocean-system.test.mjs",
+          "previous_sha256": "d42069c47cbd843759d5c7631287fd34f3b9d0f65fafcbe1bed97fcf8ce7b832",
+          "sha256": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e"
+        },
+        {
+          "path": "tests/page-reads.test.mjs",
+          "previous_sha256": "f226fa12ff79755c248580b26c7c123f45ffb5392270a5c314a0481beff67909",
+          "sha256": "1a87811dc67b54852024dbe1a3b36ae8096321b3aee4c7afd04dc1dff8986e94"
+        },
+        {
+          "path": "tests/pb25-items-1-4-10-12.test.mjs",
+          "previous_sha256": "5190d7caa2f9c971cca3b3504e274678d06762e28690b45b50f499e6cd37bf87",
+          "sha256": "cf67d230fb9bf7a844e017f6df11be912e55ea8b5adc2ca305f38b68037a33fc"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A9 Rollen-Tab in der Agenten-Bibliothek",
+      "changes": [
+        "Eigenständiger Rollen-Tab in der vorhandenen Agenten-Bibliothek mit Ocean-Rollenkatalog und speicherbaren Rollen-Blueprints.",
+        "Rollen aus den allgemeinen Vorlagenlisten und dem Typfilter entfernt; vorhandene Editor-, Save-, Readback-, Team- und Direktlinkpfade erhalten."
+      ],
+      "files": [
+        {
+          "path": "src/pages/agenten/blueprints.astro",
+          "previous_sha256": "5e153f87d3908ac6b7521284a8d1f59f93364e8ce599102a3f39f12d8a5da1de",
+          "sha256": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "0a8ec4bbe848d913b2f562320fb27587427bb17b215bb99bca686ef89ac6b706",
+          "sha256": "e696416d9cabaed6a21b27944dc6790bb0804159beb1b4a7ae2e3ce31931a749"
+        },
+        {
+          "path": "tests/agent-roles-tab.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "232bfa13eac9e7de6c717066fe254cfbc6848bbdf9e42c6bf677d1f674c224c9"
         }
       ]
     }
