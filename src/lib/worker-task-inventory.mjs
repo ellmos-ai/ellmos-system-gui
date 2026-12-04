@@ -39,6 +39,7 @@ export function validateWorkerTaskInventory(raw) {
 }
 
 export function renderWorkerTaskInventory(document, container, raw) {
+  if (!container || typeof container.replaceChildren !== 'function') return false;
   const inventory = validateWorkerTaskInventory(raw);
   container.replaceChildren();
   container.dataset.state = inventory ? 'available' : 'unavailable';
@@ -77,4 +78,40 @@ export function renderWorkerTaskInventory(document, container, raw) {
   clarification.textContent = 'Ob ein Worker die Aufgabe übernimmt, hängt von seiner Konfiguration und einer gültigen Task-Sperre ab.';
   container.append(summary, status, clarification);
   return true;
+}
+
+export function installWorkerTaskInventoryBrowser({
+  documentRef = globalThis.document,
+  fetcher = globalThis.fetch,
+  windowRef = globalThis.window,
+} = {}) {
+  if (!documentRef || !windowRef || typeof fetcher !== 'function') return null;
+  let epoch = 0;
+
+  const refresh = async () => {
+    const request = ++epoch;
+    const container = documentRef.getElementById('worker-task-inventory');
+    if (!container) return false;
+    try {
+      const response = await fetcher('/api/system/worker-queue', {cache:'no-store', redirect:'error'});
+      if (!response?.ok) throw new Error('Task-Inventar ist nicht verfügbar');
+      const inventory = await response.json();
+      if (request !== epoch) return false;
+      return renderWorkerTaskInventory(documentRef, container, inventory);
+    } catch {
+      if (request !== epoch) return false;
+      try {
+        return renderWorkerTaskInventory(documentRef, container, null);
+      } catch {
+        return false;
+      }
+    }
+  };
+
+  windowRef.BachWorkerTaskInventory = {refresh};
+  if (windowRef.BachWorkerTaskInventoryPending === true) {
+    delete windowRef.BachWorkerTaskInventoryPending;
+    void refresh();
+  }
+  return refresh;
 }

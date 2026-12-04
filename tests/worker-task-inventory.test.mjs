@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import {renderWorkerTaskInventory, validateWorkerTaskInventory} from '../src/lib/worker-task-inventory.mjs';
+import {installWorkerTaskInventoryBrowser, renderWorkerTaskInventory, validateWorkerTaskInventory} from '../src/lib/worker-task-inventory.mjs';
 
 const inventory = {
   schema: 'bach.worker-task-inventory.v1',
@@ -67,34 +66,59 @@ test('unavailable or invalid reads clear old counts instead of showing stale dat
   assert.equal(container.textContent, 'Aufgabenübersicht nicht verfügbar');
 });
 
-test('Running refreshes the independent inventory on initial load and its existing refresh action', () => {
+test('browser bridge refreshes via the processed module and clears values on HTTP failure', async () => {
+  const container = new Element('div');
+  const documentRef = {...document, getElementById: () => container};
+  const windowRef = {};
+  const responses = [
+    {ok: true, json: async () => inventory},
+    {ok: false, status: 503},
+  ];
+  const fetchCalls = [];
+  installWorkerTaskInventoryBrowser({documentRef, windowRef, fetcher: async (...args) => {
+    fetchCalls.push(args);
+    return responses.shift();
+  }});
+  assert.equal(typeof windowRef.BachWorkerTaskInventory.refresh, 'function');
+  await windowRef.BachWorkerTaskInventory.refresh();
+  assert.equal(container.dataset.state, 'available');
+  assert.match(container.textContent, /3 Aufgaben in der Worker-Auswahl/);
+  await windowRef.BachWorkerTaskInventory.refresh();
+  assert.equal(container.dataset.state, 'unavailable');
+  assert.equal(container.textContent, 'Aufgabenübersicht nicht verfügbar');
+  assert.equal(fetchCalls.length, 2);
+  assert.deepEqual(fetchCalls[0], ['/api/system/worker-queue', {cache:'no-store', redirect:'error'}]);
+});
+
+test('refresh requested before the Astro module executes is delivered once on bridge install', async () => {
+  const container = new Element('div');
+  const windowRef = {BachWorkerTaskInventoryPending: true};
+  let calls = 0;
+  installWorkerTaskInventoryBrowser({documentRef: {...document, getElementById: () => container}, windowRef,
+    fetcher: async () => { calls += 1; return {ok:true, json:async () => inventory}; }});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(windowRef.BachWorkerTaskInventoryPending, undefined);
+  assert.equal(calls, 1);
+  assert.equal(container.dataset.state, 'available');
+});
+
+test('Running uses the window bridge at initial refresh and manual refresh, outside the 6-second worker loop', () => {
   const page = readFileSync(new URL('../src/pages/agenten/running.astro', import.meta.url), 'utf8');
   assert.match(page, /id="worker-task-inventory"[^>]+data-state="loading"/);
-  assert.match(page, /fetch\('\/api\/system\/worker-queue', \{cache:'no-store', redirect:'error'\}\)/);
-  assert.match(page, /async function loadBackgroundWorkers\(\) \{\s*const epoch = \+\+workerRefreshEpoch;\s*void refreshWorkerTaskInventory\(\);/);
-  assert.match(page, /onclick="loadBackgroundWorkers\(\); loadCoreSlots\(\);"/);
+  assert.match(page, /import \{installWorkerTaskInventoryBrowser\} from '\.\.\/\.\.\/lib\/worker-task-inventory\.mjs';[\s\S]*installWorkerTaskInventoryBrowser\(\);/);
+  assert.match(page, /function refreshWorkerTaskInventory\(\) \{\s*const refresh = window\.BachWorkerTaskInventory\?\.refresh;[\s\S]*window\.BachWorkerTaskInventoryPending = true;/);
+  const refreshAllStart = page.indexOf('async function refreshAll(');
+  const refreshAll = page.slice(refreshAllStart, page.indexOf('let agentModalState', refreshAllStart));
+  assert.match(refreshAll, /refreshWorkerTaskInventory\(\)/);
+  assert.match(page, /onclick="loadBackgroundWorkers\(\); loadCoreSlots\(\); refreshWorkerTaskInventory\(\);"/);
+  const workerLoaderStart = page.indexOf('async function loadBackgroundWorkers(');
+  const workerLoader = page.slice(workerLoaderStart, page.indexOf('async function runWorkerAction(', workerLoaderStart));
+  assert.doesNotMatch(workerLoader, /refreshWorkerTaskInventory/);
+  assert.match(page, /setInterval\(loadBackgroundWorkers, 6000\)/);
 });
 
 test('page inventory read uses the optional same-origin GET contract', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/page-reads.v1.json', import.meta.url), 'utf8'));
   assert.ok(manifest.pages['/agenten/running'].some(entry => entry.method === 'GET'
     && entry.path === '/api/system/worker-queue' && entry.required === false));
-});
-
-test('503 refresh path renders unavailable and invalidates a prior successful snapshot', async () => {
-  const page = readFileSync(new URL('../src/pages/agenten/running.astro', import.meta.url), 'utf8');
-  const start = page.indexOf('async function refreshWorkerTaskInventory()');
-  const end = page.indexOf('function renderWorkerSelectionPolicies(', start);
-  const container = new Element('div');
-  const context = {
-    document: {...document, getElementById: () => container},
-    workerTaskInventoryEpoch: 0,
-    renderWorkerTaskInventory,
-    fetch: async () => ({ok: false, status: 503}),
-  };
-  const refresh = vm.runInNewContext('(' + page.slice(start, end).trim() + ')', context);
-  renderWorkerTaskInventory(document, container, inventory);
-  await refresh();
-  assert.equal(container.dataset.state, 'unavailable');
-  assert.equal(container.textContent, 'Aufgabenübersicht nicht verfügbar');
 });

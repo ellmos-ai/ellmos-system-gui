@@ -102,7 +102,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         <button class="btn btn-sm" type="button" onclick="openPickupWerkstattModal()"><UiIcon name="package" /> Vorlage auswählen</button>
         <button class="btn btn-sm" type="button" onclick="openCoreEditor()"><UiIcon name="plus" /> Systemprofil</button>
       </div>
-      <button class="btn btn-sm" type="button" onclick="loadBackgroundWorkers(); loadCoreSlots();"><UiIcon name="refresh" /> Neu prüfen</button>
+      <button class="btn btn-sm" type="button" onclick="loadBackgroundWorkers(); loadCoreSlots(); refreshWorkerTaskInventory();"><UiIcon name="refresh" /> Neu prüfen</button>
     </div>
     <section class="local-agent-ready" aria-labelledby="local-agent-ready-title" style="margin-top:0.5rem;">
       <h3 id="local-agent-ready-title">🤖 Deine Agenten</h3>
@@ -649,9 +649,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import {providerFailureSummary} from '../../lib/provider-failure.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachProviderFailureSummary=providerFailureSummary;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
   <script>
-    import {renderWorkerTaskInventory} from '../../lib/worker-task-inventory.mjs';
+    import {installWorkerTaskInventoryBrowser} from '../../lib/worker-task-inventory.mjs';
     import {taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
+    installWorkerTaskInventoryBrowser();
     window.BachTaskTimelineView = taskTimelineView;
     window.BachInspectTaskContinuation = inspectTaskContinuation;
     window.BachParseTaskId = parseTaskId;
@@ -1719,21 +1720,11 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // ── BACKGROUND WORKERS (EINSATZBEREIT vs. RUNNING) ──
     let workerQueueSnapshots = new Map();
     let workerQueueAvailable = false;
-    let workerTaskInventoryEpoch = 0;
-
-    async function refreshWorkerTaskInventory() {
-      const epoch = ++workerTaskInventoryEpoch;
-      const container = document.getElementById('worker-task-inventory');
-      try {
-        const response = await fetch('/api/system/worker-queue', {cache:'no-store', redirect:'error'});
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const inventory = await response.json();
-        if (epoch !== workerTaskInventoryEpoch) return;
-        renderWorkerTaskInventory(document, container, inventory);
-      } catch {
-        if (epoch !== workerTaskInventoryEpoch) return;
-        renderWorkerTaskInventory(document, container, null);
-      }
+    function refreshWorkerTaskInventory() {
+      const refresh = window.BachWorkerTaskInventory?.refresh;
+      if (typeof refresh === 'function') return refresh();
+      window.BachWorkerTaskInventoryPending = true;
+      return Promise.resolve(false);
     }
 
     function renderWorkerSelectionPolicies() {
@@ -1778,7 +1769,6 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
     async function loadBackgroundWorkers() {
       const epoch = ++workerRefreshEpoch;
-      void refreshWorkerTaskInventory();
       const summary = document.getElementById('worker-status-summary');
       const readyGrid = document.getElementById('ready-agents-grid');
       const runningList = document.getElementById('running-workers-list');
@@ -2424,6 +2414,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       await Promise.all([
 
         loadClusterCockpit(),
+        refreshWorkerTaskInventory(),
         loadBackgroundWorkers(),
         loadTeamsBeseelen(),
         loadStaffelnBeseelen(),
