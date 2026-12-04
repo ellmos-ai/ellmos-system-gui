@@ -231,8 +231,9 @@ test('PB-25 (6): Prompt-Agenten is part of Agenten-Bibliothek, not a separate me
   assert.equal(nav.redirects['/agenten/subscription-agents'], '/agenten/blueprints?tab=prompt-agents');
 
   const blueprints = pages.find((entry) => entry.route === '/agenten/blueprints').source;
-  assert.match(blueprints, /<button role="tab" type="button" aria-selected="true" data-library="templates">/);
-  assert.match(blueprints, /<button role="tab" type="button" aria-selected="false" data-library="prompt-agents">Prompt-Agenten<\/button>/);
+  assert.match(blueprints, /<button id="tab-templates" role="tab" type="button" aria-selected="true" aria-controls="studio-library-panel" data-library="templates">/);
+  assert.match(blueprints, /<button id="tab-roles" role="tab" type="button" aria-selected="false" aria-controls="studio-roles-panel" data-library="roles">Rollen/);
+  assert.match(blueprints, /<button id="tab-prompt-agents" role="tab" type="button" aria-selected="false" aria-controls="studio-prompt-agents" data-library="prompt-agents">Prompt-Agenten<\/button>/);
   assert.match(blueprints, /id="studio-prompt-agents"/);
   assert.ok(
     blueprints.indexOf('id="studio-grid"') < blueprints.indexOf('id="ocean-role-socket-panel"'),
