@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a2e041430e5848a19429b15999ac6af86613eedf05de1c3112d239e74894e746",
     "src/pages/sensation.astro": "110ae810922ef21fe8aee85d370f296c860b005f1873f6bf79996d4e76bbfed0",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958",
+    "src/pages/settings.astro": "000e2767bb7222c428977669ff70a27f8dca46d1ea254724d33787c939eb8c6e",
     "src/pages/skills.astro": "3ccae291007149701434108f0d09ca190a3576b5013275f922fd2f43404158d8",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -410,7 +410,10 @@
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
     "tests/report-session.test.mjs": "e3dc57aa01a5a5db8d6727822ba3f4963e0dc7f507eae490f54c5cc3bcd07a81",
-    "src/pages/system/ocean.astro": "e0c1454a44a79e52974189fed1b27223090f5be3fa1e676093662c45dfa6c05a"
+    "src/pages/system/ocean.astro": "e0c1454a44a79e52974189fed1b27223090f5be3fa1e676093662c45dfa6c05a",
+    "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
+    "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
+    "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
   },
   "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
   "post_extraction_shared_changes": [
@@ -7055,6 +7058,34 @@
           "sha256": "bcef9a59eb482e13c1f9756f9a16c57d919b97c84cc426a9461ae3b194fe7f91",
           "previous_sha256": "2d899438e54858751fe661ef43c5f4f5423e217624fa880b62d04dadf653c4aa",
           "other_parent_sha256": "ddcdfa00208216d014f3c0d34117ffb6704a63b34d485d45a059a459102ca286"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "scope": "A11: local model resource-reserve settings panel and CAS-safe editor",
+      "source_base_commit": "95cf176ba7f80bf94ce56de8fa15a9aab5a975e0",
+      "changes": [
+        "Add a collapsible reserve-policy editor to the existing Models and Resources settings card, using the authenticated same-origin resource-reserve API contract.",
+        "Keep byte values exact through MiB display and parsing; require backend-valid values and preserve drafts across conflict readback."
+      ],
+      "files": [
+        {
+          "path": "src/pages/settings.astro",
+          "sha256": "000e2767bb7222c428977669ff70a27f8dca46d1ea254724d33787c939eb8c6e",
+          "previous_sha256": "e1dbe9796e81c615f37eda7a2609fc46381a9f1f5059905ceb693197ee737958"
+        },
+        {
+          "path": "src/lib/model-resource-reserve.mjs",
+          "sha256": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3"
+        },
+        {
+          "path": "tests/model-resource-reserve.test.mjs",
+          "sha256": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5"
+        },
+        {
+          "path": "tests/model-resource-reserve.browser.test.mjs",
+          "sha256": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c"
         }
       ]
     }
