@@ -528,7 +528,10 @@ import BackButton from "../components/BackButton.astro";
       });
 
       fetch("/api/talk/state")
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => {
+          if (!r.ok) throw new Error("Talk-Status nicht verfügbar (HTTP " + r.status + ")");
+          return r.json();
+        })
         .then((data) => {
           if (data) {
             applyVisualState(data);
@@ -537,7 +540,9 @@ import BackButton from "../components/BackButton.astro";
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (apiStatus) apiStatus.textContent = "Talk-Status derzeit nicht verfügbar. Bitte prüfe die Verbindung.";
+        });
 
       fetch("/api/voice/status")
         .then((r) => (r.ok ? r.json() : null))
