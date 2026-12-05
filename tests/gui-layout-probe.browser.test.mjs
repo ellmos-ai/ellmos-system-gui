@@ -139,7 +139,7 @@ const STICKY_PAGE = {
 
 test('probe: content scrolled under a sticky header is not an overlap, two controls inside the same bar still are', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
-  assert.deepEqual((await probePage(STICKY_PAGE, {scroll: 20})).overlaps, [], 'scrolled under the sticky bar');
+  assert.deepEqual((await probePage(STICKY_PAGE, {scroll: 100})).overlaps, [], 'scrolled under the sticky bar');
   const twoInTheBar = {css: STICKY_PAGE.css + 'header button{position:absolute;top:0}',
     html: '<header><button style="left:0">A</button><button style="left:20px">B</button></header>'};
   assert.equal((await probePage(twoInTheBar)).overlaps.length, 1, 'two controls on top of each other inside the bar');
@@ -150,8 +150,9 @@ test('probe: content scrolled under a sticky header is not an overlap, two contr
 
 test('probe: links that wrap over several lines are checked per line box, a link laid over another one is flagged', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
-  const prose = {css: 'p{width:260px;margin:0}',
-    html: '<p><a href="#a">Governance › Hooks &amp; Guards und noch ein langer Linktext</a> und danach <a href="#b">Skill Keeper</a></p>'};
+  // the first link breaks after "&amp;": its union box spans both lines and covers the second link that sits on line two
+  const prose = {css: 'p{width:190px;margin:0}',
+    html: '<p><a href="#a">Governance › Hooks &amp; Guards öffnen</a> · <a href="#b">Keeper</a></p>'};
   assert.deepEqual((await probePage(prose)).overlaps, []);
   const laidOver = {css: 'a{position:absolute;left:0;top:0;width:120px;height:30px}',
     html: '<a href="#a">Eins</a><a href="#b" style="left:40px">Zwei</a>'};
