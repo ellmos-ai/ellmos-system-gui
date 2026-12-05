@@ -10,7 +10,7 @@ import {parseCatalog, catalogQuery, itemsOfType, gitLabel, sourceProblems, catal
 // sources, BACH_WRITE_CATALOG_FIXTURE, LF). It is a handler response, not hand-written.
 const raw = readFileSync(new URL('./fixtures/catalog-projection.v1.json', import.meta.url));
 const fixture = () => JSON.parse(raw.toString('utf8'));
-const PINNED_SHA256 = 'e3811c515a7963ad161b90d7da865976f4a37d5aacfa0d71e2a6fa7ebcd51975';
+const PINNED_SHA256 = 'e8ff1700e395c336bba295ed07f93dda0115c3f84129e3cfe9c1f240e3df8879';
 const broken = mutate => { const body = fixture(); mutate(body); return () => parseCatalog(body); };
 const item = (body, id) => body.items.find(i => i.id === id);
 
@@ -188,4 +188,16 @@ test('loadCatalog separates network, auth, route and contract failures (no mock 
   assert.equal(requested, '/api/capabilities/catalog?kind=stack');
   assert.equal(ok.items.length, 11);
   assert.equal(catalogFailure(500, null).state, 'error');
+});
+
+test('description_i18n: a complete de/en pair is projected, absent or null stays null, a partial pair is rejected', () => {
+  const alpha = parseCatalog(fixture()).items.find(i => i.id === 'alpha-core');
+  assert.deepEqual(alpha.descriptionI18n, {de: 'Synthetisches Alpha-Modul', en: 'Synthetic alpha module'});
+  assert.equal(parseCatalog(fixture()).items.find(i => i.id === 'beta-tool').descriptionI18n, null);
+  const withoutKey = fixture(); for (const entry of withoutKey.items) delete entry.description_i18n;
+  assert.ok(parseCatalog(withoutKey).items.every(entry => entry.descriptionI18n === null), 'older BACH without the key still parses');
+  for (const bad of [{de: 'nur deutsch'}, {de: '', en: 'x'}, 'text', 5]) {
+    const body = fixture(); item(body, 'alpha-core').description_i18n = bad;
+    assert.throws(() => parseCatalog(body), /description_i18n/, JSON.stringify(bad));
+  }
 });

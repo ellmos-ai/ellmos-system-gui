@@ -12,12 +12,12 @@ const sourceModule = id => fixture.items.find(item => item.type === 'module' && 
 const catalogBody = () => {
   const body = structuredClone(fixture);
   const alpha = body.items.find(item => item.id === 'alpha-core');
-  alpha.name = 'Alpha Memory'; alpha.category = '.MEMORY'; alpha.description = 'Gemessenes Gedächtnismodul'; alpha.measured.installed = true;
+  alpha.name = 'Alpha Memory'; alpha.category = '.MEMORY'; alpha.description = 'Gemessenes Gedächtnismodul'; alpha.measured.installed = true; alpha.description_i18n = null;
   const beta = body.items.find(item => item.id === 'beta-tool');
   beta.name = 'Beta Control'; beta.category = '.CONTROL'; beta.description = 'Steuerungsmodul'; beta.measured.installed = false;
   const add = (source, id, name, category, installed, description) => {
     const item = structuredClone(sourceModule(source));
-    item.id = id; item.name = name; item.category = category; item.aliases = []; item.description = description;
+    item.id = id; item.name = name; item.category = category; item.aliases = []; item.description = description; item.description_i18n = null;
     item.measured.installed = installed;
     body.items.push(item); body.counts.module += 1; body.count += 1;
   };
