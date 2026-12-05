@@ -24,7 +24,7 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "af373425eee00dcdffb19f7b6a50e8959b58a6241c831f66eea1db00bf800aee",
+    "public/page-reads.v1.json": "51cbd3b23d251245e4f7d4c370597499ee7e74e044a5613054d025dc3c9fea25",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
@@ -283,7 +283,7 @@
     "src/pages/agenten/blueprints.astro": "b65ec5bb758c4b8fcae5bea6f4aa7e9af5aed31f321b899dd8d25469a1851ce1",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "c60982a76bd0c53c8f22ebf88d1eb2e2a98cd432a0336e1dbd12f2e2a723a6ab",
+    "src/pages/agenten/running.astro": "d05af82eabb122066727544750c419f2528c764fb028490e7fca67750d5be404",
     "src/pages/agenten/sessions.astro": "ee647b30c35d394c2e12eab0e2b7bff4486eacc690473e608085473a1af9920c",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "572d4eac008e42ea7b99a06d268546d90cbe6582af0d964060c0119b2c46b16c",
@@ -319,14 +319,14 @@
     "src/pages/skills/software.astro": "25289586822281d3e694765d4544f4483e6bced8d306a3792e4f7a991458d003",
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "93471657cfed4d71888bfd59789184bc6622056f03dba2d498152e91ad22f2dc",
-    "src/pages/talk.astro": "286fbbe6b13080225de0f6d71e897cd1f4f26046e68070abd38e7c6ac75c4fdc",
+    "src/pages/talk.astro": "29ff19f89b6f16eefbbb14d7aeafc128386793b0e086dda1335405796b5b5a43",
     "src/pages/tasks.astro": "69d3c28f1fb9042257e276b2dc24424168fd53344eab0ee4712c15a5f5bf8cb7",
     "src/pages/tools.astro": "8f967ac26069007ca028010b0de9126f95c82e6f23b93e75b1dc19d026a44585",
     "src/pages/user-inbox.astro": "f3af2fd6664351ae5df9243157fa894872922e25c9059a733f557cc3a1b09700",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "e696416d9cabaed6a21b27944dc6790bb0804159beb1b4a7ae2e3ce31931a749",
+    "src/scripts/blueprint-studio.mjs": "1a5b5181e92fbf919aab5bc7c928185a38e864750ad7ee927528da9fdc097049",
     "src/scripts/domain-studio.mjs": "5aed1658c09b34dd7cbbc33d215c1debe9e73ded0921c2c31f999f6cfeb6d60f",
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
@@ -337,13 +337,13 @@
     "tests/agent-color.test.mjs": "1825ffa78a03e37d98a3f2450b772846aa1e1d16667164f8cb28a0f7857afb63",
     "tests/agent-history.test.mjs": "ed197be2bc69665feed7ded3ba358e2c1287140a5334f24761ae43d597ff217c",
     "tests/agent-overview.test.mjs": "be2ce93eadd913a8e5a49b7d21e6a48a76002a60307e6d3d92428c8e875fff56",
-    "tests/blueprint-studio.test.mjs": "48a81cac2878fbe6319ef000b12038eddd39e4d706a380f346c8e75b44145973",
+    "tests/blueprint-studio.test.mjs": "0af8b4efaee918a6ef5a89ee3bccc2ba742ced5b7ef80e3a3b9070899be47839",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
     "tests/device-fetch.test.mjs": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
     "tests/domain-pins.test.mjs": "f082e8231d3445f3eb40de7a8563285e16168f81f85c5ba4c3374105a381a925",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
     "tests/dompurify-compatibility.test.mjs": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285",
-    "tests/fabrika.test.mjs": "a82d8c4fcde441ac2c430aea93a0b38019233860cfe753a9ecf1c9fb0bde25fc",
+    "tests/fabrika.test.mjs": "177850bbdc998bde9e88d9625382a783fee279606c12a6c7f556db7088b5a263",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
     "tests/frontend-parity.test.mjs": "5a727678063cada5d3d83aec609fd24110fb50694ed8d643efd1f7ad07459e7b",
     "tests/gui-shell-navigation.test.mjs": "10746987973e2b7ce7927b7c5c8810601a114d721af151ed7452f7a80e00ed7b",
@@ -383,8 +383,8 @@
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
     "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
-    "src/lib/role-socket-preview.mjs": "0d3f9b8e36c8c748113a57838507cf3520977c74d2859d62becf852d555dd325",
-    "tests/role-socket-preview.test.mjs": "c4031dcfa41ea2af5a621a1a92947b454ec891b61abc349906b299a70aa9f8c1",
+    "src/lib/role-socket-preview.mjs": "4c830da97a1651511a7f465cf7d53bf9b8740887b71b63452182e6620bf5bb0e",
+    "tests/role-socket-preview.test.mjs": "1deae1ec44834e043342045810b59224acc9a03fe131491d26d9068de21042a0",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
@@ -7680,6 +7680,56 @@
           "path": "tests/ocean-module-list.browser.test.mjs",
           "previous_sha256": "8eccad8ef8da2d3fe50da9921b0543eeaeb7a8f968b44ca564b86043879bcd73",
           "sha256": "eda31ca6a06f1e2951e824b04a70a63e1942fe1a97a0c1413df955eb656fd929"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "Ocean A9-A12 GUI integration onto public main (T-20261203-624747088, T-20261203-518567328, T-20261203-872405571)",
+      "source_base_commit": "80a6f35ac85ac193efd1110ac8f2b80cc865ad0a",
+      "changes": [
+        "Record the file digests of the integrated A9 role draft, A11 running/timeline, A12 roles tab and module list changes that the private candidate left unrecorded in files_sha256."
+      ],
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "af373425eee00dcdffb19f7b6a50e8959b58a6241c831f66eea1db00bf800aee",
+          "sha256": "51cbd3b23d251245e4f7d4c370597499ee7e74e044a5613054d025dc3c9fea25"
+        },
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "c60982a76bd0c53c8f22ebf88d1eb2e2a98cd432a0336e1dbd12f2e2a723a6ab",
+          "sha256": "d05af82eabb122066727544750c419f2528c764fb028490e7fca67750d5be404"
+        },
+        {
+          "path": "src/pages/talk.astro",
+          "previous_sha256": "286fbbe6b13080225de0f6d71e897cd1f4f26046e68070abd38e7c6ac75c4fdc",
+          "sha256": "29ff19f89b6f16eefbbb14d7aeafc128386793b0e086dda1335405796b5b5a43"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "e696416d9cabaed6a21b27944dc6790bb0804159beb1b4a7ae2e3ce31931a749",
+          "sha256": "1a5b5181e92fbf919aab5bc7c928185a38e864750ad7ee927528da9fdc097049"
+        },
+        {
+          "path": "tests/blueprint-studio.test.mjs",
+          "previous_sha256": "48a81cac2878fbe6319ef000b12038eddd39e4d706a380f346c8e75b44145973",
+          "sha256": "0af8b4efaee918a6ef5a89ee3bccc2ba742ced5b7ef80e3a3b9070899be47839"
+        },
+        {
+          "path": "tests/fabrika.test.mjs",
+          "previous_sha256": "a82d8c4fcde441ac2c430aea93a0b38019233860cfe753a9ecf1c9fb0bde25fc",
+          "sha256": "177850bbdc998bde9e88d9625382a783fee279606c12a6c7f556db7088b5a263"
+        },
+        {
+          "path": "src/lib/role-socket-preview.mjs",
+          "previous_sha256": "0d3f9b8e36c8c748113a57838507cf3520977c74d2859d62becf852d555dd325",
+          "sha256": "4c830da97a1651511a7f465cf7d53bf9b8740887b71b63452182e6620bf5bb0e"
+        },
+        {
+          "path": "tests/role-socket-preview.test.mjs",
+          "previous_sha256": "c4031dcfa41ea2af5a621a1a92947b454ec891b61abc349906b299a70aa9f8c1",
+          "sha256": "1deae1ec44834e043342045810b59224acc9a03fe131491d26d9068de21042a0"
         }
       ]
     }
