@@ -1,0 +1,122 @@
+// Agenda A12 / T-20261205-491049329: the action buttons of the agent tiles ("Starten", "Modellbindung ändern", "Chat öffnen",
+// "Funkgerät öffnen") overlapped each other. The walkthrough had reported 0 overflow errors, because nothing measured overlap
+// inside a button row. This file pins the probe (scripts/gui-layout-probe.mjs) and the fix. Skipped without a Playwright browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {existsSync, readFileSync} from 'node:fs';
+import {extname, join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+import {backend} from './fixtures/pb5b-backend.mjs';
+import {sharedDist} from './fixtures/shared-dist.mjs';
+import {layoutProbe} from '../scripts/gui-layout-probe.mjs';
+import {summarize} from '../scripts/gui-walkthrough.mjs';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon'};
+const VARIANTS = [
+  {name: 'desktop-light', width: 1440, theme: 'light'}, {name: 'desktop-dark', width: 1440, theme: 'dark'},
+  {name: 'mobile-light', width: 390, theme: 'light'}, {name: 'mobile-dark', width: 390, theme: 'dark'}
+];
+
+let dist, server, baseUrl, browser;
+test.before(async () => {
+  try {
+    const {chromium} = await import('playwright-core');
+    browser = await chromium.launch();
+  } catch { return; }
+  dist = await sharedDist(root);
+  server = createServer((req, res) => {
+    let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (path === '/' || path === '') path = '/index';
+    const file = [join(dist, path), join(dist, path + '.html')].find(f => existsSync(f) && extname(f));
+    if (!file) { res.writeHead(404); return res.end('nicht gefunden'); }
+    res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream'});
+    res.end(readFileSync(file));
+  }).listen(0, '127.0.0.1');
+  await new Promise(done => server.once('listening', done));
+  baseUrl = 'http://127.0.0.1:' + server.address().port;
+});
+test.after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+// The tile CSS before the fix: equal grid columns of 5.6rem with nowrap buttons that are 100 % wide, so a longer label spills into
+// the neighbouring column. Used as the negative control: the probe must flag exactly this.
+const LEGACY_ROW_CSS = `
+  .row {display:grid;grid-template-columns:repeat(auto-fit,minmax(5.6rem,1fr));gap:.4rem;width:360px}
+  .row .btn {display:inline-flex;width:100%;justify-content:center;height:30px;padding:0 .7rem;font-size:.76rem;white-space:nowrap;box-sizing:border-box;overflow:visible}`;
+const ROW_HTML = ['Starten', 'Modellbindung ändern', 'Chat öffnen', 'Zuweisen'].map(label => `<button class="btn" data-action="${label}">${label}</button>`).join('');
+
+async function probeHtml(css, html) {
+  const context = await browser.newContext({viewport: {width: 800, height: 400}});
+  const page = await context.newPage();
+  try {
+    await page.setContent(`<style>body{font:16px sans-serif}${css}</style><div class="row">${html}</div>`);
+    return await page.evaluate(layoutProbe);
+  } finally { await context.close(); }
+}
+
+test('negative control: the legacy grid row is flagged (overlap or cut-off label)', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const result = await probeHtml(LEGACY_ROW_CSS, ROW_HTML);
+  assert.ok(result.overlaps.length + result.clipped.length > 0, JSON.stringify(result));
+});
+
+test('probe: a wrapping flex row, a tooltip-ellipsis button and nested controls are not flagged', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const wrapping = '.row{display:flex;flex-wrap:wrap;gap:.4rem;width:360px}.row .btn{flex:1 1 auto;white-space:nowrap}';
+  assert.deepEqual(await probeHtml(wrapping, ROW_HTML), {overlaps: [], clipped: []});
+  const ellipsis = '.row{width:80px}.row .btn{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  const withTitle = '<button class="btn" title="Modellbindung ändern" data-action="edit">Modellbindung ändern</button>';
+  assert.deepEqual(await probeHtml(ellipsis, withTitle), {overlaps: [], clipped: []});
+  const without = await probeHtml(ellipsis, withTitle.replace(' title="Modellbindung ändern"', ''));
+  assert.equal(without.clipped.length, 1, 'a cut-off label without tooltip is flagged');
+  const nested = await probeHtml('.row{width:200px}', '<summary><button class="btn">Innen</button></summary>');
+  assert.deepEqual(nested.overlaps, []);
+});
+
+test('probe: two controls drawn on top of each other are flagged, touching controls are not', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const css = '.row{position:relative;height:60px}.row .btn{position:absolute;top:0;width:100px;height:30px}';
+  const touching = '<button class="btn" style="left:0">A</button><button class="btn" style="left:100px">B</button>';
+  assert.deepEqual((await probeHtml(css, touching)).overlaps, []);
+  const stacked = '<button class="btn" style="left:0">A</button><button class="btn" style="left:60px">B</button>';
+  assert.equal((await probeHtml(css, stacked)).overlaps.length, 1);
+});
+
+test('summarize counts overlaps and clipped text and fails the run', () => {
+  const variant = name => ({variant: name, status: 200, consoleErrors: [], pageErrors: [], backendErrors: [], horizontalOverflow: false, screenshot: name + '.png'});
+  const pages = [{path: '/x', status: 200, internalLinks: [], variants: VARIANTS.map(v => ({
+    ...variant(v.name), layout: v.name === 'desktop-dark' ? {overlaps: [{a: 'button "Starten"', b: 'button "Modellbindung ändern"'}], clipped: [{el: 'button "X"', scrollWidth: 90, clientWidth: 80}]} : {overlaps: [], clipped: []}}))}];
+  const summary = summarize(pages, [], 'http://127.0.0.1:4321');
+  assert.equal(summary.layoutOverlaps.length, 1);
+  assert.equal(summary.clippedText.length, 1);
+  assert.equal(summary.ok, false);
+  assert.equal(summarize(pages.map(p => ({...p, variants: p.variants.map(v => ({...v, layout: {overlaps: [], clipped: []}}))})), [], 'http://127.0.0.1:4321').ok, true);
+});
+
+for (const variant of VARIANTS) {
+  test(`running: agent tile actions neither overlap nor cut off a label (${variant.name})`, async t => {
+    if (!browser) return t.skip('kein Playwright-Browser installiert');
+    const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+    await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
+    await context.route('**/api/**', backend([], {}));
+    const page = await context.newPage();
+    try {
+      await page.goto(baseUrl + '/agenten/running');
+      await page.locator('#core-agent-cards [data-core-agent-id="buddha_chat"]').waitFor();
+      await page.locator('#optional-interface-slot-cards .agent-tile').first().waitFor({state: 'attached'});
+      const {overlaps, clipped} = await page.evaluate(layoutProbe);
+      const tileOnly = list => list.filter(entry => [entry.a, entry.b, entry.el].filter(Boolean).some(text => text.includes('[data-action=')));
+      assert.deepEqual(tileOnly(overlaps), [], 'overlapping tile actions');
+      assert.deepEqual(tileOnly(clipped), [], 'cut-off tile action labels');
+      // the full label survives: nothing is shortened to "Modellbindung ände"
+      const labels = await page.locator('.agent-tile [data-action="edit"]').allInnerTexts();
+      assert.ok(labels.includes('Modellbindung ändern'), JSON.stringify(labels));
+    } finally { await context.close(); }
+  });
+}

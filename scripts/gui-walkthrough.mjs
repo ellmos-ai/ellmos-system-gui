@@ -8,6 +8,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {layoutProbe} from './gui-layout-probe.mjs';
 
 export const REPORT_SCHEMA = 'ellmos.gui.walkthrough.v1';
 export const MANIFEST_SCHEMA = 'ellmos.gui.page-reads.v1';
@@ -105,9 +106,13 @@ export function summarize(pages, links, base) {
     orphans: pages.filter(p => p.path !== '/' && linkedFrom.get(p.path).size === 0).map(p => p.path),
     unlistedInternalTargets: unlisted,
     horizontalOverflow: pages.flatMap(p => p.variants.filter(v => v.horizontalOverflow).map(v => `${p.path} (${v.variant})`)),
+    // interactive elements whose boxes overlap, and text cut off inside its own box without a tooltip (gui-layout-probe.mjs)
+    layoutOverlaps: pages.flatMap(p => p.variants.flatMap(v => (v.layout?.overlaps ?? []).map(o => `${p.path} (${v.variant}): ${o.a} <-> ${o.b}`))),
+    clippedText: pages.flatMap(p => p.variants.flatMap(v => (v.layout?.clipped ?? []).map(c => `${p.path} (${v.variant}): ${c.el} ${c.scrollWidth}>${c.clientWidth}`))),
     screenshots: pages.reduce((n, p) => n + p.variants.filter(v => v.screenshot).length, 0)
   };
-  summary.ok = summary.pages > 0 && summary.variantErrors.length + summary.httpErrors.length + summary.consoleErrors + summary.pageErrors + summary.deadLinks.length === 0;
+  summary.ok = summary.pages > 0 && summary.variantErrors.length + summary.httpErrors.length + summary.consoleErrors + summary.pageErrors + summary.deadLinks.length
+    + summary.layoutOverlaps.length + summary.clippedText.length === 0;
   return summary;
 }
 
@@ -124,12 +129,13 @@ async function visit(context, base, page, variant, outDir, harvest) {
     (isBackend(where) ? backendErrors : consoleErrors).push(isBackend(where) ? {url: where, text: msg.text()} : msg.text());
   });
   tab.on('pageerror', error => pageErrors.push(String(error?.message ?? error)));
-  const record = {variant: variant.name, status: null, consoleErrors, pageErrors, backendErrors, horizontalOverflow: false, screenshot: null};
+  const record = {variant: variant.name, status: null, consoleErrors, pageErrors, backendErrors, horizontalOverflow: false, layout: {overlaps: [], clipped: []}, screenshot: null};
   let anchors = [];
   try {
     const response = await tab.goto(base + page.path, {waitUntil: 'networkidle', timeout: 30000});
     record.status = response?.status() ?? null;
     record.horizontalOverflow = await tab.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    record.layout = await tab.evaluate(layoutProbe);
     const file = `${page.slug}-${variant.name}.png`;
     await tab.screenshot({path: join(outDir, 'screenshots', file), fullPage: true});
     record.screenshot = `screenshots/${file}`;
@@ -292,6 +298,10 @@ if (isMain) {
     console.log(`  ${dead.status ?? 'ERR'} ${dead.url} <- ${dead.foundOn.slice(0, 3).join(', ')}${dead.foundOn.length > 3 ? ` (+${dead.foundOn.length - 3} more)` : ''}`);
   line('orphan pages', summary.orphans.length ? summary.orphans.join(', ') : 0);
   line('horizontal overflow', summary.horizontalOverflow.length);
+  line('overlapping controls', summary.layoutOverlaps.length);
+  for (const entry of summary.layoutOverlaps.slice(0, MAX_LISTED)) console.log(`  ${entry}`);
+  line('clipped text', summary.clippedText.length);
+  for (const entry of summary.clippedText.slice(0, MAX_LISTED)) console.log(`  ${entry}`);
   line('screenshots', summary.screenshots);
   line('result', summary.ok ? 'OK' : 'PROBLEMS');
   if (!summary.ok && !values['no-fail']) process.exitCode = 1;

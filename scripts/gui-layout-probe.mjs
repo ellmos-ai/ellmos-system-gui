@@ -1,0 +1,62 @@
+// Layout probe for the GUI walkthrough and the browser tests (agenda A12, ticket T-20261205-491049329).
+// `layoutProbe` is serialised into the page (page.evaluate), so it must stay self-contained: no imports, no closures.
+// It finds what a horizontal-overflow check cannot see: interactive elements whose boxes overlap each other and text that is
+// cut off inside its own box (scrollWidth > clientWidth) without a tooltip that gives the full label.
+export function layoutProbe(options = {}) {
+  const MAX = options.max ?? 20;
+  const MIN_OVERLAP_SHARE = options.minOverlapShare ?? 0.1; // intersection / area of the smaller box
+  const MIN_SIDE = 3; // px: hairline touching or sub-pixel rounding is not an overlap
+  const INTERACTIVE = 'a[href], button, summary, input:not([type="hidden"]), select, textarea, [role="button"], [role="switch"], [role="tab"], [role="menuitem"]';
+  const describe = el => {
+    const text = (el.innerText || el.value || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+    const id = el.id ? '#' + el.id : '';
+    const cls = typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+    const action = el.dataset && el.dataset.action ? '[data-action=' + el.dataset.action + ']' : '';
+    return el.tagName.toLowerCase() + id + cls + action + (text ? ' "' + text + '"' : '');
+  };
+  const shown = el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return null;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return null;
+    // children of a closed <details> are not rendered; its <summary> is
+    const closed = el.closest('details:not([open])');
+    if (closed && !(el.tagName === 'SUMMARY' && el.parentElement === closed)) return null;
+    if (el.closest('[hidden], [inert], dialog:not([open])')) return null;
+    return rect;
+  };
+  const items = [];
+  for (const el of document.querySelectorAll(INTERACTIVE)) {
+    const rect = shown(el);
+    if (rect) items.push({el, rect});
+  }
+  const overlaps = [];
+  for (let i = 0; i < items.length && overlaps.length < MAX; i += 1) {
+    for (let j = i + 1; j < items.length && overlaps.length < MAX; j += 1) {
+      const a = items[i], b = items[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+      const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+      if (width <= MIN_SIDE || height <= MIN_SIDE) continue;
+      const smaller = Math.min(a.rect.width * a.rect.height, b.rect.width * b.rect.height);
+      if (width * height / smaller < MIN_OVERLAP_SHARE) continue;
+      overlaps.push({a: describe(a.el), b: describe(b.el), share: Math.round(width * height / smaller * 100) / 100});
+    }
+  }
+  const clipped = [];
+  const candidates = new Set(items.map(item => item.el));
+  for (const el of document.querySelectorAll('*')) {
+    if (clipped.length >= MAX) break;
+    const style = getComputedStyle(el);
+    const cuts = style.overflowX === 'hidden' || style.overflowX === 'clip' || style.textOverflow === 'ellipsis';
+    const interactive = candidates.has(el) && !/^(select|input|textarea)$/i.test(el.tagName);
+    if (!interactive && !cuts) continue;
+    if (/^(html|body|select|input|textarea|svg)$/i.test(el.tagName)) continue;
+    if (!shown(el)) continue;
+    if (!(el.innerText || '').trim()) continue;
+    if (el.scrollWidth <= el.clientWidth + 1) continue;
+    if (el.getAttribute('title') || (el.closest('[title]') && el.closest('[title]').getAttribute('title'))) continue; // truncated on purpose, full label as tooltip
+    clipped.push({el: describe(el), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth});
+  }
+  return {overlaps, clipped};
+}
