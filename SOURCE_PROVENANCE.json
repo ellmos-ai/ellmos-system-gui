@@ -24,10 +24,10 @@
     "package-lock.json": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
     "package.json": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "51cbd3b23d251245e4f7d4c370597499ee7e74e044a5613054d025dc3c9fea25",
+    "public/page-reads.v1.json": "0859e8c1638b34194cb38256460fb093841166d92ce1ff9dcc6b2f7dcb14dbd5",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
-    "scripts/page-reads-bindings.mjs": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
+    "scripts/page-reads-bindings.mjs": "a72d65a74f3f7f072707548ba375576c932611b95eb688709336e26450d4bbf3",
     "scripts/release-manifest.mjs": "7dccd793be667056f137d4f44f9c7068c512bcb3160162a8549e97916bfe6b28",
     "scripts/release-source.mjs": "f3d0f6e9d5904d0f04b43122d60e8c531dd6db90ba5ca7488988cc4b9ce9b747",
     "scripts/verify-navigation-routes.mjs": "d56d3191c946f52409e82b2335b30aa01f031409b65ef0309c5bb7db75aba621",
@@ -381,7 +381,7 @@
     "src/lib/agent-triggers.mjs": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866",
     "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
-    "scripts/page-reads-helpers.mjs": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
+    "scripts/page-reads-helpers.mjs": "8bd25aee381faeb6be469d2e0012fac9ee70a8f804ecc84c22599048bd993691",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
     "src/lib/role-socket-preview.mjs": "4c830da97a1651511a7f465cf7d53bf9b8740887b71b63452182e6620bf5bb0e",
     "tests/role-socket-preview.test.mjs": "1deae1ec44834e043342045810b59224acc9a03fe131491d26d9068de21042a0",
@@ -7730,6 +7730,31 @@
           "path": "tests/role-socket-preview.test.mjs",
           "previous_sha256": "c4031dcfa41ea2af5a621a1a92947b454ec891b61abc349906b299a70aa9f8c1",
           "sha256": "1deae1ec44834e043342045810b59224acc9a03fe131491d26d9068de21042a0"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "Ocean A11/A12 GUI integration: page-read and route contracts for resource reserve, worker queue and blueprint delete",
+      "source_base_commit": "a3d38a9",
+      "changes": [
+        "Register requestResourceReserve as a fetch helper with explicit GET/PUT bindings, move the blueprint DELETE entry to handleBlueprintGridClick, add GET /api/system/worker-queue and GET/PUT /api/system/models/resource-reserve to the backend route snapshot (routes from ellmos-ai/bach claude/ocean-int-a11-routes-20261205)."
+      ],
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "51cbd3b23d251245e4f7d4c370597499ee7e74e044a5613054d025dc3c9fea25",
+          "sha256": "0859e8c1638b34194cb38256460fb093841166d92ce1ff9dcc6b2f7dcb14dbd5"
+        },
+        {
+          "path": "scripts/page-reads-bindings.mjs",
+          "previous_sha256": "3c195292ebd8ea0ffdc884f422eebfc1a3299eafe7fa0ee7eec69af5a132da21",
+          "sha256": "a72d65a74f3f7f072707548ba375576c932611b95eb688709336e26450d4bbf3"
+        },
+        {
+          "path": "scripts/page-reads-helpers.mjs",
+          "previous_sha256": "aa501f6bd9ad8cedb3353f0df44623ed6cdc9f7a27244690d8ee66bf9f04778d",
+          "sha256": "8bd25aee381faeb6be469d2e0012fac9ee70a8f804ecc84c22599048bd993691"
         }
       ]
     }

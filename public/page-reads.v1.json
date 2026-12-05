@@ -1172,6 +1172,20 @@
     "method": "GET",
     "path": "/api/system/openrouter/models",
     "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#fetchResourceReserve"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#saveResourceReserve"
    }
   ],
   "/agenten/blueprints": [
@@ -1254,7 +1268,7 @@
     "path": "/api/agent-studio/blueprints/{id}",
     "required": false,
     "dynamic": true,
-    "found_in": "src/scripts/blueprint-studio.mjs#initializeStudio"
+    "found_in": "src/scripts/blueprint-studio.mjs#handleBlueprintGridClick"
    },
    {
     "method": "POST",
@@ -1421,11 +1435,11 @@
     "path": "/api/system/workers",
     "required": false
    },
-    {
-     "method": "GET",
-     "path": "/api/system/worker-queue",
-     "required": false
-    },
+   {
+    "method": "GET",
+    "path": "/api/system/worker-queue",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/system/workers/blueprint",
