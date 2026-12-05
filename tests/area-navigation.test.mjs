@@ -265,3 +265,21 @@ test('every area navigation entry is also reachable from the standard sidebar (o
     assert.deepEqual(missing, [], `${area.id}: entries only in the area bar`);
   }
 });
+
+test('one navigation (A12 N2/N3): the area bar is not drawn beside a permanent sidebar, except in a style whose sidebar lacks area entries', () => {
+  const css = readFileSync(join(root, 'src', 'styles', 'main.css'), 'utf8');
+  const drawer = css.match(/@media \(max-width: (\d+)px\) \{\s*:root \{\s*--shell-header-height: 104px;/);
+  assert.ok(drawer, 'the narrow layout turns the sidebar into a drawer');
+  const rule = css.match(new RegExp(`@media \\(min-width: ${Number(drawer[1]) + 1}px\\) \\{\\s*html((?::not\\(\\[data-ui-preset="[a-z-]+"\\]\\))*) \\.area-nav \\{\\s*display: none;`));
+  assert.ok(rule, 'the area bar is hidden exactly where the sidebar is permanent (one pixel above the drawer breakpoint)');
+  const kept = [...rule[1].matchAll(/data-ui-preset="([a-z-]+)"/g)].map((m) => m[1]).sort();
+  const flat = (items) => items.flatMap((item) => (item.href ? [item.href] : flat(item.children || [])));
+  const lacking = Object.entries(nav.presets)
+    .filter(([, preset]) => {
+      const hrefs = new Set([preset.home.href, ...preset.sections.flatMap((section) => flat(section.items))]);
+      return nav.area_navs.some((area) => area.entries.some((entry) => !hrefs.has(entry.href)));
+    })
+    .map(([id]) => id)
+    .sort();
+  assert.deepEqual(kept, lacking, 'exactly the styles whose sidebar lacks an area entry keep the bar (else an entry becomes unreachable)');
+});

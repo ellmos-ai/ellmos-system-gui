@@ -331,7 +331,7 @@
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "8ae7efb60f10cabc4ed3c671c9403e09d66c985b66124ee544a8221371d991ab",
+    "src/styles/main.css": "dedf2e1f220c0cbad0c4ca773eceb375a0c1189eb4fe845f5bbb9afc3f97ffe5",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "1825ffa78a03e37d98a3f2450b772846aa1e1d16667164f8cb28a0f7857afb63",
