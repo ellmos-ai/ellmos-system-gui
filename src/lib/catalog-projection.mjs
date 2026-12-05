@@ -112,11 +112,19 @@ const nullableBoolean = (value, where) => {
   return value;
 };
 
+// Optional bilingual display text (manifest description_i18n): absent or null = none; otherwise exactly a non-empty de and en.
+function i18nDescription(value, where) {
+  if (value === undefined || value === null) return null;
+  if (!isObject(value) || !text(value.de) || !text(value.en)) fail(where + ': description_i18n braucht de und en');
+  return {de: value.de, en: value.en};
+}
+
 function itemRecord(item) {
   requireKeys(item, ITEM_KEYS, 'Eintrag');
   if (!text(item.id) || !ITEM_TYPES.includes(item.type) || !text(item.name)) fail('Eintrag ohne id/type/name');
   const where = item.type + ' ' + item.id;
   for (const key of ['description', 'version', 'category', 'status', 'visibility', 'repository']) nullableString(item[key], where + '.' + key);
+  const descriptionI18n = i18nDescription(item.description_i18n, where);
   requireKeys(item.pin, PIN_KEYS, where + ' pin');
   for (const key of ['commit', 'content_hash', 'source_version']) nullableString(item.pin[key], where + ' pin.' + key);
   nullableBoolean(item.pin.verified, where + ' pin.verified');
@@ -138,7 +146,7 @@ function itemRecord(item) {
     return {kind: relation.kind, target: relation.target, targetType: relation.target_type, requirement: relation.requirement, basis: 'declared'};
   });
   return {
-    id: item.id, type: item.type, name: item.name, aliases: item.aliases, description: item.description, version: item.version,
+    id: item.id, type: item.type, name: item.name, aliases: item.aliases, description: item.description, descriptionI18n, version: item.version,
     category: item.category, status: item.status, visibility: item.visibility, repository: item.repository,
     pin: {commit: item.pin.commit, contentHash: item.pin.content_hash, sourceVersion: item.pin.source_version, verified: item.pin.verified},
     provides: item.provides, requires: item.requires, optional: item.optional, relations,

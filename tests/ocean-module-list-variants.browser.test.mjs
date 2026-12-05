@@ -18,12 +18,12 @@ const sourceModule = id => fixture.items.find(item => item.type === 'module' && 
 const catalogBody = () => {
   const body = structuredClone(fixture);
   const alpha = body.items.find(item => item.id === 'alpha-core');
-  alpha.name = 'Alpha Memory'; alpha.category = '.MEMORY'; alpha.description = 'Gemessenes Gedächtnismodul'; alpha.measured.installed = true;
+  alpha.name = 'Alpha Memory'; alpha.category = '.MEMORY'; alpha.description = 'Gemessenes Gedächtnismodul'; alpha.measured.installed = true; alpha.description_i18n = null;
   const beta = body.items.find(item => item.id === 'beta-tool');
   beta.name = 'Beta Control'; beta.category = '.CONTROL'; beta.description = 'Steuerungsmodul'; beta.measured.installed = false;
   const add = (source, id, name, category, installed, description) => {
     const item = structuredClone(sourceModule(source));
-    item.id = id; item.name = name; item.category = category; item.aliases = []; item.description = description;
+    item.id = id; item.name = name; item.category = category; item.aliases = []; item.description = description; item.description_i18n = null;
     item.measured.installed = installed;
     body.items.push(item); body.counts.module += 1; body.count += 1;
   };
@@ -133,6 +133,34 @@ for (const variant of VARIANTS) {
       assert.deepEqual(probe.overlaps.filter(o => inList(o.a) || inList(o.b)), [], 'overlapping controls in the list');
       assert.deepEqual(probe.clipped.filter(c => inList(c.el)), [], 'cut-off text in the list');
       assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+
+for (const language of ['de', 'en']) {
+  test(`module list shows the description_i18n text in the UI language (${language}) and falls back to description`, async t => {
+    if (!browser) return t.skip('Kein Playwright-Browser verfügbar.');
+    const context = await browser.newContext({viewport: {width: 1360, height: 900}});
+    await context.addInitScript(code => { localStorage.setItem('bach-lang', code); }, language);
+    await context.route('**/api/capabilities/catalog', route => {
+      const body = catalogBody();
+      body.items.find(item => item.id === 'alpha-core').description_i18n = {de: 'Deutscher Kurztext', en: 'English short text'};
+      return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(body)});
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto(baseUrl + '/system/ocean?tab=ocean&view=modulliste');
+      await page.locator('#ocean-system [data-installation-group="installed"]').waitFor();
+      const alpha = page.locator('.os-module-row', {hasText: 'Alpha Memory'});
+      await alpha.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await alpha.locator('.os-module-description').innerText(), language === 'en' ? 'English short text' : 'Deutscher Kurztext');
+      assert.equal(await alpha.locator('summary').getAttribute('title'), language === 'en' ? 'English short text' : 'Deutscher Kurztext');
+      // a module without description_i18n keeps its single default description
+      const gamma = page.locator('.os-module-row', {hasText: 'Gamma Connector'});
+      await gamma.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await gamma.locator('.os-module-description').innerText(), 'Verbindet lokale Dienste.');
     } finally { await context.close(); }
   });
 }
