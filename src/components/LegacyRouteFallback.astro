@@ -15,7 +15,7 @@ const headingId = `legacy-fallback-${route.replace(/[^a-z0-9]+/gi, '-').replace(
 
 <section class="legacy-route-fallback card" data-legacy-fallback="true" data-route={route} aria-labelledby={headingId}>
   <p class="legacy-route-eyebrow">Gemeinsame Oberfläche · Rückfall erkannt</p>
-  <h1 id={headingId}>{label}</h1>
+  <h2 id={headingId}>{label}</h2>
   <p class="legacy-route-lead">
     Dieser Zielpfad ist noch nicht auf die gemeinsame Astro-Oberfläche umgestellt. Die alte BACH-Vorlage wird nicht still angezeigt;
     hier siehst du den gemessenen Rückfall und den offenen Umsetzungspunkt.
@@ -34,7 +34,7 @@ const headingId = `legacy-fallback-${route.replace(/[^a-z0-9]+/gi, '-').replace(
 <style>
   .legacy-route-fallback { max-width: 58rem; margin: 2rem auto; padding: clamp(1.25rem, 3vw, 2.25rem); }
   .legacy-route-eyebrow { color: var(--warning, #f0b429); font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .legacy-route-fallback h1 { margin: .35rem 0 .75rem; }
+  .legacy-route-fallback h2 { margin: .35rem 0 .75rem; }
   .legacy-route-lead { max-width: 48rem; color: var(--text-muted); line-height: 1.65; }
   .legacy-route-facts { display: grid; gap: .75rem; margin: 1.5rem 0; }
   .legacy-route-facts div { display: grid; gap: .2rem; padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-panel); }
