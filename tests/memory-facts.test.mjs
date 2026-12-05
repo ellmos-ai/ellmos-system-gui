@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('../src/pages/memory.astro',import.meta.url),'utf8');
+const skillKeeper=readFileSync(new URL('../src/components/SkillKeeper.astro',import.meta.url),'utf8');
 const extract=(name,next)=>source.slice(source.indexOf(`  async function ${name}(`),source.indexOf(next,source.indexOf(`  async function ${name}(`)));
 const submit=extract('factResponseError','  async function deleteFact(');
 const load=extract('loadFactsTable','  async function factResponseError(');
@@ -124,7 +125,7 @@ test('Facts-Tabelle kennzeichnet gespeicherte Werte ohne Hermes-Herkunft zu erfi
 
 
 test('Skill-Gärtner ohne bestätigten Laufzeitbeleg behauptet keinen aktiven Dienst',()=>{
-  const badge=source.match(/<span[^>]*id="hermes-status-badge"[^>]*>[\s\S]*?<\/span>/)?.[0];
+  const badge=skillKeeper.match(/<span[^>]*id="hermes-status-badge"[^>]*>[\s\S]*?<\/span>/)?.[0];
   assert.ok(badge);
   assert.match(badge,/Skill-Gärtner: Status ungeprüft/);
   assert.doesNotMatch(badge,/badge-success|●|Skill-Gärtner: Aktiv/);

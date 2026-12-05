@@ -54,7 +54,7 @@
                   "label": "Memory",
                   "icon": "🧠",
                   "href": "/memory",
-                  "description": "Arbeitsgedächtnis und Wissensinspektor"
+                  "description": "Fakten und Lessons im Langzeitgedächtnis"
                 }
               ]
             },
@@ -356,7 +356,7 @@
                   "label": "Memory",
                   "icon": "🧠",
                   "href": "/memory",
-                  "description": "Arbeitsgedächtnis und Wissensinspektor"
+                  "description": "Fakten und Lessons im Langzeitgedächtnis"
                 }
               ]
             },

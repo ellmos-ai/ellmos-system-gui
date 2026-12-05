@@ -513,6 +513,7 @@ function lineIconSvg(id: string): string {
   </div>
 </aside>
 
+<template id="ellmos-voice-mic-icon"><UiIcon name="mic" size={16} /></template>
 
 
 <script is:inline>
@@ -973,7 +974,9 @@ function lineIconSvg(id: string): string {
             resizable: true,
           });
           return;
-        } catch (_) {}
+        } catch (_) {
+          setMicButtonRecording(btn, false);
+        }
       }
       window.open('/talk?companion=1', 'ellmos-talk-companion', 'width=430,height=680,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
     }
@@ -1456,6 +1459,13 @@ function lineIconSvg(id: string): string {
       try { el.focus(); } catch (_) {}
     }
 
+    function setMicButtonRecording(btn, recording) {
+      if (!btn) return;
+      if (recording) btn.dataset.recording = "1";
+      else delete btn.dataset.recording;
+      btn.setAttribute("aria-pressed", String(recording));
+    }
+
     async function dictateViaBackendStt(el, btn, statusEl) {
       const lang = (document.documentElement.lang || "de") === "en" ? "en" : "de";
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function" || typeof window.MediaRecorder !== "function") {
@@ -1467,23 +1477,14 @@ function lineIconSvg(id: string): string {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
         const recorder = new MediaRecorder(stream);
-        const origText = btn ? btn.textContent : "🎤";
-        if (btn) {
-          btn.dataset.recording = "1";
-          btn.textContent = "🔴 3s…";
-          btn.setAttribute("aria-pressed", "true");
-        }
-        if (statusEl) statusEl.textContent = "🎙️ Aufnahme läuft (lokales STT /api/voice/stt)…";
+        setMicButtonRecording(btn, true);
+        if (statusEl) statusEl.textContent = "Aufnahme läuft (lokales STT /api/voice/stt)…";
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
         };
         recorder.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
-          if (btn) {
-            delete btn.dataset.recording;
-            btn.textContent = "⏳";
-            btn.setAttribute("aria-pressed", "false");
-          }
+          setMicButtonRecording(btn, false);
           try {
             const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
             const b64 = await new Promise((resolve) => {
@@ -1509,8 +1510,6 @@ function lineIconSvg(id: string): string {
             }
           } catch (_) {
             if (statusEl) statusEl.textContent = "⚠️ STT-Übertragung fehlgeschlagen.";
-          } finally {
-            if (btn) btn.textContent = origText;
           }
         };
         recorder.start();
@@ -1518,10 +1517,7 @@ function lineIconSvg(id: string): string {
           if (recorder.state === "recording") recorder.stop();
         }, 3500);
       } catch (_) {
-        if (btn) {
-          delete btn.dataset.recording;
-          btn.setAttribute("aria-pressed", "false");
-        }
+        setMicButtonRecording(btn, false);
         if (statusEl) statusEl.textContent = "⚠️ Mikrofonzugriff verweigert oder nicht verfügbar.";
       }
     }
@@ -1535,13 +1531,8 @@ function lineIconSvg(id: string): string {
           rec.lang = (document.documentElement.lang || "de") === "en" ? "en-US" : "de-DE";
           rec.continuous = false;
           rec.interimResults = false;
-          const origText = btn ? btn.textContent : "🎤";
-          if (btn) {
-            btn.dataset.recording = "1";
-            btn.textContent = "🔴";
-            btn.setAttribute("aria-pressed", "true");
-          }
-          if (statusEl) statusEl.textContent = "🎙️ Höre zu (Diktat aktiv)…";
+          setMicButtonRecording(btn, true);
+          if (statusEl) statusEl.textContent = "Höre zu (Diktat aktiv)…";
           rec.onresult = (ev) => {
             const t = ev.results?.[0]?.[0]?.transcript || "";
             if (t) {
@@ -1549,19 +1540,9 @@ function lineIconSvg(id: string): string {
               if (statusEl) statusEl.textContent = "✅ Diktat übernommen.";
             }
           };
-          rec.onend = () => {
-            if (btn) {
-              delete btn.dataset.recording;
-              btn.textContent = origText;
-              btn.setAttribute("aria-pressed", "false");
-            }
-          };
+          rec.onend = () => setMicButtonRecording(btn, false);
           rec.onerror = () => {
-            if (btn) {
-              delete btn.dataset.recording;
-              btn.textContent = origText;
-              btn.setAttribute("aria-pressed", "false");
-            }
+            setMicButtonRecording(btn, false);
             dictateViaBackendStt(el, btn, statusEl);
           };
           rec.start();
@@ -1594,7 +1575,8 @@ function lineIconSvg(id: string): string {
         btn.setAttribute("aria-label", "Spracheingabe / Direkt-Diktat (/api/voice/stt)");
         btn.setAttribute("aria-pressed", "false");
         btn.title = "Direkt-Diktat per Mikrofon (/api/voice/stt · ellmos-voice-io)";
-        btn.textContent = "🎤";
+        const iconTemplate = document.getElementById("ellmos-voice-mic-icon");
+        if (iconTemplate instanceof HTMLTemplateElement) btn.append(iconTemplate.content.cloneNode(true));
         btn.style.cssText =
           "display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:32px;padding:0.2rem 0.5rem;margin:0;max-width:44px;border-radius:8px;cursor:pointer;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.78);color:#e2e8f0;font-size:0.82rem;line-height:1;vertical-align:middle;flex-shrink:0;";
         btn.addEventListener("click", (ev) => {
@@ -1680,6 +1662,11 @@ function lineIconSvg(id: string): string {
 
 <style>
   /* ── ELLMOS Talk / Funkgerät Instrument Console (evidence-interface-design) ── */
+  :global(.ellmos-voice-mic-btn[data-recording="1"]),
+  :global(.talk-page #micBtn[aria-pressed="true"]) {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgb(239 68 68 / 0.18);
+  }
   .header-talk-radio-wrap {
     position: relative;
     display: inline-flex;

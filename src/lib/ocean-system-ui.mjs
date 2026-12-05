@@ -1,6 +1,6 @@
 // Browser wiring for System/Ocean (#2017/#2019). DOM via createElement/textContent only; no inline handlers.
 import {loadCatalog} from './catalog-projection.mjs';
-import {VIEWS, viewFromSearch, schaltplanModel, gesamtModel, satelliteModel, STATUS_LABEL} from './ocean-system.mjs';
+import {VIEWS, viewFromSearch, schaltplanModel, moduleListModel, gesamtModel, satelliteModel, STATUS_LABEL} from './ocean-system.mjs';
 
 const root = document.getElementById('ocean-system');
 const SVG = 'http://www.w3.org/2000/svg';
@@ -13,10 +13,15 @@ let redraw = null;
 let catalog = null;
 let view = viewFromSearch(location.search);
 let lang = 'de';
-const state = {query: '', publicOnly: false, org: '', visibility: '', domain: '', gitState: '', pinned: null, hovered: null};
+const state = {query: '', moduleCategory: '', publicOnly: false, org: '', visibility: '', domain: '', gitState: '', pinned: null, hovered: null};
+
+function syncModuleListPageMode() {
+  document.documentElement.classList.toggle('ocean-module-list-focus', view === 'modulliste');
+}
 
 function setView(next, push) {
   view = next;
+  syncModuleListPageMode();
   if (push) { const url = new URL(location.href); url.searchParams.set('tab', 'ocean'); url.searchParams.set('view', next); history.pushState({}, '', url); }
   render();
 }
@@ -48,6 +53,19 @@ function select(labelText, options, key, onChange, allLabel) {
   s.value = state[key];
   s.addEventListener('change', () => { state[key] = s.value; onChange(); });
   return field(labelText, s);
+}
+function moduleCategorySelect(categories, total, onChange) {
+  const s = el('select');
+  s.setAttribute('aria-label', 'Funktionsgruppe filtern');
+  s.append(Object.assign(el('option', null, 'Alle Funktionsgruppen (' + total + ')'), {value: ''}));
+  for (const category of categories) s.append(Object.assign(el('option', null, category.label + ' (' + category.count + ')'), {value: category.id}));
+  s.value = state.moduleCategory;
+  s.addEventListener('change', () => {
+    state.moduleCategory = s.value;
+    onChange();
+    root.querySelector('select[aria-label="Funktionsgruppe filtern"]')?.focus();
+  });
+  return field('Funktionsgruppe', s);
 }
 function pills(options, key, onChange, allLabel) {
   const box = el('div', 'os-pills'); box.setAttribute('role', 'group');
@@ -200,6 +218,48 @@ function renderSchaltplan(host) {
   requestAnimationFrame(redraw);
 }
 
+function renderModulliste(host) {
+  const model = moduleListModel(catalog, {category: state.moduleCategory, query: state.query});
+  const rerender = () => renderModulliste(host);
+  clear(host);
+  const toolbar = el('div', 'os-toolbar os-module-list-toolbar');
+  toolbar.append(searchBox(rerender), moduleCategorySelect(model.categories, model.total, rerender), kpi(model.total, model.hits, 'Module'));
+  host.append(toolbar);
+  const hostLabel = catalog.host?.id ? 'für ' + catalog.host.id : 'dieser Ocean-Installation';
+  const note = el('p', 'os-muted os-module-scope-note', 'Installationsstatus ' + hostLabel + '.');
+  host.append(note);
+  if (!model.rows.length) {
+    host.append(el('p', 'os-muted', model.total ? 'Keine Module passen zur Auswahl.' : 'Der Katalog enthält keine Module.'));
+    return;
+  }
+  const list = el('div', 'os-module-groups');
+  for (const section of model.sections) {
+    const group = el('section', 'os-module-group os-module-group-' + section.id);
+    group.dataset.installationGroup = section.id;
+    const heading = el('h3', 'os-module-group-title');
+    heading.append(el('span', null, section.label), badge(String(section.rows.length), section.id === 'unknown' ? 'unknown' : ''));
+    group.append(heading);
+    const rows = el('ul', 'os-module-list');
+    for (const module of section.rows) {
+      const item = el('li', 'os-module-row');
+      const details = el('details', 'os-module-details');
+      const summary = el('summary', 'os-module-summary');
+      summary.append(el('span', 'os-module-name', module.name), badge(module.installationLabel, 'install-' + module.installationState));
+      const shortDescription = module.description?.trim();
+      if (shortDescription) summary.title = shortDescription;
+      details.append(summary);
+      const body = el('div', 'os-module-detail-body');
+      body.append(el('p', 'os-module-description', shortDescription || 'Keine Kurzbeschreibung im Katalog.'));
+      const meta = el('p', 'os-muted os-module-meta');
+      meta.append(el('span', null, module.categoryLabel), ' · ', el('code', null, module.id));
+      body.append(meta, el('p', 'os-muted os-module-measurement', module.measured.text));
+      details.append(body); item.append(details); rows.append(item);
+    }
+    group.append(rows); list.append(group);
+  }
+  host.append(list);
+}
+
 // ------------------------------------------------------------ Gesamtschaltplan
 function renderGesamt(host) {
   const model = gesamtModel(catalog, {query: state.query, org: state.org, visibility: state.visibility});
@@ -269,7 +329,7 @@ function render() {
   const host = part('content');
   if (!catalog) return;
   state.pinned = null; state.hovered = null; redraw = null;
-  ({schaltplan: renderSchaltplan, gesamtschaltplan: renderGesamt, satelliten: renderSatelliten})[view](host);
+  ({schaltplan: renderSchaltplan, modulliste: renderModulliste, gesamtschaltplan: renderGesamt, satelliten: renderSatelliten})[view](host);
   status.className = 'os-muted';
   status.textContent = 'Stand ' + catalog.generatedAt + ' · Host ' + (catalog.host.id || 'unbekannt') + (catalog.host.source === 'declared' ? ' (deklariert)' : '') +
     (catalog.truncated ? ' · Antwort gekürzt' : '') + (catalog.errors.length ? ' · ' + catalog.errors.length + ' Quellfehler/Auslassungen' : '') +
@@ -292,8 +352,9 @@ async function load() {
 
 if (root) {
   part('refresh').addEventListener('click', load);
-  window.addEventListener('popstate', () => { view = viewFromSearch(location.search); render(); });
+  window.addEventListener('popstate', () => { view = viewFromSearch(location.search); syncModuleListPageMode(); render(); });
   window.addEventListener('resize', () => { if (catalog && view === 'schaltplan' && redraw) requestAnimationFrame(redraw); });
+  syncModuleListPageMode();
   renderTabs();
   load();
 }

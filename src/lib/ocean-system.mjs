@@ -7,6 +7,7 @@ import {gitSnapshot, measuredSummary} from './catalog-views.mjs';
 
 export const VIEWS = [
   {id: 'schaltplan', label: 'Schaltplan'},
+  {id: 'modulliste', label: 'Modulliste'},
   {id: 'gesamtschaltplan', label: 'Gesamtschaltplan'},
   {id: 'satelliten', label: 'Satelliten'},
 ];
@@ -65,6 +66,63 @@ export function moduleCard(catalog, item) {
     status: statusClass(item.status), statusRaw: item.status, visibility: visibilityLabel(item), isPublic: isPublic(item),
     repoUrl: safeRepoUrl(item), git: gitSnapshot(item.git), measured: measuredSummary(item), links: capabilityLinks(catalog, item),
   };
+}
+
+const CATEGORY_GROUPS = new Map([
+  ['memory', 'memory'], ['memories', 'memory'],
+  ['control', 'coordination'], ['coordination', 'coordination'], ['orchestration', 'coordination'],
+  ['connector', 'connectors'], ['connectors', 'connectors'], ['integration', 'connectors'], ['integrations', 'connectors'],
+  ['runtime', 'runtime'], ['run time', 'runtime'], ['execution', 'runtime'],
+  ['tool', 'tools'], ['tools', 'tools'], ['knowledge', 'knowledge'], ['sync', 'sync'], ['quality', 'quality'],
+  ['domains', 'domains'], ['meta', 'meta'],
+]);
+const CATEGORY_LABELS = {
+  memory: 'Gedächtnis', coordination: 'Koordination und Steuerung', connectors: 'Konnektoren', runtime: 'Laufzeit',
+  tools: 'Werkzeuge', knowledge: 'Wissen', sync: 'Synchronisierung', quality: 'Qualität', domains: 'Fachbereiche', meta: 'Metadaten',
+};
+const normalizedCategory = value => String(value || '').trim().replace(/^\.+/, '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+
+function categoryDescriptor(category, areas) {
+  const raw = typeof category === 'string' ? category.trim() : '';
+  if (!raw) return {id: 'uncategorized', label: 'Ohne Kategorie'};
+  const normalized = normalizedCategory(raw);
+  const group = CATEGORY_GROUPS.get(normalized);
+  if (group) return {id: group, label: CATEGORY_LABELS[group]};
+  const area = areas.get(raw);
+  const declared = area?.name?.de?.trim();
+  if (declared && !declared.startsWith('.')) return {id: 'category:' + raw, label: declared};
+  const label = normalized.split(' ').filter(Boolean).map(word => word[0].toLocaleUpperCase('de') + word.slice(1)).join(' ');
+  return {id: 'category:' + raw, label: label || 'Ohne Kategorie'};
+}
+
+const installState = item => item.measured.installed === true ? 'installed' : item.measured.installed === false ? 'not-installed' : 'unknown';
+const INSTALLATION_LABELS = {installed: 'Installiert', 'not-installed': 'Nicht installiert', unknown: 'Installationsstatus unbekannt'};
+
+export function moduleListModel(catalog, filters = {}) {
+  const areas = new Map(catalog.architecture.areas.map(area => [area.id, area]));
+  const modules = itemsOfType(catalog, 'module').map(item => {
+    const category = categoryDescriptor(item.category, areas);
+    const state = installState(item);
+    return {...moduleCard(catalog, item), categoryId: category.id, categoryLabel: category.label, installationState: state, installationLabel: INSTALLATION_LABELS[state]};
+  });
+  const counts = new Map();
+  for (const module of modules) {
+    const current = counts.get(module.categoryId) || {id: module.categoryId, label: module.categoryLabel, count: 0};
+    current.count += 1;
+    counts.set(module.categoryId, current);
+  }
+  const categories = [...counts.values()].sort((a, b) => a.label.localeCompare(b.label, 'de') || a.id.localeCompare(b.id));
+  const needle = String(filters.query || '').trim().toLocaleLowerCase('de');
+  const rows = modules.filter(module => (!filters.category || module.categoryId === filters.category) &&
+    (!needle || [module.name, module.id, module.description, module.categoryLabel].some(value => typeof value === 'string' && value.toLocaleLowerCase('de').includes(needle))))
+    .sort((a, b) => {
+      const stateOrder = {installed: 0, 'not-installed': 1, unknown: 2};
+      return stateOrder[a.installationState] - stateOrder[b.installationState] || a.name.localeCompare(b.name, 'de', {sensitivity: 'base'}) || a.id.localeCompare(b.id);
+    });
+  const sections = ['installed', 'not-installed', 'unknown'].map(id => ({
+    id, label: INSTALLATION_LABELS[id], rows: rows.filter(module => module.installationState === id),
+  })).filter(section => section.rows.length);
+  return {categories, rows, sections, total: modules.length, hits: rows.length};
 }
 
 // ---------------------------------------------------------------- Schaltplan

@@ -3,6 +3,9 @@
 // explicit "METHOD path" alternatives it may produce. Every alternative needs a dynamic manifest entry whose found_in is
 // "file#function". A new unresolved call site, a changed alternative or a stale binding fails scripts/page-reads-check.mjs.
 export const BINDINGS = {
+  // requestResourceReserve(url, ...) in model-resource-reserve.mjs: url carries the ?model= query of the selected model
+  'src/lib/model-resource-reserve.mjs#fetchResourceReserve@1': ['GET /api/system/models/resource-reserve'],
+  'src/lib/model-resource-reserve.mjs#saveResourceReserve@1': ['PUT /api/system/models/resource-reserve'],
   'src/lib/agent-triggers.mjs#get@1': ['GET /api/agent-triggers/{id}'],
   'src/lib/agent-triggers.mjs#write@1': ['POST /api/agent-triggers', 'PUT /api/agent-triggers/{id}', 'DELETE /api/agent-triggers/{id}'],
   // Runtime-whitelisted read-only transport shared by the Governance views.

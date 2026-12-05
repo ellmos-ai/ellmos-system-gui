@@ -1,652 +1,22 @@
 ---
-// memory.astro - Kognitiver Memory-Schaltplan & Prozess-Topologie
-// Arbeitsgedächtnismodell (Baddeley) • Zentrale Exekutive mit Sensoren & Messtechnik
-// Selbstkontroll-Guards (Deterministische Skripte & Lebendige LLM-Guards)
-// Soll-Modell mit getrennt belegten Memory-Seams und providerabhängigen Hook-Events
-// Startprompt-Synthese (Einmaliger Boot-Bus) • Langzeitgedächtnis (bach.db)
 import BachLayout from "../layouts/BachLayout.astro";
-
-const mermaidCode = `flowchart TD
-    subgraph STEUERUNG ["Steuerung: Ziel und Arbeitsauftrag"]
-        EXEC["Ziel, Regeln und Aufsicht (Soll-Prozess)"]
-        SENS["1. Bedarf erkennen (Ereignis, Prompt, Arbeitszustand)"]
-        EXEC --> SENS
-    end
-    subgraph KONTEXTPROZESS ["Teilprozesse der Kontextbereitstellung"]
-        SELECT["2. Kontext auswählen (Quellen, Trigger, Relevanz)"]
-        CHECK["3. Regeln und Grenzen prüfen (Cooldown, Budget, Filter)"]
-        DEC{"4. Zusatzkontext bereitstellen?"}
-        DELIVERY["5. Kontext zustellen (Payload und Providerformat)"]
-        SENS --> SELECT --> CHECK --> DEC
-        DEC -->|"Ja"| DELIVERY
-        DEC -->|"Nein"| SKIP["Keine zusätzliche Injektion"]
-    end
-    subgraph AKTIONSPROZESS ["Teilprozess: Aktionskontrolle (anschlussabhängig)"]
-        ACTION["Angeforderte Aktion"]
-        GUARD["Regeln und Rechte prüfen"]
-        ALLOW{"allow / ask / deny"}
-        ACTION --> GUARD --> ALLOW
-    end
-    subgraph LAUFZEIT ["Laufzeit: Nachrichten zusammenstellen"]
-        SP["Start- und Systemkontext"]
-        INPUT["Nutzereingaben und Werkzeugresultate"]
-        KW["Aktives Kontextfenster"]
-        SP --> KW
-        INPUT --> KW
-        DELIVERY --> KW
-    end
-    subgraph GEDAECHTNIS ["Speichern und Lernen"]
-        LTM[("Fakten, Lessons, Working und Sessions")]
-        LEARN["Konsolidierung (Soll-Prozess; separat prüfen)"]
-        LTM --> SELECT
-        KW -->|"Aktiver Memory-Toolzugriff"| LTM
-        KW -.-> LEARN -.-> LTM
-    end
-    NOTE["Prozessgrenzen sind keine Modulgrenzen: Mehrere Schritte können im selben Hooker liegen."]
-    NOTE -.-> SELECT
-    NOTE -.-> GUARD
-    classDef control fill:#27364a,stroke:#8c9fbc,color:#eef2f6
-    classDef context fill:#233b3c,stroke:#86aaa8,color:#eef2f6
-    classDef storage fill:#393630,stroke:#aba292,color:#eef2f6
-    classDef annotation fill:#292e36,stroke:#8a929e,color:#eef2f6
-    class EXEC,SENS,SELECT,CHECK,DEC,DELIVERY,SKIP,ACTION,GUARD,ALLOW control
-    class SP,INPUT,KW context
-    class LTM,LEARN storage
-    class NOTE annotation
-    style STEUERUNG fill:transparent,stroke:#8a929e
-    style KONTEXTPROZESS fill:transparent,stroke:#8a929e
-    style AKTIONSPROZESS fill:transparent,stroke:#8a929e
-    style LAUFZEIT fill:transparent,stroke:#8a929e
-    style GEDAECHTNIS fill:transparent,stroke:#8a929e`;
 ---
-
-<BachLayout title="Kognitiver Memory-Schaltplan" currentPath="/memory">
-  <!-- Soll-Architektur; Laufzeitbelege gelten nur für ausdrücklich gemessene Quellen. -->
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
-    <div>
-      <h1 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;color:var(--text);">
-        🧠 Langzeitgedächtnis &amp; Memory-Zentrale
-      </h1>
-      <p style="color:var(--text-muted);font-size:0.875rem;">
-        Langzeitgedächtnis (<code>bach.db</code>, Gardener-Suche &amp; USMC). Kognitiver Schaltplan, Guards und Skill Keeper sind zusätzlich in ihren Fachbereichen verankert.
-      </p>
-      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
-        <a href="/agenten/running" class="btn btn-secondary btn-sm">⚡ Living &amp; Running</a>
-        <a href="/help?tab=architecture" class="btn btn-secondary btn-sm">🏗️ Hilfe › Architektur &amp; Memory-Karte</a>
-        <a href="/governance/hooks" class="btn btn-secondary btn-sm">🛡️ Governance › Hooks &amp; Guards</a>
-        <a href="/skills" class="btn btn-secondary btn-sm">🌙 Skills &amp; Software › Skill Keeper</a>
-        <a href="/notizen" class="btn btn-secondary btn-sm">📝 Notizen (Gedanken &amp; Logbuch)</a>
+<BachLayout title="Langzeitgedächtnis" currentPath="/memory">
+  <div class="memory-ltm">
+    <header class="memory-ltm-header">
+      <div>
+        <p class="memory-eyebrow">Langzeitgedächtnis</p>
+        <h1 id="memory-title">Langzeitgedächtnis</h1>
+        <p>Fakten und Lessons aus den verfügbaren Gedächtnisquellen prüfen und bearbeiten.</p>
       </div>
-    </div>
-
-    <!-- Live Kognitions-Statuschips -->
-    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-      <span class="badge" id="chip-sys-status">● Laufzeit nicht geprüft</span>
-      <span class="badge">👑 Exekutive: Konzept</span>
-      <span class="badge">🛡️ Guards: nicht geprüft</span>
-      <span class="badge">💉 Hooker: Anschlüsse getrennt prüfen</span>
-      <span class="badge" style="background:var(--bg-elevated);color:var(--text);border:1px solid var(--border);" id="chip-tokens">🗣️ Tokens nicht geprüft</span>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- 1. PROZESS-VISUALISIERUNG & SCHALTPLAN (THEME-AWARE SVG & MERMAID) -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <details class="card process-board" id="memory-process-map" style="margin-bottom:2rem;border:1px solid var(--border);background:var(--bg-card);position:relative;overflow:hidden;padding:1.25rem;">
-    <summary style="cursor:pointer;font-weight:700;padding:.3rem 0 1rem;">Map: Soll-Modell · ein- und ausklappen</summary>
-    <p class="architecture-note">Die Map zeigt Prozesse und Teilprozesse. Ihre Grenzen verlangen keine getrennten Module: Ein Hooker kann Bedarf prüfen, Kontext auswählen, Regeln anwenden und den Payload zustellen. Aktive Ausführung ist nur dort belegt, wo ein Anschlussnachweis vorliegt.</p>
-
-    <p class="process-legend"><span class="legend-control">Steuerung und ihre Teilprozesse</span><span class="legend-context">Aktiver Kontext</span><span class="legend-storage">Speichern und Lernen</span></p>
-
-    <!-- Oberer Steuerungsbalken mit Darstellungs-Umschalter -->
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:0.75rem;">
-      <div style="display:flex;align-items:center;gap:0.6rem;">
-        <span style="font-size:1.3rem;">⚡</span>
-        <div>
-          <h2 style="margin:0;font-size:1.1rem;font-weight:700;color:var(--text);">
-            Prozesse und Teilprozesse: Bedarf, Prüfung und Zustellung
-          </h2>
-          <span style="font-size:0.75rem;color:var(--text-muted);">
-            Klick auf einen Baustein öffnet direkt den zugehörigen Inspektions- und Bearbeitungsbereich darunter.
-          </span>
-        </div>
-      </div>
-
-      <!-- Ansichten-Tabs -->
-      <div class="view-switcher" style="display:flex;gap:0.35rem;background:var(--bg-panel);padding:3px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-        <button class="view-btn active" id="btn-view-svg" onclick="switchView('svg')" type="button">
-          📊 Interaktiver Prozess-Graph
-        </button>
-        <button class="view-btn" id="btn-view-mermaid" onclick="switchView('mermaid')" type="button">
-          🧜‍♀️ Mermaid-Diagramm
-        </button>
-        <button class="view-btn" id="btn-view-code" onclick="switchView('code')" type="button">
-          📋 Mermaid-Code & Export
-        </button>
-      </div>
-    </div>
-
-    <!-- ANSICHT 1: INTERAKTIVER VEKTOR-PROZESS-GRAPH (SVG) -->
-    <div id="view-svg-container" class="diagram-viewport" style="width:100%;overflow-x:auto;">
-      <svg id="cognitive-svg" viewBox="0 0 1100 680" style="width:100%;min-width:960px;height:auto;display:block;">
-        <defs>
-          <!-- Marker für Pfeilspitzen (Standard, Accent, Success, Warning) -->
-          <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--text-dim)"></path>
-          </marker>
-          <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)"></path>
-          </marker>
-          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent-blue)"></path>
-          </marker>
-          <marker id="arrow-success" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--success)"></path>
-          </marker>
-          <marker id="arrow-warning" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--warning)"></path>
-          </marker>
-        </defs>
-
-        <!-- ── VERBINDUNGSLINIEN (SIGNAL-BUSSE) ── -->
-        <!-- ZE -> Sensoren -->
-        <path d="M 550,56 L 550,86" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrow-accent)" fill="none" class="flow-wire"></path>
-        <text x="558" y="75" class="svg-wire-label" fill="var(--text-muted)" font-size="10">Aufsichts-Auftrag</text>
-
-        <!-- Sensoren -> Guards -->
-        <path d="M 450,135 L 350,175" stroke="var(--border-hover)" stroke-width="2" marker-end="url(#arrow-default)" fill="none" class="flow-wire"></path>
-        <text x="355" y="152" class="svg-wire-label" fill="var(--text-muted)" font-size="9.5">Limits & PreTool</text>
-
-        <path d="M 650,135 L 750,175" stroke="var(--border-hover)" stroke-width="2" marker-end="url(#arrow-default)" fill="none" class="flow-wire"></path>
-        <text x="690" y="152" class="svg-wire-label" fill="var(--text-muted)" font-size="9.5">Modellgestützte Prüfung (Soll)</text>
-
-        <!-- Guards -> Berechtigungskontrolle (Diamond) -->
-        <path d="M 350,225 L 490,265" stroke="var(--border-hover)" stroke-width="2" marker-end="url(#arrow-default)" fill="none" class="flow-wire"></path>
-        <path d="M 750,225 L 610,265" stroke="var(--border-hover)" stroke-width="2" marker-end="url(#arrow-default)" fill="none" class="flow-wire"></path>
-
-        <!-- Berechtigungskontrolle -> Hooker (Injektor) -->
-        <path d="M 550,300 L 550,345" stroke="var(--success)" stroke-width="2.5" marker-end="url(#arrow-success)" fill="none" class="flow-wire" stroke-dasharray="4 2"></path>
-        <text x="558" y="325" class="svg-wire-label" fill="var(--success)" font-size="10" font-weight="600">Zusatzkontext ausgewählt</text>
-
-        <!-- Hooker -> Kontextfenster -->
-        <path d="M 550,395 L 550,440" stroke="var(--success)" stroke-width="3" marker-end="url(#arrow-success)" fill="none" class="flow-wire"></path>
-        <text x="558" y="420" class="svg-wire-label" fill="var(--success)" font-size="10.5" font-weight="bold">Payload zustellen</text>
-
-        <!-- Startprompt -> Kontextfenster (Boot-Bus) -->
-        <path d="M 170,395 L 170,470 L 370,470" stroke="var(--accent-blue)" stroke-width="2.5" marker-end="url(#arrow-blue)" fill="none" class="flow-wire"></path>
-        <text x="180" y="462" class="svg-wire-label" fill="var(--accent-blue)" font-size="10" font-weight="600">Einmaliger Boot-Bus</text>
-
-        <!-- Kontextfenster -> Lernen -->
-        <path d="M 550,520 L 550,565" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" fill="none" class="flow-wire"></path>
-        <text x="558" y="546" class="svg-wire-label" fill="var(--text-muted)" font-size="10">Konsolidierung (Soll)</text>
-
-        <!-- Lernen -> Langzeitgedächtnis -->
-        <path d="M 670,590 L 890,590" stroke="var(--success)" stroke-width="2" marker-end="url(#arrow-success)" fill="none" class="flow-wire"></path>
-        <text x="710" y="582" class="svg-wire-label" fill="var(--text-muted)" font-size="10">Destillierte Fakten & Lessons</text>
-
-        <!-- Kontextfenster -> Langzeitgedächtnis (Aktiver Tool-Pull) -->
-        <path d="M 730,475 L 890,475" stroke="var(--warning)" stroke-width="2" marker-end="url(#arrow-warning)" fill="none" class="flow-wire"></path>
-        <text x="745" y="467" class="svg-wire-label" fill="var(--warning)" font-size="10" font-weight="600">Aktiver Memory-Toolzugriff</text>
-
-        <!-- Langzeitgedächtnis -> Startprompt (Pfad A) -->
-        <path d="M 975,445 L 975,340 L 250,340" stroke="var(--accent-blue)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-blue)" fill="none" class="flow-wire"></path>
-        <text x="810" y="334" class="svg-wire-label" fill="var(--accent-blue)" font-size="9.5">Pfad A: Initiales Wissen</text>
-
-        <!-- Langzeitgedächtnis -> Guards (Pfad C) -->
-        <path d="M 975,445 L 975,200 L 870,200" stroke="var(--text-dim)" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrow-default)" fill="none" class="flow-wire"></path>
-        <text x="885" y="193" class="svg-wire-label" fill="var(--text-muted)" font-size="9">Pfad C: Reaktiv</text>
-
-        <!-- ── KNOTEN & ELEMENTE ── -->
-
-        <!-- 1. ZENTRALE EXEKUTIVE -->
-        <g class="svg-node" data-target="ze" style="cursor:pointer;" onclick="selectInspector('ze')">
-          <rect x="350" y="12" width="400" height="44" rx="8" class="node-box node-box-ze"></rect>
-          <text x="550" y="32" text-anchor="middle" class="node-title" font-weight="700" font-size="13">👑 ZENTRALE EXEKUTIVE (Aufsicht & Willensbildung)</text>
-          <text x="550" y="47" text-anchor="middle" class="node-sub" font-size="9.5">Ziele • Regeln • Bedarf • Auswahl • Prüfung • Entscheidung • Zustellung (Soll)</text>
-        </g>
-
-        <!-- 2. SENSOREN & MESSTECHNIK -->
-        <g class="svg-node" data-target="sensors" style="cursor:pointer;" onclick="selectInspector('sensors')">
-          <rect x="360" y="86" width="380" height="48" rx="8" class="node-box"></rect>
-          <text x="550" y="105" text-anchor="middle" class="node-title" font-weight="600" font-size="12">📡 Teilprozesse: Bedarf erkennen und Kontext auswählen</text>
-          <text x="550" y="122" text-anchor="middle" class="node-sub" font-size="9.5">Ereignisse • Trigger • Quellen • Relevanz (je Anschluss)</text>
-        </g>
-
-        <!-- 3A. DETERMINISTISCHE SKRIPT-GUARDS -->
-        <g class="svg-node" data-target="guards" style="cursor:pointer;" onclick="selectInspector('guards')">
-          <rect x="180" y="175" width="280" height="52" rx="8" class="node-box"></rect>
-          <text x="320" y="196" text-anchor="middle" class="node-title" font-weight="600" font-size="11.5">⚙️ Teilprozess: Regeln und Grenzen prüfen</text>
-          <text x="320" y="213" text-anchor="middle" class="node-sub" font-size="9">P-001 Push-Sperre • Pfad-Locks • Regex & Limits</text>
-        </g>
-
-        <!-- 3B. LEBENDIGE LLM-GUARDS -->
-        <g class="svg-node" data-target="guards" style="cursor:pointer;" onclick="selectInspector('guards')">
-          <rect x="640" y="175" width="280" height="52" rx="8" class="node-box"></rect>
-          <text x="780" y="196" text-anchor="middle" class="node-title" font-weight="600" font-size="11.5">🧠 Teilprozess: Modellgestützte Prüfung (Soll)</text>
-          <text x="780" y="213" text-anchor="middle" class="node-sub" font-size="9">Goal-Evaluator (/goal) • Disambiguierung • Anti-Konfabulation</text>
-        </g>
-
-        <!-- 4. BERECHTIGUNGSKONTROLLE (DIAMOND) -->
-        <g class="svg-node" data-target="auth" style="cursor:pointer;" onclick="selectInspector('auth')">
-          <polygon points="550,250 630,280 550,310 470,280" class="node-diamond"></polygon>
-          <text x="550" y="278" text-anchor="middle" class="node-title" font-weight="700" font-size="11">Entscheidung</text>
-          <text x="550" y="291" text-anchor="middle" class="node-sub" font-size="8.5">Zusatzkontext bereit?</text>
-        </g>
-
-        <!-- 5. HOOKER (REINER INJEKTOR) -->
-        <g class="svg-node" data-target="hooker" style="cursor:pointer;" onclick="selectInspector('hooker')">
-          <rect x="400" y="345" width="300" height="50" rx="8" class="node-box node-box-hooker"></rect>
-          <text x="550" y="366" text-anchor="middle" class="node-title" font-weight="700" font-size="12">💉 TEILPROZESS: KONTEXT ZUSTELLEN</text>
-          <text x="550" y="382" text-anchor="middle" class="node-sub" font-size="9.5">Providerformat und Zusatzkontext • Kann im selben Hooker liegen</text>
-        </g>
-
-        <!-- 6. STARTPROMPT-SYNTHESE (LINKS) -->
-        <g class="svg-node" data-target="start" style="cursor:pointer;" onclick="selectInspector('start')">
-          <rect x="50" y="345" width="280" height="50" rx="8" class="node-box node-box-start"></rect>
-          <text x="190" y="365" text-anchor="middle" class="node-title" font-weight="700" font-size="11.5">🚀 Startprompt-Synthese (Boot-Bus)</text>
-          <text x="190" y="381" text-anchor="middle" class="node-sub" font-size="9">Agent (Rolle+Skills+Governance) + System + Intent</text>
-        </g>
-
-        <!-- 7. DAS ZENTRUM: AKTIVES KONTEXTFENSTER -->
-        <g class="svg-node active-node" data-target="ctx" style="cursor:pointer;" onclick="selectInspector('ctx')">
-          <rect x="370" y="440" width="360" height="80" rx="14" class="node-box node-box-center"></rect>
-          <text x="550" y="468" text-anchor="middle" class="node-title-center" font-weight="800" font-size="15">🗣️ ZENTRUM: AKTIVES KONTEXTFENSTER</text>
-          <text x="550" y="488" text-anchor="middle" class="node-sub-center" font-size="10.5">Phonologische Schleife • CoT-Planung • Arbeitsgedächtnis</text>
-          <text x="550" y="505" text-anchor="middle" class="node-sub-center" font-size="9" fill="var(--accent)">Eingaben, Werkzeugresultate, Systemkontext und optionaler Hook-Kontext</text>
-        </g>
-
-        <!-- 8. LERN- & KONSOLIDIERUNGSSYSTEM -->
-        <g class="svg-node" data-target="learn" style="cursor:pointer;" onclick="selectInspector('learn')">
-          <rect x="430" y="565" width="240" height="52" rx="8" class="node-box"></rect>
-          <text x="550" y="586" text-anchor="middle" class="node-title" font-weight="700" font-size="11.5">🌙 Kognitives Lernen & Konsolidierung</text>
-          <text x="550" y="603" text-anchor="middle" class="node-sub" font-size="9.5">Lessons Learned • Best Practices (Konzept)</text>
-        </g>
-
-        <!-- 9. LANGZEITGEDÄCHTNIS (RECHTS UNTEN) -->
-        <g class="svg-node" data-target="ltm" style="cursor:pointer;" onclick="selectInspector('ltm')">
-          <rect x="890" y="445" width="170" height="172" rx="10" class="node-box node-box-db"></rect>
-          <text x="975" y="475" text-anchor="middle" class="node-title" font-weight="700" font-size="12">💾 Langzeitgedächtnis</text>
-          <text x="975" y="492" text-anchor="middle" class="node-sub" font-size="9.5" font-family="monospace">bach.db</text>
-          <line x1="910" y1="504" x2="1040" y2="504" stroke="var(--border)"></line>
-          <text x="920" y="525" class="node-sub" font-size="9">• 3 Zugriffspfade</text>
-          <text x="920" y="545" class="node-sub" font-size="9">• memory_facts</text>
-          <text x="920" y="565" class="node-sub" font-size="9">• memory_lessons</text>
-          <text x="920" y="585" class="node-sub" font-size="9">• memory_sessions</text>
-          <text x="920" y="605" class="node-sub" font-size="9">• memory_working</text>
-        </g>
-      </svg>
-    </div>
-
-    <!-- ANSICHT 2: MERMAID LIVE-DIAGRAMM -->
-    <div id="view-mermaid-container" style="display:none;padding:1rem;background:var(--bg-panel);border-radius:var(--radius-md);overflow-x:auto;">
-      <div id="mermaid-render-target" style="display:flex;justify-content:center;">
-        <span style="color:var(--text-muted);font-size:0.875rem;">Lade Mermaid Prozess-Graph...</span>
-      </div>
-    </div>
-
-    <!-- ANSICHT 3: MERMAID CODE & EXPORT -->
-    <div id="view-code-container" style="display:none;padding:1rem;background:var(--bg-panel);border-radius:var(--radius-md);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-        <strong style="font-size:0.875rem;color:var(--text);">Mermaid Syntax (Vollständig & Valide):</strong>
-        <button class="btn btn-secondary btn-sm" onclick="copyMermaidCode()" type="button" id="btn-copy-mermaid">
-          📋 Code kopieren
-        </button>
-      </div>
-      <pre id="mermaid-raw-code" style="background:var(--bg-dark);color:var(--text);padding:1rem;border-radius:var(--radius-sm);font-family:monospace;font-size:0.8rem;overflow-x:auto;border:1px solid var(--border);line-height:1.5;">{mermaidCode}</pre>
-    </div>
-
-  </details>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- 2. SYNCHRONISIERTE INSPEKTOR-TABS (TIEFENINSPEKTION & DETAILS) -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <div class="card" style="border:1px solid var(--border);padding:1.5rem;background:var(--bg-card);">
-
-    <!-- Tab Navigation -->
-    <div style="display:flex;gap:0.4rem;border-bottom:1px solid var(--border);padding-bottom:0.75rem;margin-bottom:1.5rem;overflow-x:auto;">
-      <button class="insp-tab-btn" id="tab-btn-ctx" onclick="selectInspector('ctx')">🗣️ 1. Kontextfenster</button>
-      <button class="insp-tab-btn" id="tab-btn-ze" onclick="selectInspector('ze')">👑 2. Zentrale Exekutive</button>
-      <button class="insp-tab-btn" id="tab-btn-sensors" onclick="selectInspector('sensors')">📡 3. Sensoren & Messtechnik</button>
-      <button class="insp-tab-btn" id="tab-btn-guards" onclick="selectInspector('guards')">🛡️ 4. Selbstkontroll-Guards</button>
-      <button class="insp-tab-btn" id="tab-btn-auth" onclick="selectInspector('auth')">⚖️ 5. Berechtigung & Hooker</button>
-      <button class="insp-tab-btn" id="tab-btn-start" onclick="selectInspector('start')">🚀 6. Startprompt</button>
-      <button class="insp-tab-btn" id="tab-btn-learn" onclick="selectInspector('learn')">🌙 7. Lernen (Skill Keeper)</button>
-      <button class="insp-tab-btn active" id="tab-btn-ltm" onclick="selectInspector('ltm')">💾 8. Langzeitgedächtnis (Gardener &amp; DB)</button>
-    </div>
-
-    <!-- PANEL 1: ZENTRUM - AKTIVES KONTEXTFENSTER -->
-    <div class="insp-panel" id="panel-ctx" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-        <div>
-          <h3 style="margin:0;font-size:1.2rem;color:var(--text);">🗣️ Das Aktive Kontextfenster (Phonologische Schleife)</h3>
-          <span style="font-size:0.8rem;color:var(--text-muted);">
-            Das Herzstück des Modells: Arbeitsgedächtnismodell (Baddeley) • CoT-Planung & Innerer Monolog
-          </span>
-        </div>
-        <span class="badge badge-accent">Tokenbelegung nicht geprüft</span>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1rem;margin-bottom:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Mentale Gesundheit & Puffer</h4>
-          <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
-            <div style="display:flex;justify-content:space-between;">
-              <span style="color:var(--text-muted);">Token-Sparmodus:</span>
-              <strong>Nicht geprüft</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;">
-              <span style="color:var(--text-muted);">PreCompact-Frühwarnung:</span>
-              <strong>Nicht geprüft</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;">
-              <span style="color:var(--text-muted);">Clean Handoff (Übergabe):</span>
-              <strong>Nicht geprüft</strong>
-            </div>
-          </div>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Das Grundgesetz der Laufzeit</h4>
-          <p style="font-size:0.825rem;color:var(--text-muted);margin-bottom:0.5rem;line-height:1.5;">
-            Vorgesehen ist ein kontrollierter Input über Guards und Hooker. Die Durchsetzung im laufenden Agenten ist hier nicht geprüft.
-          </p>
-          <span class="badge">Durchsetzung nicht geprüft</span>
-        </div>
-      </div>
-
-      <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-        <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Innerer Sprachstrom</h4>
-        <pre style="background:var(--bg-dark);color:var(--text);padding:0.75rem;border-radius:var(--radius-sm);font-size:0.8rem;font-family:monospace;margin:0;overflow-x:auto;border:1px solid var(--border);">Kein Laufzeit- oder Chain-of-Thought-Feed angebunden.</pre>
-      </div>
-    </div>
-
-    <!-- PANEL 2: ZENTRALE EXEKUTIVE -->
-    <div class="insp-panel" id="panel-ze" style="display:none;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">👑 Zentrale Exekutive (Aufsicht & Willensbildung)</h3>
+      <a href="/help?tab=architecture#kognitives-system-memory" class="btn btn-secondary btn-sm">Architektur-Dokumentation öffnen</a>
+    </header>
+    <p class="badge" id="chip-sys-status" role="status" aria-live="polite">Bestand wird geprüft …</p>
+    <section class="card" id="memory-ltm" aria-labelledby="memory-ltm-title" style="border:1px solid var(--border);padding:1.5rem;background:var(--bg-card);">
+      <h2 id="memory-ltm-title" style="margin:0 0 0.5rem 0;font-size:1.35rem;color:var(--text);">💾 Langzeitgedächtnis</h2>
       <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Theoretische Fundierung: <strong>Norman & Shallice (SAS)</strong> für Aufsicht und Notfalleingriffe, <strong>Miller, Galanter & Pribram (TOTE)</strong> für Zielkontrolle.
+        Fakten und Lessons aus den verfügbaren Gedächtnisquellen. Die Quellen werden beim Abruf geprüft; eine Anzeige belegt keinen laufenden Konsolidierungsprozess.
       </p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Supervisory Attentional System (SAS)</h4>
-          <ul style="font-size:0.825rem;color:var(--text-muted);padding-left:1.2rem;margin:0;line-height:1.6;">
-            <li><strong style="color:var(--text);">Policies & Governance:</strong> Verbindliche P-001 (Fail-Closed) bis P-007</li>
-            <li><strong style="color:var(--text);">Notfallabschaltung (Circuit Breaker):</strong> Sofortiger Stop bei Regelverletzungen</li>
-            <li><strong style="color:var(--text);">Decision-Avatar:</strong> Einbindung des Menschen bei P-10 Clicker-Entscheidungen</li>
-          </ul>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Kybernetischer TOTE-Regelkreis</h4>
-          <ul style="font-size:0.825rem;color:var(--text-muted);padding-left:1.2rem;margin:0;line-height:1.6;">
-            <li><strong style="color:var(--text);">Test 1:</strong> Soll-Zustand erfassen (/goal Checkliste)</li>
-            <li><strong style="color:var(--text);">Operate:</strong> Teilschritte ausführen (/plan Dekomposition)</li>
-            <li><strong style="color:var(--text);">Test 2:</strong> Ergebnis gegen Kriterienkatalog prüfen</li>
-            <li><strong style="color:var(--text);">Exit:</strong> Beenden erst nach belegter Zielerreichung</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 3: SENSOREN & MESSTECHNIK -->
-    <div class="insp-panel" id="panel-sensors" style="display:none;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">📡 Teilprozesse: Bedarf erkennen und Kontext auswählen</h3>
-      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Die Messtechnik beobachtet das Modell von außen und innen, ohne selbst Aktionen zu sperren oder zu injizieren. Sie liefert die Rohbefunde an die Guards.
-      </p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--text);font-size:0.9rem;">1. Context-Reader Tool</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Liest kontinuierlich Auszüge des Kontextfensters zur kognitiven Lagebeurteilung.</p>
-          <span class="badge">Nicht geprüft · Soll-Sensor</span>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--text);font-size:0.9rem;">2. Token- & Health-Monitor</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Überwacht Token-Verbrauch, Belegungsquote und warnt vor Füllständen &gt;80%.</p>
-          <span class="badge">Kein Live-Feed angebunden</span>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--text);font-size:0.9rem;">3. CoT-Loop & Drift-Detektor</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Erkennt zirkuläre Gedankenschleifen, repetitive Suchanfragen und zögerliche Formulierungen.</p>
-          <span class="badge">Nicht geprüft · Soll-Detektor</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 4: SELBSTKONTROLL-GUARDS -->
-    <div class="insp-panel" id="panel-guards" style="display:none;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">🛡️ Selbstkontroll-Guards (Die eigentlichen Kontrolleure)</h3>
-      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Hier liegt die Entscheidungskompetenz: Zweistufig getrennt in schnelle deterministische Skripte und reflexive LLM-Aufsicht.
-      </p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">A) Deterministische Skript-Guards</h4>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
-            Regelbasierte, extrem schnelle Prüfungen vor jeder Werkzeugausführung:
-          </p>
-          <ul style="font-size:0.825rem;color:var(--text-muted);padding-left:1.2rem;margin:0;line-height:1.6;">
-            <li><strong style="color:var(--text);">PreToolUse-Guard:</strong> Erzwingt P-001 (Kein unautorisierter Git-Push)</li>
-            <li><strong style="color:var(--text);">Pfad- & Lock-Master:</strong> Blockiert Schreibzugriffe auf geschützte Pfade</li>
-            <li><strong style="color:var(--text);">Regex & Leak-Filter:</strong> Filtert Secret-Muster und Token-Spikes</li>
-          </ul>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">B) Lebendige LLM-Guards (Aufsichts-Modell)</h4>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">
-            Eigenständige Supervisor-Modelle (wie beim <code>/goal</code>-Prüfer):
-          </p>
-          <ul style="font-size:0.825rem;color:var(--text-muted);padding-left:1.2rem;margin:0;line-height:1.6;">
-            <li><strong style="color:var(--text);">Goal-Evaluator:</strong> Verifiziert Zwischenergebnisse gegen Kriterien</li>
-            <li><strong style="color:var(--text);">Disambiguierungs-Wächter:</strong> Erkennt Akkommodationsdruck und triggert <code>/grill-me</code></li>
-            <li><strong style="color:var(--text);">Anti-Konfabulations-Gate:</strong> Vergleicht Claims gegen reale Quellen</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 5: BERECHTIGUNG & HOOKER -->
-    <div class="insp-panel" id="panel-auth" style="display:none;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">⚖️ Teilprozesse: Prüfen, Freigeben und Zustellen</h3>
-      <div class="architecture-evidence">
-        <strong>Geprüfter Anschlussstand · Mac-BACH</strong>
-        <ul>
-          <li>MemoryHooker 0.3.0 und WorkflowHooker 0.2.1 installiert.</li>
-          <li>BACHs In-process-Memory-Seam besitzt protokollierte Injektionen. Profilgebundene Chats umgehen diesen allgemeinen Kontextpfad bewusst.</li>
-          <li>Der Chat-Eventadapter ruft PostToolUse auf. Die gemessene lokale Eventkonfiguration enthält nur Stop; dafür ist im geprüften Chat-Loop kein Aufruf vorhanden.</li>
-          <li>WorkflowHooker-Guards sind im Modul implementiert. Ihre Durchsetzung in BACH ist damit nicht belegt.</li>
-        </ul>
-        <p>Quellenprüfung: 9. Oktober 2026. Diese Beobachtung ist ein datierter Stand; die Seite führt keinen aktuellen Hook-Ausführungstest aus.</p>
-      </div>
-      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Die Darstellung trennt Tätigkeiten: Bedarf erkennen, Kontext auswählen, Regeln und Grenzen prüfen sowie Kontext zustellen. Diese Tätigkeiten dürfen im selben Hooker implementiert sein. Aktionskontrolle ist ein eigener Teilprozess; welche Entscheidungen durchgesetzt werden, hängt vom tatsächlichen Laufzeitanschluss ab.
-      </p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Berechtigungs-Entscheidungsgatter</h4>
-          <p style="font-size:0.825rem;color:var(--text-muted);line-height:1.5;margin-bottom:0.75rem;">
-            Logik: <code>[Sensor-Befund] + [Skript- & LLM-Guard Pass] ➔ Autorisierung</code>.
-            Erst wenn beide Guards zustimmen, wird der Payload (z. B. ein korrigierender Gedanke oder ein Faktenanker) freigegeben.
-          </p>
-          <span class="badge">Durchsetzung nicht geprüft</span>
-        </div>
-
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Umsetzung der Teilprozesse in den Hookern</h4>
-          <p style="font-size:0.825rem;color:var(--text-muted);line-height:1.5;margin-bottom:0.75rem;">
-            <strong>MemoryHooker</strong> prüft Trigger, filtert Kontext und begrenzt Injektionen mit Cooldowns. <strong>WorkflowHooker</strong> enthält eigene Aktionsguards und Abschluss-Gates. Installiert oder konfiguriert bedeutet noch nicht, dass der jeweilige Hook im laufenden Agenten feuert.
-          </p>
-          <div style="font-size:0.75rem;font-family:monospace;background:var(--bg-dark);padding:0.5rem;border-radius:4px;border:1px solid var(--border);">
-            Quelle auswählen ➔ Regeln und Limits prüfen ➔ Anschluss liefert Zusatzkontext
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 6: STARTPROMPT-SYNTHESE -->
-    <div class="insp-panel" id="panel-start" style="display:none;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">🚀 Startprompt-Synthese (Einmaliger Boot-Bus)</h3>
-      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Die Syntheseformel vor Session-Start. Nach dem Booten ist dieser Bus geschlossen.
-      </p>
-
-      <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1rem;">
-        <div style="font-family:monospace;font-size:1rem;color:var(--text);margin-bottom:0.5rem;">
-          Startprompt = <strong style="color:var(--accent-text);">Agent</strong> + (<strong style="color:var(--accent-blue-text);">Systemprompt</strong>) + (<strong style="color:var(--warning-text);">Aufgabenprompt</strong>)
-        </div>
-        <div style="font-family:monospace;font-size:0.875rem;color:var(--text-muted);">
-          wobei: <strong style="color:var(--accent-text);">Agent</strong> = Rolle + Persona + Skills + Governance (P-001/P-004 Locks)
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:0.75rem;font-size:0.825rem;">
-        <div style="background:var(--bg-panel);padding:0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-          <strong style="color:var(--text);">Agenten-Bibliothek:</strong> Rolle, Modus, Tool-Whitelists
-        </div>
-        <div style="background:var(--bg-panel);padding:0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-          <strong style="color:var(--text);">Systemprompt:</strong> Host-Pfade, Windows/Mac-Besonderheiten
-        </div>
-        <div style="background:var(--bg-panel);padding:0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-          <strong style="color:var(--text);">Disambiguitäts-Leitplanke:</strong> „Nichtwissen offen benennen ist sicher“
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 7: KOGNITIVES LERNEN & HERMES SKILL-DESTILLATION -->
-    <div class="insp-panel" id="panel-learn" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
-        <div>
-          <h3 style="margin:0 0 0.25rem 0;font-size:1.2rem;color:var(--text);">🌙 Skill-Gärtner: Skill-Lernen & Destillation</h3>
-          <p style="color:var(--text-muted);font-size:0.875rem;margin:0;">
-            Autonome Extraktion von Verhaltensweisen, Lessons Learned und neuen Skills aus Roh-Logs nach deterministischer Rauschreduzierung.
-          </p>
-        </div>
-        <span class="badge" id="hermes-status-badge" title="Für den Skill-Gärtner liegt kein bestätigter Laufzeitstatus vor.">Skill-Gärtner: Status ungeprüft</span>
-      </div>
-
-      <!-- Hermes Live Metrics Bar -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:0.75rem;margin-bottom:1.25rem;">
-        <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
-          <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="hermes-stat-runs">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">Destillations-Läufe</div>
-        </div>
-        <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
-          <div style="font-size:1.2rem;font-weight:700;color:var(--accent-text);" id="hermes-stat-noise">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">Ø Rauschfilterung</div>
-        </div>
-        <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
-          <div style="font-size:1.2rem;font-weight:700;color:var(--warning-text);" id="hermes-stat-pending">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">Kandidaten in Prüfung</div>
-        </div>
-        <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
-          <div style="font-size:1.2rem;font-weight:700;color:var(--success-text);" id="hermes-stat-approved">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">Freigegebene Skills</div>
-        </div>
-        <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
-          <div style="font-size:1.2rem;font-weight:700;color:var(--accent-blue-text);" id="hermes-stat-lessons">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">memory_lessons</div>
-        </div>
-      </div>
-
-      <!-- Destillation Workbench & Candidate Queue -->
-      <div style="display:grid;grid-template-columns:1fr;gap:1.25rem;">
-
-        <!-- WORKBENCH -->
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-            <span>⚡</span> Interaktive Destillation (Transkript oder Dialogtext)
-          </h4>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">
-            Füge einen Rohtext, einen Transkript-Ausschnitt oder eine Session-ID ein. Der Skill-Gärtner filtert das Rauschen (~76%), extrahiert Lessons Learned und synthetisiert einen normgerechten SKILL.md-Entwurf.
-          </p>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
-            <div>
-              <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Optionale Session-ID</label>
-              <input type="text" id="hermes-input-session" placeholder="z. B. chat-runtime:v1:... oder leer lassen" style="width:100%;padding:0.4rem 0.6rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;" />
-            </div>
-            <div>
-              <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Skill-Name Hinweis (optional)</label>
-              <input type="text" id="hermes-input-hint" placeholder="z. B. pytest-windows-ops oder leer lassen" style="width:100%;padding:0.4rem 0.6rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;" />
-            </div>
-          </div>
-
-          <div style="margin-bottom:0.75rem;">
-            <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Rohtext / Chat-Transkript</label>
-            <textarea id="hermes-input-text" rows="4" placeholder="Füge hier den Dialogtext, Fehlermeldungen oder Befehlsabläufe ein..." style="width:100%;padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:monospace;font-size:0.8rem;"></textarea>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <button class="btn btn-sm btn-primary" onclick="submitHermesDistill()" id="btn-hermes-distill">
-              ⚡ Destillation starten
-            </button>
-            <span id="hermes-distill-feedback" style="font-size:0.8rem;color:var(--text-muted);"></span>
-          </div>
-
-          <!-- Ergebnis-Vorschau -->
-          <div id="hermes-result-container" style="display:none;margin-top:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-              <strong style="font-size:0.85rem;color:var(--text);">🎉 Destillations-Ergebnis</strong>
-              <span class="badge badge-accent" id="hermes-result-noise-badge">-</span>
-            </div>
-            <div id="hermes-result-details" style="font-size:0.8rem;color:var(--text-muted);line-height:1.5;"></div>
-          </div>
-        </div>
-
-        <!-- CANDIDATES QUEUE -->
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-            <div>
-              <h4 style="margin:0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-                <span>📋</span> Skill-Kandidaten Queue (Human-in-the-Loop)
-              </h4>
-              <span style="font-size:0.75rem;color:var(--text-muted);">
-                Vom Skill-Gärtner autonom generierte Skills erfordern eine Operator-Freigabe vor der Aktivierung.
-              </span>
-            </div>
-            <div style="display:flex;gap:0.35rem;">
-              <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('pending')">Offen</button>
-              <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('approved')">Freigegeben</button>
-              <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('all')">Alle</button>
-            </div>
-          </div>
-
-          <div id="hermes-candidates-container">
-            <p class="loading-state">Lade Skill-Kandidaten...</p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- PANEL 8: LANGZEITGEDÄCHTNIS -->
-    <div class="insp-panel" id="panel-ltm" style="display:block;">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.2rem;color:var(--text);">💾 Langzeitgedächtnis (3 Zugriffspfade in bach.db)</h3>
-      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
-        Die drei sauberen Wege zwischen Arbeitsgedächtnis und persistenter Datenbank:
-      </p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1rem;margin-bottom:1rem;">
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--accent-blue-text);font-size:0.9rem;">Pfad A: Boot-Kontext</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Wird einmalig beim Start in den Startprompt kompiliert.</p>
-        </div>
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--warning-text);font-size:0.9rem;">Pfad B: Aktiver Tool-Pull</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Modell sucht aktiv via <code>bach mem query</code> im inneren Monolog.</p>
-        </div>
-        <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-          <strong style="color:var(--success-text);font-size:0.9rem;">Pfad C: Reaktiv über Guards</strong>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin:0.25rem 0;">Soll: Bedarf erfassen ➔ Regeln und Limits prüfen ➔ Zustellung am jeweiligen Anschluss belegen.</p>
-        </div>
-      </div>
 
       <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
         <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Datenbank-Bestände (bach.db)</h4>
@@ -658,14 +28,6 @@ const mermaidCode = `flowchart TD
           <div style="padding:0.5rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
             <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="stat-lessons">Nicht geprüft</div>
             <div style="font-size:0.75rem;color:var(--text-muted);">memory_lessons</div>
-          </div>
-          <div style="padding:0.5rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="stat-sessions">Nicht geprüft</div>
-            <div style="font-size:0.75rem;color:var(--text-muted);">memory_sessions</div>
-          </div>
-          <div style="padding:0.5rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="stat-working">Nicht geprüft</div>
-            <div style="font-size:0.75rem;color:var(--text-muted);">memory_working</div>
           </div>
         </div>
 
@@ -684,13 +46,11 @@ const mermaidCode = `flowchart TD
         <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <h4 style="margin:0;font-size:1.05rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-              <span>🔍</span> Interaktive bach.db Tabellen-Inspektion & Bearbeitung
+              <span>🔍</span> Fakten und Lessons in bach.db
             </h4>
             <div style="display:flex;gap:0.35rem;">
               <button class="db-tab-btn active" data-dbtab="facts" onclick="switchDbTab('facts')">Fakten</button>
               <button class="db-tab-btn" data-dbtab="lessons" onclick="switchDbTab('lessons')">Lessons</button>
-              <button class="db-tab-btn" data-dbtab="working" onclick="switchDbTab('working')">Working</button>
-              <button class="db-tab-btn" data-dbtab="sessions" onclick="switchDbTab('sessions')">Sessions</button>
             </div>
           </div>
 
@@ -760,355 +120,58 @@ const mermaidCode = `flowchart TD
             </div>
           </div>
 
-          <!-- TAB: WORKING -->
-          <div id="dbtab-working" class="dbtab-pane" style="display:none;">
-            <div id="working-table-container">
-              <p class="loading-state">Lade Arbeitsgedächtnis...</p>
-            </div>
-          </div>
 
-          <!-- TAB: SESSIONS -->
-          <div id="dbtab-sessions" class="dbtab-pane" style="display:none;">
-            <div id="sessions-table-container">
-              <p class="loading-state">Lade Sitzungen...</p>
-            </div>
-          </div>
+
+
         </div>
       </div>
-    </div>
+    </section>
   </div>
-
-  <!-- Hermes Candidate Inspector Modal -->
-  <div id="hermes-candidate-modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:9999;justify-content:center;align-items:center;padding:1.5rem;">
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);width:100%;max-width:850px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg-panel);">
-        <strong id="hermes-modal-title" style="font-size:1rem;color:var(--text);">SKILL.md Entwurf</strong>
-        <button class="btn btn-sm btn-secondary" onclick="closeCandidateModal()">✕ Schließen</button>
-      </div>
-      <div style="padding:1.25rem;overflow-y:auto;flex:1;">
-        <p id="hermes-modal-confidence" style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.8rem;"></p>
-        <pre id="hermes-modal-content" style="background:var(--bg-dark);color:var(--text);padding:1rem;border-radius:var(--radius-sm);font-family:monospace;font-size:0.8rem;white-space:pre-wrap;line-height:1.5;border:1px solid var(--border);margin:0;"></pre>
-      </div>
-    </div>
-  </div>
-
 </BachLayout>
-
 <style>
-  .architecture-note,.architecture-evidence{padding:.8rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-panel);color:var(--text-muted);font-size:.82rem;line-height:1.6;margin-bottom:1rem}.architecture-evidence ul{padding-left:1.2rem;margin:.6rem 0}.architecture-evidence strong{color:var(--text)}#memory-process-map>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-
-  /* ═══════════════════════════════════════════════════════════════
-     THEME-AWARE STYLING (DARK, LIGHT, OCEAN, WARM)
-     ═══════════════════════════════════════════════════════════════ */
-
-  .process-board {
-    background: var(--bg-card);
-    transition: background var(--duration) var(--ease), border-color var(--duration) var(--ease);
-  }
-
-  /* View Switcher Buttons */
-  .view-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: all var(--duration) var(--ease);
-  }
-
-  .view-btn.active {
-    background: var(--bg-card);
-    color: var(--text);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .view-btn:hover:not(.active) {
-    color: var(--text);
-  }
-
-  /* Farbe beschreibt Prozesszugehörigkeit, keinen Laufzeitstatus. */
-  .process-board {
-    --process-control-fill: #27364a; --process-control-line: #8c9fbc;
-    --process-context-fill: #233b3c; --process-context-line: #86aaa8;
-    --process-storage-fill: #393630; --process-storage-line: #aba292;
-    --process-wire: #8993a1;
-  }
-  :global([data-theme="light"]) .process-board {
-    --process-control-fill: #e9edf5; --process-control-line: #586e8e;
-    --process-context-fill: #e6eeee; --process-context-line: #507978;
-    --process-storage-fill: #efede8; --process-storage-line: #796f5c;
-    --process-wire: #697586;
-  }
-  .node-box, .node-diamond {
-    fill: var(--process-control-fill); stroke: var(--process-control-line);
-    stroke-width: 1.8; transition: stroke-width 180ms ease;
-  }
-  .node-box-ze { stroke-width: 2.5; }
-  .node-box-start, .node-box-center {
-    fill: var(--process-context-fill); stroke: var(--process-context-line);
-  }
-  .svg-node[data-target="learn"] .node-box, .node-box-db {
-    fill: var(--process-storage-fill); stroke: var(--process-storage-line);
-  }
-  .flow-wire { stroke: var(--process-wire); }
-  #cognitive-svg marker path { fill: var(--process-wire); }
-  .svg-wire-label { fill: var(--text-muted); }
-  .process-legend { display:flex; gap:.6rem; flex-wrap:wrap; font-size:.78rem; }
-  .process-legend span { padding:.3rem .55rem; border:1px solid; border-radius:6px; }
-  .legend-control { background:var(--process-control-fill); border-color:var(--process-control-line)!important; }
-  .legend-context { background:var(--process-context-fill); border-color:var(--process-context-line)!important; }
-  .legend-storage { background:var(--process-storage-fill); border-color:var(--process-storage-line)!important; }
-  #mermaid-render-target { min-height:12rem; }
-  :global(#mermaid-render-target svg) { width:100%; height:auto; min-width:700px; }
-
-  .node-title {
-    fill: var(--text);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
-
-  .node-sub {
-    fill: var(--text-muted);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
-
-  .node-title-center {
-    fill: var(--text);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
-
-  .node-sub-center {
-    fill: var(--text-muted);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
-
-  .svg-wire-label {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
-
-  /* Hover & Active Node State */
-  .svg-node:hover .node-box,
-  .svg-node:hover .node-diamond {
-    stroke-width: 2.8;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
-  }
-
-  .svg-node.active-node .node-box,
-  .svg-node.active-node .node-diamond {
-    stroke-width: 3;
-  }
-
-  /* Inspector Tabs */
-  .insp-tab-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 0.5rem 0.85rem;
-    font-size: 0.825rem;
-    font-weight: 600;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all var(--duration) var(--ease);
-  }
-
-  .insp-tab-btn.active {
-    background: var(--bg-elevated);
-    color: var(--text);
-    border-bottom: 2px solid var(--accent);
-  }
-
-  .insp-tab-btn:hover:not(.active) {
-    color: var(--text);
-    background: var(--bg-panel);
-  }
-
-  /* ═══════════════════════════════════════════════════════════════
-     HIGH-CONTRAST LIGHT MODE SPECIFICS
-     ═══════════════════════════════════════════════════════════════ */
-  :global([data-theme="light"]) .process-board {
-    background: #ffffff;
-    border-color: #cbd5e1;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  }
-
-  :global([data-theme="light"]) .node-title,
-  :global([data-theme="light"]) .node-title-center {
-    fill: #0f172a;
-  }
-
-  :global([data-theme="light"]) .node-sub,
-  :global([data-theme="light"]) .node-sub-center {
-    fill: #475569;
-  }
-
-  :global([data-theme="light"]) .svg-wire-label {
-    fill: #334155;
-  }
-
-  :global([data-theme="light"]) .flow-wire {
-    opacity: 0.9;
-  }
+  .memory-ltm {display:grid;gap:1rem}
+  .memory-ltm-header {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .memory-ltm-header h1 {margin:.2rem 0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+  .memory-ltm-header p {color:var(--text-muted);font-size:.875rem;max-width:70ch}
+  .memory-eyebrow {font-size:.72rem!important;letter-spacing:.12em;text-transform:uppercase;margin:0}
+  #memory-ltm {min-width:0}
+  #memory-ltm .db-tab-btn {min-height:2.5rem}
+  #memory-ltm .db-tab-btn:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 </style>
-
 <script is:inline>
-  // ═══════════════════════════════════════════════════════════════
-  // CLIENT INTERACTIVITY: VIEW SWITCHER & INSPECTOR TABS
-  // ═══════════════════════════════════════════════════════════════
-
-  function selectInspector(tabKey) {
-    // 1. Alle Tabs deselektieren
-    document.querySelectorAll('.insp-tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.insp-panel').forEach(p => p.style.display = 'none');
-
-    // 2. Ziel-Tab aktivieren
-    const targetBtn = document.getElementById('tab-btn-' + tabKey);
-    const targetPanel = document.getElementById('panel-' + tabKey);
-    if (targetBtn) targetBtn.classList.add('active');
-    if (targetPanel) targetPanel.style.display = 'block';
-
-    // 3. SVG Node hervorheben
-    document.querySelectorAll('.svg-node').forEach(node => {
-      node.classList.remove('active-node');
-      if (node.getAttribute('data-target') === tabKey) {
-        node.classList.add('active-node');
-      }
-    });
-
-    // 4. Tab-spezifische Daten nachladen
-    if (tabKey === 'learn') {
-      loadHermesStats();
-      loadHermesCandidates('pending');
-    }
-  }
-
-  function switchView(viewMode) {
-    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
-    const btn = document.getElementById('btn-view-' + viewMode);
-    if (btn) btn.classList.add('active');
-
-    const svgC = document.getElementById('view-svg-container');
-    const mrmC = document.getElementById('view-mermaid-container');
-    const cdeC = document.getElementById('view-code-container');
-
-    if (svgC) svgC.style.display = (viewMode === 'svg') ? 'block' : 'none';
-    if (mrmC) mrmC.style.display = (viewMode === 'mermaid') ? 'block' : 'none';
-    if (cdeC) cdeC.style.display = (viewMode === 'code') ? 'block' : 'none';
-
-    if (viewMode === 'mermaid') {
-      renderMermaidDiagram();
-    }
-  }
-
-  // Mermaid Rendering mit Theme-Anpassung
-  let mermaidLoaded = false;
-  async function renderMermaidDiagram() {
-    const target = document.getElementById('mermaid-render-target');
-    if (!target) return;
-
-    try {
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const themeName = isLight ? 'default' : 'dark';
-
-      if (!mermaidLoaded) {
-        const module = await window.loadMemoryMermaid();
-        window.mermaid = module.default;
-        mermaidLoaded = true;
-      }
-
-      window.mermaid.initialize({
-        startOnLoad: false,
-        theme: themeName,
-        securityLevel: 'strict',
-        flowchart: { curve: 'basis', htmlLabels: false }
-      });
-
-      let rawCode = document.getElementById('mermaid-raw-code').textContent;
-      if (isLight) {
-        const palette = { '#27364a':'#e9edf5', '#8c9fbc':'#586e8e', '#233b3c':'#e6eeee', '#86aaa8':'#507978', '#393630':'#efede8', '#aba292':'#796f5c', '#292e36':'#f1f3f6', '#8a929e':'#697586', '#eef2f6':'#202a3b' };
-        for (const [dark, light] of Object.entries(palette)) rawCode = rawCode.replaceAll(dark, light);
-      }
-      const { svg } = await window.mermaid.render('mermaid-svg-chart', rawCode);
-      target.innerHTML = svg;
-      target.dataset.renderState = 'rendered';
-    } catch (err) {
-      const notice = document.createElement('p');
-      notice.textContent = 'Mermaid konnte nicht gerendert werden. Der Prozess-Graph und der Diagramm-Code bleiben verfügbar.';
-      notice.setAttribute('role', 'status');
-      target.replaceChildren(notice);
-      target.dataset.renderState = 'error';
-      console.error('Memory Mermaid rendering failed', err);
-    }
-  }
-
-  function copyMermaidCode() {
-    const raw = document.getElementById('mermaid-raw-code').innerText;
-    navigator.clipboard.writeText(raw).then(() => {
-      const btn = document.getElementById('btn-copy-mermaid');
-      if (btn) {
-        btn.innerText = '✅ Kopiert!';
-        setTimeout(() => { btn.innerText = '📋 Code kopieren'; }, 2000);
-      }
-    });
-  }
-
-  // Theme-Beobachter für SVG und Mermaid
-  const themeObserver = new MutationObserver(() => {
-    const mrmC = document.getElementById('view-mermaid-container');
-    if (mrmC && mrmC.style.display !== 'none' && mermaidLoaded) {
-      renderMermaidDiagram();
-    }
-  });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  // Initialdaten laden
   async function loadCognitiveState() {
-    const sysChip = document.getElementById('chip-sys-status');
+    const status = document.getElementById('chip-sys-status');
     try {
-      const res = await fetch('/api/memory/cognitive-state');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.langzeit_gedaechtnis) {
-          const lzg = data.langzeit_gedaechtnis;
-          let total = 0;
-          let measured = 0;
-          for (const [key, id] of Object.entries({facts: 'stat-facts', lessons: 'stat-lessons', sessions: 'stat-sessions', working: 'stat-working'})) {
-            const count = lzg[key]?.count;
-            if (Number.isInteger(count)) {
-              total += count;
-              measured += 1;
-            }
-            document.getElementById(id).textContent = Number.isInteger(count) ? count.toLocaleString('de-DE') : 'Nicht geprüft';
-          }
-          if (sysChip) {
-            sysChip.textContent = measured > 0
-              ? `● bach.db verbunden · ${total.toLocaleString('de-DE')} Einträge`
-              : '● bach.db verbunden';
-          }
-        }
-      } else if (sysChip) {
-        sysChip.textContent = `● Backend HTTP ${res.status}`;
-      }
-    } catch (e) {
-      if (sysChip) sysChip.textContent = '● Backend nicht erreichbar';
+      const response = await fetch('/api/memory/cognitive-state');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const ltm = data.langzeit_gedaechtnis;
+      if (!ltm || typeof ltm !== 'object') throw new Error('LTM-Bestand nicht bestätigt');
+      const counts = ['facts', 'lessons'].map(key => ltm[key]?.count);
+      document.getElementById('stat-facts').textContent = Number.isInteger(counts[0]) ? counts[0].toLocaleString('de-DE') : 'Nicht geprüft';
+      document.getElementById('stat-lessons').textContent = Number.isInteger(counts[1]) ? counts[1].toLocaleString('de-DE') : 'Nicht geprüft';
+      const measured = counts.filter(Number.isInteger);
+      status.textContent = measured.length
+        ? `● Langzeitgedächtnis bestätigt · ${measured.reduce((sum, count) => sum + count, 0).toLocaleString('de-DE')} Fakten und Lessons`
+        : '● Langzeitgedächtnis verfügbar · Bestände nicht gemessen';
+    } catch (error) {
+      status.textContent = error.message.startsWith('HTTP ')
+        ? `● Backend ${error.message}`
+        : '● Langzeitgedächtnis nicht bestätigt';
     }
   }
 
-  // Interaktive DB Tabellen Umschaltung & CRUD
   function switchDbTab(tab) {
-    document.querySelectorAll('.db-tab-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-dbtab') === tab);
+    const selected = tab === 'lessons' ? 'lessons' : 'facts';
+    document.querySelectorAll('.db-tab-btn').forEach(button => {
+      button.classList.toggle('active', button.getAttribute('data-dbtab') === selected);
+      button.setAttribute('aria-selected', button.getAttribute('data-dbtab') === selected ? 'true' : 'false');
     });
-    document.querySelectorAll('.dbtab-pane').forEach(p => p.style.display = 'none');
-    const target = document.getElementById('dbtab-' + tab);
+    document.querySelectorAll('.dbtab-pane').forEach(panel => panel.style.display = 'none');
+    const target = document.getElementById('dbtab-' + selected);
     if (target) target.style.display = 'block';
-
-    if (tab === 'facts') loadFactsTable();
-    else if (tab === 'lessons') loadLessonsTable();
-    else if (tab === 'working') loadWorkingTable();
-    else if (tab === 'sessions') loadSessionsTable();
+    if (selected === 'facts') loadFactsTable();
+    else loadLessonsTable();
   }
 
   let factSavePending = false;
@@ -1130,19 +193,14 @@ const mermaidCode = `flowchart TD
     return Number.isSafeInteger(id) && id >= 0 ? id : 0;
   }
 
-  function confidenceLabel(value, status, context = 'hermes') {
+  function confidenceLabel(value, status) {
     if (status === 'not_measured') return value === null ? 'Nicht erhoben' : 'Nicht verfügbar';
     if (status === 'unavailable') return 'Nicht verfügbar';
     if (value === null) return 'Nicht erhoben';
     if (value === undefined) return 'Nicht verfügbar';
     if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1) {
-      if (context === 'memory_fact'
-          && (status === undefined || status === 'stored_unvalidated' || status === 'legacy_heuristic_unvalidated')) {
+      if (status === undefined || status === 'stored_unvalidated' || status === 'legacy_heuristic_unvalidated') {
         return 'Gespeicherter Wert ' + value.toFixed(2) + ' · nicht verifiziert';
-      }
-      if (context === 'hermes'
-          && (status === undefined || status === 'legacy_heuristic_unvalidated')) {
-        return 'Heuristischer Altwert ' + value.toFixed(2) + ' · nicht validiert';
       }
     }
     return 'Nicht verifiziert';
@@ -1184,7 +242,7 @@ const mermaidCode = `flowchart TD
                 <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><span class="badge badge-accent">${escapeHtml(f.category || 'general')}</span></td>
                 <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><strong>${escapeHtml(f.key)}</strong></td>
                 <td style="padding:0.5rem;border-bottom:1px solid var(--border);max-width:300px;word-break:break-all;">${escapeHtml(f.value)}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(confidenceLabel(f.confidence, f.confidence_status, 'memory_fact'))}</td>
+                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(confidenceLabel(f.confidence, f.confidence_status))}</td>
                 <td style="padding:0.5rem;border-bottom:1px solid var(--border);">
                   <button class="btn btn-sm btn-secondary" style="color:var(--danger);padding:0.2rem 0.5rem;" onclick="deleteFact(${safeId(f.id)})">Löschen</button>
                 </td>
@@ -1362,61 +420,6 @@ const mermaidCode = `flowchart TD
     }
   }
 
-  async function loadWorkingTable() {
-    const container = document.getElementById('working-table-container');
-    if (!container) return;
-    try {
-      const res = await fetch('/api/memory/working');
-      const data = await res.json();
-      const items = data.working || [];
-      container.innerHTML = items.length ? `
-        <table class="data-table" style="width:100%;font-size:0.8rem;border-collapse:collapse;">
-          <thead><tr><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">ID</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Typ</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Inhalt</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Erstellt</th></tr></thead>
-          <tbody>
-            ${items.map(w => `
-              <tr>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">#${safeId(w.id)}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><span class="badge badge-accent">${escapeHtml(w.type || 'context')}</span></td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(w.content)}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(w.created_at || '-')}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      ` : '<p class="text-muted" style="padding:1rem;">Arbeitsgedächtnis aktuell leer.</p>';
-    } catch (e) {
-      container.textContent = 'Arbeitsgedächtnis konnte nicht geladen werden.';
-    }
-  }
-
-  async function loadSessionsTable() {
-    const container = document.getElementById('sessions-table-container');
-    if (!container) return;
-    try {
-      const res = await fetch('/api/memory/sessions?limit=20');
-      const data = await res.json();
-      const sessions = data.sessions || [];
-      container.innerHTML = sessions.length ? `
-        <table class="data-table" style="width:100%;font-size:0.8rem;border-collapse:collapse;">
-          <thead><tr><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">ID</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Session ID</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Start</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Ende</th><th style="padding:0.5rem;text-align:left;border-bottom:1px solid var(--border);">Summary</th></tr></thead>
-          <tbody>
-            ${sessions.map(s => `
-              <tr>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">#${safeId(s.id)}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><code>${escapeHtml(s.session_id ? String(s.session_id).substring(0, 16) + '...' : '-')}</code></td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(s.started_at || '-')}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${escapeHtml(s.ended_at || '-')}</td>
-                <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><strong>${escapeHtml(s.summary || 'Arbeitssitzung')}</strong></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      ` : '<p class="text-muted" style="padding:1rem;">Keine Sitzungen verzeichnet.</p>';
-    } catch (e) {
-      container.textContent = 'Sitzungen konnten nicht geladen werden.';
-    }
-  }
-
   async function searchMemory(event) {
     event.preventDefault();
     const query = document.getElementById('memory-search-query').value.trim();
@@ -1451,207 +454,19 @@ const mermaidCode = `flowchart TD
     }
   }
 
-  // ═══════════════════════════════════════════════════════════════
-  // HERMES SKILL-DESTILLATION CLIENT LOGIC
-  // ═══════════════════════════════════════════════════════════════
-
-  async function loadHermesStats() {
-    const statusBadge = document.getElementById('hermes-status-badge');
-    try {
-      const res = await fetch('/api/learning/hermes/stats');
-      if (!res.ok) {
-        if (statusBadge) statusBadge.textContent = `Skill-Gärtner: HTTP ${res.status}`;
-        return;
-      }
-      const data = await res.json();
-      const setTxt = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
-      const runs = data.total_runs ?? 0;
-      const pending = data.pending_candidates ?? 0;
-      setTxt('hermes-stat-runs', runs);
-      setTxt('hermes-stat-noise', `${data.average_noise_reduction_percent ?? 0}%`);
-      setTxt('hermes-stat-pending', pending);
-      setTxt('hermes-stat-approved', data.approved_candidates ?? 0);
-      setTxt('hermes-stat-lessons', data.total_lessons_learned ?? 0);
-      if (statusBadge) {
-        statusBadge.textContent = `Skill-Gärtner: ${runs} Läufe · ${pending} offen`;
-        statusBadge.title = 'Live-Statistik aus /api/learning/hermes/stats';
-      }
-    } catch (_) {
-      if (statusBadge) statusBadge.textContent = 'Skill-Gärtner: nicht erreichbar';
-    }
-  }
-
-  async function loadHermesCandidates(status = 'pending') {
-    const container = document.getElementById('hermes-candidates-container');
-    if (!container) return;
-    try {
-      const res = await fetch(`/api/learning/hermes/candidates?status=${encodeURIComponent(status)}&limit=50`);
-      const data = await res.json();
-      const candidates = data.candidates || [];
-      if (!candidates.length) {
-        container.innerHTML = `<p class="text-muted" style="padding:1rem;">Keine Kandidaten mit Status '${escapeHtml(status)}' vorhanden.</p>`;
-        return;
-      }
-      container.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:0.75rem;">
-          ${candidates.map(c => `
-            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
-              <div style="flex:1;min-width:240px;">
-                <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
-                  <strong style="color:var(--text);font-size:0.9rem;">${escapeHtml(c.name)}</strong>
-                  <span class="badge ${c.status === 'approved' ? 'badge-success' : (c.status === 'rejected' ? 'badge-danger' : 'badge-warning')}">${escapeHtml(c.status)}</span>
-                  <span class="badge" style="background:var(--bg-panel);font-size:0.7rem;">v${escapeHtml(c.version || '1.0.0')}</span>
-                </div>
-                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;">${escapeHtml(c.description || c.role || '')}</div>
-                <div style="font-size:0.72rem;color:var(--text-muted);display:flex;gap:0.75rem;">
-                  <span>Reduktion: <strong>${Math.round((c.noise_reduction_ratio || 0) * 100)}%</strong></span>
-                  <span>Konfidenz: <strong>${escapeHtml(confidenceLabel(c.confidence, c.confidence_status))}</strong></span>
-                  <span>Quelle: <strong>${escapeHtml(c.source_session || 'Ad-hoc')}</strong></span>
-                </div>
-              </div>
-              <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
-                <button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(c.id)})" title="SKILL.md Quellcode ansehen">📄 Anzeigen</button>
-                ${c.status === 'pending' ? `
-                  <button class="btn btn-sm btn-primary" onclick="approveCandidate(${safeId(c.id)})" style="background:var(--success);border-color:var(--success);">✅ Freigeben</button>
-                  <button class="btn btn-sm btn-secondary" onclick="rejectCandidate(${safeId(c.id)})" style="color:var(--danger);">❌ Ablehnen</button>
-                ` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } catch (_) {
-      container.textContent = 'Skill-Kandidaten konnten nicht geladen werden.';
-    }
-  }
-
-  async function submitHermesDistill() {
-    const rawText = document.getElementById('hermes-input-text')?.value.trim();
-    const sessionId = document.getElementById('hermes-input-session')?.value.trim();
-    const hint = document.getElementById('hermes-input-hint')?.value.trim();
-    const feedback = document.getElementById('hermes-distill-feedback');
-    const resultBox = document.getElementById('hermes-result-container');
-    const noiseBadge = document.getElementById('hermes-result-noise-badge');
-    const details = document.getElementById('hermes-result-details');
-    const btn = document.getElementById('btn-hermes-distill');
-
-    if (!rawText && !sessionId) {
-      if (feedback) feedback.textContent = 'Bitte Text oder Session-ID angeben.';
-      return;
-    }
-
-    if (btn) btn.disabled = true;
-    if (feedback) feedback.textContent = '⏳ Der Skill-Gärtner destilliert (Rauschfilterung & Lessons)...';
-
-    try {
-      const res = await fetch('/api/learning/hermes/distill', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: sessionId || null,
-          raw_text: rawText || null,
-          skill_name_hint: hint || null
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'Destillation fehlgeschlagen');
-
-      if (feedback) feedback.textContent = `✅ Abgeschlossen (Run #${data.run_id})`;
-      if (resultBox && noiseBadge && details) {
-        resultBox.style.display = 'block';
-        noiseBadge.textContent = `${data.noise_reduction_percent}% Rauschfilter`;
-        details.innerHTML = `
-          <div><strong>Kandidat erzeugt:</strong> <code>${escapeHtml(data.skill_candidate?.name || 'Skill')}</code> (${escapeHtml(data.skill_candidate?.category || 'utilities')})</div>
-          <div><strong>Lessons Learned extrahiert:</strong> ${data.lessons_extracted?.length || 0}</div>
-          <div style="margin-top:0.35rem;"><button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(data.skill_candidate?.id)})">📄 Erzeugten SKILL.md-Entwurf prüfen</button></div>
-        `;
-      }
-      loadHermesStats();
-      loadHermesCandidates('pending');
-    } catch (e) {
-      if (feedback) feedback.textContent = `❌ Fehler: ${e.message}`;
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  async function approveCandidate(candidateId) {
-    if (!confirm(`Kandidat #${candidateId} wirklich freigeben und in skill_versions aufnehmen?`)) return;
-    try {
-      const res = await fetch(`/api/learning/hermes/candidates/${candidateId}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ approved_by: 'operator' })
-      });
-      if (res.ok) {
-        loadHermesStats();
-        loadHermesCandidates('pending');
-      } else {
-        alert('Freigabe fehlgeschlagen');
-      }
-    } catch (_) {
-      alert('Netzwerkfehler');
-    }
-  }
-
-  async function rejectCandidate(candidateId) {
-    const reason = prompt('Begründung für die Ablehnung (optional):', '');
-    if (reason === null) return;
-    try {
-      const res = await fetch(`/api/learning/hermes/candidates/${candidateId}/reject`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: reason || 'Vom Operator abgelehnt' })
-      });
-      if (res.ok) {
-        loadHermesStats();
-        loadHermesCandidates('pending');
-      }
-    } catch (_) {}
-  }
-
-  async function viewCandidateModal(candidateId) {
-    try {
-      const res = await fetch(`/api/learning/hermes/candidates/${candidateId}`);
-      if (!res.ok) return alert('Kandidat nicht gefunden');
-      const cand = await res.json();
-      const modal = document.getElementById('hermes-candidate-modal');
-      const title = document.getElementById('hermes-modal-title');
-      const content = document.getElementById('hermes-modal-content');
-      const confidence = document.getElementById('hermes-modal-confidence');
-      if (modal && title && content) {
-        title.textContent = `SKILL.md: ${cand.name} (v${cand.version})`;
-        if (confidence) confidence.textContent = `Konfidenz: ${confidenceLabel(cand.confidence, cand.confidence_status)}`;
-        content.textContent = cand.content || '';
-        modal.style.display = 'flex';
-      }
-    } catch (_) {
-      alert('Kandidat konnte nicht geladen werden');
-    }
-  }
-
-  function closeCandidateModal() {
-    const modal = document.getElementById('hermes-candidate-modal');
-    if (modal) modal.style.display = 'none';
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     loadCognitiveState();
-    loadFactsTable();
-    loadHermesStats();
-    document.getElementById('memory-search-form').addEventListener('submit', searchMemory);
-    const tabParam = new URLSearchParams(location.search).get('tab');
-    const validTabs = ['ctx', 'ze', 'sensors', 'guards', 'auth', 'start', 'learn', 'ltm'];
-    if (tabParam && validTabs.includes(tabParam)) {
-      selectInspector(tabParam);
+    document.getElementById('memory-search-form')?.addEventListener('submit', searchMemory);
+    const tab = new URLSearchParams(location.search).get('tab');
+    if (tab === 'learn') {
+      location.replace('/skills#skill-keeper');
+      return;
     }
+    if (tab && !['ltm', 'facts', 'lessons'].includes(tab)) {
+      location.replace('/help?tab=architecture#kognitives-system-memory');
+      return;
+    }
+    switchDbTab(tab === 'lessons' ? 'lessons' : 'facts');
   });
-</script>
 
-<script>
-  // Lokales Release-Bundle: Diagramme brauchen keinen externen CDN-Zugriff.
-  (window as any).loadMemoryMermaid = () => import('mermaid');
 </script>

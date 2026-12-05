@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
+import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,rolePromptMaxLength,blueprintEditorErrorMessage,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
 
 test("catalogue escapes saved names and prompts",()=>{
   assert.equal(escapeHtml('<img src=x onerror="alert(1)">'),"&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
@@ -72,6 +72,31 @@ test("model readback checks the ordered fallback chain of the saved template",()
   assert.equal(modelBindingMatches(saved({...withoutFallbacks}),withoutFallbacks),true);
   assert.equal(modelBindingMatches(saved(sent),withoutFallbacks),false);
   assert.equal(modelBindingMatches(saved(withoutFallbacks),{...withoutFallbacks,model_fallbacks:[]}),false);
+});
+
+test("module-origin readback compares identity fields independent of JSON key order",()=>{
+  const selected={schema:"bach.module-role-origin.v1",source:"module_manifest_role",module_id:"mod-a",role_id:"reviewer",source_revision:null};
+  const stored={role_id:"reviewer",module_id:"mod-a",source_revision:null,source:"module_manifest_role",schema:"bach.module-role-origin.v1"};
+  assert.equal(sameModuleRoleOrigin(selected,stored),true);
+  assert.equal(sameModuleRoleOrigin(selected,{...stored,role_id:"other"}),false);
+  assert.equal(sameModuleRoleOrigin(null,undefined),true);
+  assert.equal(sameModuleRoleOrigin(selected,null),false);
+});
+test("only a well-formed module-role origin raises the editable prompt limit",()=>{
+  const origin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",module_id:"mod-a",role_id:"reviewer",source_revision:null};
+  assert.equal(rolePromptMaxLength(origin),65536);
+  assert.equal(rolePromptMaxLength({...origin,source:"other"}),20000);
+  assert.equal(rolePromptMaxLength({...origin,module_id:" "}),20000);
+  assert.equal(rolePromptMaxLength(null),20000);
+  const source=fs.readFileSync(new URL("../src/scripts/blueprint-studio.mjs",import.meta.url),"utf8");
+  assert.match(source, /maxLength=rolePromptMaxLength\(state\.edit\?\.module_role_origin\)/);
+  assert.match(source, /maxLength=rolePromptMaxLength\(state\.pendingModuleRoleOrigin\)/);
+});
+
+test("module catalog drift errors are clear German feedback and preserve the draft",()=>{
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_origin_not_unique_or_current")),/nicht mehr eindeutig verfügbar.*Eingaben bleiben erhalten/);
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_catalog_unavailable")),/Modulrollenkatalog ist derzeit nicht erreichbar.*Eingaben bleiben erhalten/);
+  assert.match(blueprintEditorErrorMessage(new Error("module_role_origin_invalid")),/Modulherkunft konnte nicht bestätigt werden.*Eingaben bleiben erhalten/);
 });
 
 test("core-prompt reset payload omits text field (required by BACH API 400 guard)",()=>{

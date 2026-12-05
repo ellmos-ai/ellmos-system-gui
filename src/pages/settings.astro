@@ -407,6 +407,36 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
             Hardware-Default-Profile werden geladen…
           </p>
           <div id="settings-model-tuning-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0.85rem;"></div>
+          <details id="resource-reserve-details" style="margin-top:0.9rem;border-top:1px solid var(--border);padding-top:0.75rem;">
+            <summary style="cursor:pointer;font-weight:600;">Reserve-Richtlinie je Modell</summary>
+            <p class="card-desc" style="margin:0.6rem 0;">Leere Werte sind noch nicht festgelegt und können nicht gespeichert werden. Diese Richtlinie steuert Ressourcenreserven. Die Aktivierung wirkt für alle Modelle, nicht nur das ausgewählte. Änderungen starten kein Modell und führen keine Inferenz aus.</p>
+            <div style="display:flex;align-items:end;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+              <label for="resource-reserve-model">Modell aus dem lokalen Katalog</label>
+              <select id="resource-reserve-model" style="min-width:min(100%,20rem);padding:0.4rem;background:var(--bg-dark);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);"></select>
+              <button id="resource-reserve-refresh" class="btn btn-secondary" type="button">Aktualisieren</button>
+            </div>
+            <p id="resource-reserve-context-warning" role="status" aria-live="polite" hidden style="color:var(--accent-red,#ef4444);"></p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0.65rem;">
+              <label class="repo-item" for="resource-reserve-enabled"><input id="resource-reserve-enabled" type="checkbox"> Reserve-Richtlinie aktiv</label>
+              <label class="repo-item" for="resource-reserve-memory_reserve_bytes">RAM-Reserve (MiB)<input id="resource-reserve-memory_reserve_bytes" type="text" inputmode="decimal" autocomplete="off" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-disk_reserve_bytes">Datenträger-Reserve (MiB)<input id="resource-reserve-disk_reserve_bytes" type="text" inputmode="decimal" autocomplete="off" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-wait_seconds">Wartezeit (1–3.600 Sekunden)<input id="resource-reserve-wait_seconds" type="number" min="1" max="3600" step="1" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-poll_seconds">Prüfintervall (1–60 Sekunden)<input id="resource-reserve-poll_seconds" type="number" min="1" max="60" step="1" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-weight_budget_bytes">Modellgewichts-Budget (MiB)<input id="resource-reserve-weight_budget_bytes" type="text" inputmode="decimal" autocomplete="off" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-kv_headroom_bytes">KV-Cache-Spielraum (MiB)<input id="resource-reserve-kv_headroom_bytes" type="text" inputmode="decimal" autocomplete="off" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <label class="repo-item" for="resource-reserve-overhead_bytes">Zusätzlicher Speicher-Spielraum (MiB)<input id="resource-reserve-overhead_bytes" type="text" inputmode="decimal" autocomplete="off" required placeholder="Noch nicht festgelegt" style="display:block;width:100%;margin-top:0.35rem;"></label>
+              <div class="repo-item"><strong>Aktueller nativer Modellkontext</strong><p id="resource-reserve-num-ctx">Nicht geladen</p><small>Vom aktuellen Ressourcenadapter gelesen.</small></div>
+              <div class="repo-item"><strong>Gespeicherter Budget-Kontext</strong><p id="resource-reserve-budget-num-ctx">Nicht geladen</p></div>
+              <div class="repo-item"><strong>Serverrevision</strong><p id="resource-reserve-revision">Nicht geladen</p></div>
+              <div class="repo-item"><strong>Native Mindestgröße</strong><p id="resource-reserve-weight-floor">Nicht geladen</p><small>Als Vorschlag verfügbar; wird nicht automatisch gespeichert.</small><button id="resource-reserve-suggest-floor" class="btn btn-secondary" type="button" disabled style="margin-top:0.35rem;">Mindestgröße als Vorschlag übernehmen</button></div>
+              <div class="repo-item" style="overflow-wrap:anywhere;"><strong>Aktueller Modell-Digest</strong><p id="resource-reserve-digest">Nicht geladen</p></div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+              <button id="resource-reserve-save" class="btn btn-primary" type="button" disabled>Richtlinie speichern</button>
+              <button id="resource-reserve-discard" class="btn btn-secondary" type="button" disabled>Entwurf verwerfen</button>
+            </div>
+            <p id="resource-reserve-status" role="status" aria-live="polite" style="font-size:0.84rem;margin:0.6rem 0 0;"></p>
+          </details>
         </div>
 
         <div class="glass-card" id="settings-openrouter-card" style="grid-column: 1 / -1;">
@@ -1122,6 +1152,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     sortModelTuningEntries,
     validateNumCtxInput,
   } from '../lib/model-tuning.mjs';
+  import { mountResourceReservePanel } from '../lib/model-resource-reserve.mjs';
 
   document.addEventListener('DOMContentLoaded', () => {
     setupSettingsTabs(document, window);
@@ -1382,6 +1413,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     const tuningStatus = document.getElementById('settings-model-tuning-status');
     const tuningList = document.getElementById('settings-model-tuning-list');
     const tuningRefreshBtn = document.getElementById('settings-model-tuning-refresh');
+    const resourceReservePanel = mountResourceReservePanel(document);
 
     async function saveModelTuning(modelMeta, payload, rowStatusEl, buttons) {
       for (const b of buttons) if (b) b.disabled = true;
@@ -1517,6 +1549,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         tuningHostBadge.textContent = summary.hostBadge;
         tuningHostBadge.className = 'badge badge-accent';
         tuningStatus.textContent = summary.summaryText;
+        resourceReservePanel?.setModels(data.models);
         const sorted = sortModelTuningEntries(data.models);
         tuningList.replaceChildren(...sorted.map(renderModelTuningCard));
       } catch (err) {

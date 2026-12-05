@@ -2,6 +2,7 @@
 // sensation.astro - Unified ELLMOS Sensation Camera, Mic, Presence & Consent Panel
 import BachLayout from "../layouts/BachLayout.astro";
 import BackButton from "../components/BackButton.astro";
+import UiIcon from "../components/UiIcon.astro";
 ---
 
 <BachLayout title="ELLMOS Sensation · Sensorik & Präsenz" currentPath="/sensation">
@@ -17,7 +18,7 @@ import BackButton from "../components/BackButton.astro";
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <a href="/governance" class="btn btn-secondary">🛡️ Governance &amp; Control</a>
-        <a href="/talk" class="btn btn-secondary">🎙️ ELLMOS Talk</a>
+        <a href="/talk" class="btn btn-secondary"><UiIcon name="mic" size={16} /> ELLMOS Talk</a>
       </div>
     </header>
 
@@ -29,7 +30,7 @@ import BackButton from "../components/BackButton.astro";
         <button type="button" class="btn btn-secondary" data-perm-toggle="camera">Kamera umschalten</button>
       </section>
       <section class="card">
-        <span class="badge">🎙️ Mikrofon-Gate</span>
+        <span class="badge"><UiIcon name="mic" size={14} /> Mikrofon-Gate</span>
         <h2 style="margin:0.4rem 0;font-size:1.15rem;" id="sen-mic-state">Prüfe Berechtigung …</h2>
         <p style="margin:0 0 0.75rem;font-size:0.84rem;color:var(--text-muted);">Steuert den Zugriff für <code>ellmos-voice-io</code> und <code>ellmos-talk</code>.</p>
         <button type="button" class="btn btn-secondary" data-perm-toggle="microphone">Mikrofon umschalten</button>

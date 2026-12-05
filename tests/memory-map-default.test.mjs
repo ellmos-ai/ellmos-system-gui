@@ -3,23 +3,32 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 
 const source = readFileSync(new URL('../src/pages/memory.astro', import.meta.url), 'utf8');
-const mapOpening = source.match(/<details\b[^>]*\bid="memory-process-map"[^>]*>/)?.[0];
+const help = readFileSync(new URL('../src/pages/help.astro', import.meta.url), 'utf8');
 
-test('memory map starts collapsed and keeps its native disclosure summary', () => {
-  assert.ok(mapOpening, 'the memory map details element remains present');
-  assert.doesNotMatch(mapOpening, /\sopen(?=\s|=|>)/i);
-
-  const mapOpeningAt = source.indexOf(mapOpening);
-  const mapContent = source.slice(mapOpeningAt + mapOpening.length);
-  const summary = mapContent.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
-  assert.ok(summary, 'the native summary remains inside the map');
-  assert.match(summary[1], /Map: Soll-Modell · ein- und ausklappen/);
+test('Memory zeigt nur Langzeitgedächtnis und führt seine Dokumentation zu Help', () => {
+  assert.match(source, /<h1 id="memory-title">Langzeitgedächtnis<\/h1>/);
+  assert.match(source, /href="\/help\?tab=architecture#kognitives-system-memory"/);
+  assert.match(source, /id="dbtab-facts"/);
+  assert.match(source, /id="dbtab-lessons"/);
+  assert.doesNotMatch(source, /id="panel-(?:ctx|ze|sensors|guards|auth|start|learn)"/);
+  assert.doesNotMatch(source, /\/api\/memory\/(?:working|sessions)/);
+  assert.doesNotMatch(source, /\/api\/learning\/hermes/);
+  assert.match(source, /tab === 'learn'[\s\S]*?\/skills#skill-keeper/);
+  assert.match(help, /id="kognitives-system-memory"/);
+  assert.match(help, /Prozessdetails aus der früheren Memory-Ansicht/);
+  assert.match(help, /href="\/skills#skill-keeper"/);
+  assert.match(help, /MemoryModelDiagram/);
+  assert.doesNotMatch(source, /<main\b/);
 });
 
-test('all eight memory inspector tabs and their panels remain present', () => {
-  const inspectors = ['ctx', 'ze', 'sensors', 'guards', 'auth', 'start', 'learn', 'ltm'];
-  for (const inspector of inspectors) {
-    assert.ok(source.includes('id="tab-btn-' + inspector + '"'), 'missing tab button: ' + inspector);
-    assert.ok(source.includes('id="panel-' + inspector + '"'), 'missing inspector panel: ' + inspector);
-  }
+test('Skill Keeper bleibt unter Skills bedienbar und nutzt seine bisherigen Live-Endpunkte', () => {
+  const skills = readFileSync(new URL('../src/pages/skills.astro', import.meta.url), 'utf8');
+  const component = readFileSync(new URL('../src/components/SkillKeeper.astro', import.meta.url), 'utf8');
+  assert.match(skills, /import SkillKeeper from '..\/components\/SkillKeeper.astro'/);
+  assert.match(skills, /<SkillKeeper \/>/);
+  assert.match(component, /id="skill-keeper"/);
+  assert.match(component, /\/api\/learning\/hermes\/candidates/);
+  assert.match(component, /function approveCandidate/);
+  assert.match(component, /function rejectCandidate/);
+  assert.match(component, /id="hermes-input-text"/);
 });

@@ -2,6 +2,7 @@
 // chat.astro - Ocean/BACH chat: sends through the chat-control route, lists stored sessions (Ich / Buddha / Worker / System),
 // opens and continues them, shows failed answers. Logic lives in src/scripts/chat-page.mjs and src/lib/chat-client.mjs.
 import BachLayout from "../layouts/BachLayout.astro";
+import UiIcon from "../components/UiIcon.astro";
 ---
 
 <BachLayout title="Chat & Voice-IO" currentPath="/chat">
@@ -23,7 +24,7 @@ import BachLayout from "../layouts/BachLayout.astro";
           </select>
         </label>
         <a href="/agenten/blueprints?restore=prompts" class="btn btn-secondary" title="System- und Rollenprompts einsehen, bearbeiten oder auf den selbstheilenden Werkstandard zurücksetzen">📝 Systemprompts</a>
-        <a href="/talk" class="btn btn-secondary" data-i18n="chat.talk_window">🎙️ ELLMOS Talk öffnen</a>
+        <a href="/talk" class="btn btn-secondary"><UiIcon name="mic" size={16} /> <span data-i18n="chat.talk_window">ELLMOS Talk öffnen</span></a>
         <a href="/sensation" class="btn btn-secondary">👁️ Sensation &amp; Kamera</a>
       </div>
     </header>
@@ -52,7 +53,7 @@ import BachLayout from "../layouts/BachLayout.astro";
 
         <form id="chat-composer" class="chat-composer">
           <button type="button" id="voice-dictate-btn" class="btn btn-secondary" title="Spracheingabe starten/stoppen (ellmos-voice-io)"
-            aria-label="Spracheingabe (ellmos-voice-io)" aria-pressed="false">🎙️ <span id="voice-dictate-label" data-i18n="chat.dictate">Diktat</span></button>
+            aria-label="Spracheingabe (ellmos-voice-io)" aria-pressed="false"><UiIcon name="mic" size={16} /> <span id="voice-dictate-label" data-i18n="chat.dictate">Diktat</span></button>
           <textarea id="chat-input" rows="2" placeholder="Nachricht eingeben oder per Diktat sprechen …"></textarea>
           <button type="submit" class="btn btn-primary" id="chat-send-btn" data-i18n="chat.send">Senden</button>
         </form>

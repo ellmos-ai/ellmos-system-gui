@@ -1,6 +1,7 @@
 ---
 import BachLayout from "../layouts/BachLayout.astro";
 import LegacyRouteFallback from "../components/LegacyRouteFallback.astro";
+import MemoryModelDiagram from "../components/MemoryModelDiagram.astro";
 import { legacyFallbackRoutes } from "../lib/navigation-route-inventory.mjs";
 
 const route = legacyFallbackRoutes.find((entry) => entry.path === "/help");
@@ -34,7 +35,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       </p>
     </div>
     <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
-      <a href="/memory" class="btn btn-secondary btn-sm" id="interact-link-memory">🧠 Memory bearbeiten (/memory · /agenten/memory)</a>
+      <a href="/memory" class="btn btn-secondary btn-sm" id="interact-link-memory">🧠 Fakten &amp; Lessons öffnen (/memory)</a>
       <a href="/skills" class="btn btn-secondary btn-sm" id="interact-link-skills">🧭 Skills schalten (/skills)</a>
       <a href="/notizen" class="btn btn-secondary btn-sm" id="interact-link-notizen">📝 Notizen anlegen (/notizen)</a>
       <a href="/routinen" class="btn btn-secondary btn-sm" id="interact-link-routinen">⏱️ Routinen &amp; Jobs (/routinen)</a>
@@ -50,16 +51,17 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   </nav>
 
   <!-- REITER 1: ARCHITEKTUR & KOGNITIVER SCHALTPLAN + MEMORY-KARTE (PB-25 Punkt 10) -->
-  <section id="help-panel-architecture" class="help-tab-panel" data-section-role="documentation" style="display:grid;gap:1.5rem;margin-bottom:1.5rem;">
+  <section id="help-panel-architecture" class="help-tab-panel" data-section-role="documentation" style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:1.5rem;margin-bottom:1.5rem;">
     <!-- Kognitiver Memory-Schaltplan -->
-    <div style="padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
+    <div style="min-width:0;padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
         <h2 style="margin:0;font-size:1.15rem;">🧠 Kognitiver Memory-Schaltplan (Prozess-Topologie)</h2>
-        <a href="/memory" class="btn btn-secondary btn-sm">Interaktiven Graph in Memory öffnen ↗</a>
+        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis öffnen ↗</a>
       </div>
       <p style="margin:0 0 1rem 0;font-size:0.86rem;opacity:0.85;">
-        Das Arbeitsgedächtnismodell trennt Steuerung (Zentrale Exekutive &amp; Sensoren), Kontextbereitstellung (Hooker &amp; Startprompt-Boot-Bus), Aktionskontrolle (Guards unter <a href="/governance/hooks">Governance › Hooks &amp; Guards</a>) und Lernen (<a href="/skills">Skills › Skill Keeper</a>).
+        Das Soll-Modell trennt Steuerung (Zentrale Exekutive &amp; Sensoren), Kontextbereitstellung (Hooker &amp; Startprompt-Boot-Bus), Aktionskontrolle (Guards unter <a href="/governance/hooks">Governance › Hooks &amp; Guards</a>) und Lernen (<a href="/skills#skill-keeper">Skills › Skill Keeper</a>). Die Darstellung dokumentiert Prozessideen; sie belegt keine aktive Ausführung.
       </p>
+      <MemoryModelDiagram />
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;">
         <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
           <h3 style="margin:0 0 0.35rem;font-size:0.98rem;">🗣️ 1. Aktives Kontextfenster</h3>
@@ -85,17 +87,17 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       id="kognitives-system-memory"
       data-help-cognitive-memory="true"
       data-section-role="documentation"
-      style="padding:1.4rem;border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);"
+      style="min-width:0;padding:1.4rem;border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);"
     >
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
         <div>
           <span class="badge" style="background:var(--accent);color:#fff;">🧠 5-Schichten-Gedächtnis</span>
           <h2 style="margin:0.35rem 0 0.3rem;font-size:1.3rem;">Kognitives System &amp; Gedächtnis-Architektur (Memory-Karte)</h2>
           <p style="margin:0;font-size:0.88rem;color:var(--text-muted);max-width:76ch;line-height:1.5;">
-            Die Gedächtnisarchitektur trennt strikt zwischen fünf komplementären Kognitionsschichten. Sie stellt sicher, dass flüchtige Arbeitskontexte, chronologische Verläufe, dauerhafte Fakten und freie Denknotizen sauber organisiert und durch asynchrone Konsolidierung gepflegt werden.
+            Diese fünf Schichten sind ein historisches Zielmodell. Die Karte belegt weder ihre vollständige Umsetzung noch eine asynchrone Konsolidierung. Für verfügbare Fakten und Lessons nutze <a href="/memory">das Langzeitgedächtnis</a>; andere Verläufe bleiben in ihren jeweiligen Bereichen.
           </p>
         </div>
-        <a href="/memory" class="btn btn-secondary btn-sm">Gedächtnisinspektor (/memory) ↗</a>
+        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis ansehen (/memory) ↗</a>
       </div>
 
       <!-- Die 5 Gedächtnisschichten -->
@@ -155,10 +157,10 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       <!-- Memory-Karte (Gedächtnis-Topologie) -->
       <h3 style="font-size:1.05rem;margin:1.4rem 0 0.5rem 0;color:var(--text);">Memory-Karte (Gedächtnis-Topologie &amp; Zugriffsmatrix)</h3>
       <p style="margin:0 0 0.85rem 0;font-size:0.84rem;color:var(--text-muted);line-height:1.45;">
-        Die Memory-Karte beschreibt die physische Verortung, Latenzen und Datenströme zwischen den fünf Schichten:
+        Die frühere Karte beschreibt im Soll-Modell Verortung, Latenzen und Datenströme zwischen den fünf Schichten. Sie ist keine aktuelle Betriebs- oder Laufzeitmessung:
       </p>
 
-      <div class="memory-map-container" data-memory-map="topology" style="overflow-x:auto;">
+      <div class="memory-map-container" data-memory-map="topology" style="width:100%;min-width:0;max-width:100%;overflow-x:auto;">
         <table class="memory-map-table" style="width:100%;border-collapse:collapse;font-size:0.83rem;border:1px solid rgba(148,163,184,0.22);border-radius:8px;overflow:hidden;">
           <thead>
             <tr style="background:rgba(15,23,42,0.8);text-align:left;border-bottom:1px solid rgba(148,163,184,0.22);">
@@ -208,6 +210,20 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </tbody>
         </table>
       </div>
+      <details id="memory-process-notes" style="margin-top:1.25rem;padding:1rem;border:1px solid rgba(148,163,184,0.22);border-radius:10px;background:rgba(15,23,42,0.35);">
+        <summary style="cursor:pointer;font-weight:700;">Prozessdetails aus der früheren Memory-Ansicht (Soll-Modell)</summary>
+        <p style="margin:.75rem 0;color:var(--text-muted);font-size:.84rem;line-height:1.5;">Die Prozesskarte beschreibt mögliche Teilaufgaben. Grenzen der Darstellung sind keine Modulgrenzen; mehrere Schritte können in demselben Hooker liegen. Ob ein Schritt im laufenden System ausgeführt oder durchgesetzt wird, muss am jeweiligen Anschluss belegt werden. Die frühere Memory-Seite zeigte außerdem drei gedachte Abrufwege; auch sie sind kein Nachweis einer aktiven Integration.</p>
+        <ol style="display:grid;gap:.65rem;padding-left:1.35rem;font-size:.84rem;line-height:1.5;">
+          <li><strong>Aktives Kontextfenster:</strong> flüchtiger Arbeitskontext für Systemhinweise, Nutzereingaben und Werkzeugresultate während einer Inferenz.</li>
+          <li><strong>Zentrale Exekutive:</strong> Soll-Rolle für Ziel, Regeln, Aufsicht und Prüfschritte; die konzeptionelle Darstellung weist keinen laufenden zentralen Controller nach.</li>
+          <li><strong>Sensoren:</strong> Context Reader sowie Token-, Health- und Driftbeobachtung können Befunde liefern; Beobachtung ist keine Aktionssperre.</li>
+          <li><strong>Guards:</strong> deterministische Regeln und modellgestützte Prüfungen begrenzen Aktionen nur dann, wenn ihr tatsächlicher Anschluss und ihre Wirkung belegt sind.</li>
+          <li><strong>Berechtigung und Hooker:</strong> das Modell trennt die Entscheidung <code>allow</code>, <code>ask</code> oder <code>deny</code> von der Auswahl und Zustellung eines Zusatzkontexts.</li>
+          <li><strong>Startprompt:</strong> vorgesehen ist die Zusammenstellung von Agentenrolle, Persona, Skills, Governance, Systemprompt und Aufgabenprompt vor dem Start.</li>
+          <li><strong>Früher dokumentierte Abrufwege:</strong> A bezeichnete Boot-Kontext, B einen aktiven Abruf über <code>bach mem query</code> und C eine reaktive Prüfung über Guards. Diese Beschreibungen sind historische Soll-Abläufe; die vorliegende GUI weist keinen davon als live integriert nach.</li>
+          <li><strong>Skill-Gärtner:</strong> die Bedienung für Destillation und Kandidatenfreigabe liegt unter <a href="/skills#skill-keeper">Skills &amp; Software › Skill Keeper</a>. Entwürfe benötigen eine ausdrückliche Freigabe und werden dadurch nicht automatisch aktiviert.</li>
+        </ol>
+      </details>
     </div>
   </section>
 

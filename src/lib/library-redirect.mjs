@@ -9,6 +9,7 @@ export function libraryRedirectTarget(search = '') {
   const target = new URL(LIBRARY_HOME, 'https://gui.invalid');
   if (name) target.searchParams.set('blueprint', name);
   else if (old.get('tab') === 'teams' || old.get('tab') === 'teambuilding') target.searchParams.set('tab', 'teams');
+  else if (old.get('tab') === 'roles') target.searchParams.set('tab', 'roles');
   else if (old.get('tab') === 'prompt-agents' || old.get('tab') === 'subscription-agents') target.searchParams.set('tab', 'prompt-agents');
   return target.pathname + target.search;
 }

@@ -4,10 +4,10 @@
 // "Gemini 4 Argon (Medium)", the output does not confirm it). A path comparison against feather-icons 4.29.2 (MIT) and
 // lucide-static 1.70.0 (ISC) shows that most of them reproduce or closely follow Feather/Lucide icons, some with
 // identical geometry. They are therefore attributed per icon in ICON_SOURCES and the two license texts are in
-// THIRD_PARTY_LICENSES.md. Three icons (ear, radio, sparkles) matched nothing in either set and are marked "own".
+// THIRD_PARTY_LICENSES.md. The mic uses the ticket's user-approved variant B; ear, radio and sparkles matched nothing and are marked "own".
 //
-// Style: 24x24, currentColor stroke 1.9, round caps. The shell already switches line/emoji through
-// html[data-ui-icon-style], so each icon is a pair: the line glyph (default) and the emoji (only in emoji mode).
+// Style: 24x24, currentColor stroke 1.9, round caps. The shell switches line/alternate glyph through
+// html[data-ui-icon-style]; the approved mic SVG is used for both variants.
 
 /**
  * Source of each icon: "<library>:<icon>" plus a note, or "own". Libraries need an entry in THIRD_PARTY_LICENSES.md
@@ -22,7 +22,7 @@ export const ICON_SOURCES = Object.freeze({
   "ear": "own (agy; no match in Feather 4.29.2 or Lucide 1.70.0)",
   "edit": "feather:edit-2 (derived)",
   "external": "feather:external-link (identical geometry)",
-  "mic": "feather:mic (derived)",
+  "mic": "own (approved ticket variant B from T-20261121-379890712)",
   "more": "feather:more-horizontal (identical geometry)",
   "package": "feather:box (derived)",
   "pause": "feather:pause (derived)",
@@ -47,7 +47,7 @@ const LINE_PATHS = Object.freeze({
   ear: "<path d=\"M6 10a6 6 0 1 1 12 0c0 3.5-2.5 5-3 7.5A2.5 2.5 0 0 1 10 19\"/><path d=\"M9.5 10a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2.2-2 3.5\"/>",
   edit: "<path d=\"M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 3 21l.5-4.5L17 3z\"/>",
   external: "<path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3\"/>",
-  mic: "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8\"/>",
+  mic: "<rect x=\"9\" y=\"3\" width=\"6\" height=\"10.5\" rx=\"3\"/><path d=\"M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v3.5M9.5 21h5\"/>",
   more: "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
   package: "<path d=\"M12 3 20 7.5v9L12 21 4 16.5v-9L12 3zM4 7.5 12 12l8-4.5M12 12v9M8 5.25l8 4.5\"/>",
   pause: "<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/>",
@@ -113,7 +113,8 @@ export function createIconGlyph(document, name, size = 16) {
   line.innerHTML = iconSvgMarkup(name, size);
   const emoji = document.createElement('span');
   emoji.className = 'icon-glyph icon-glyph-emoji';
-  emoji.textContent = EMOJI[name];
+  if (name === "mic") emoji.innerHTML = iconSvgMarkup(name, size);
+  else emoji.textContent = EMOJI[name];
   wrap.append(line, emoji);
   return wrap;
 }
