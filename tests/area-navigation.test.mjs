@@ -156,7 +156,7 @@ test('pages with extra query parameters or deeper paths keep their area marked',
   const cases = [
     ['/chat?slot_id=42', 'chat'], ['/tasks?create=1&assign_slot=3', 'tasks'], ['/tasks?assigned_to=user', 'tasks'],
     ['/agenten/blueprints', 'agent-library'], ['/agenten/blueprints?tab=teams', 'agent-library'],
-    ['/skills/mcp?component_id=7', 'mcp'], ['/governance/funk', 'overview'], ['/governance/regeln?tab=registry', 'rules-decisions'],
+    ['/skills/mcp?component_id=7', 'mcp'], ['/governance/funk', 'agentenfunk'], ['/governance/regeln?tab=registry', 'rules-decisions'],
     ['/governance/sperren', 'locks'], ['/governance/usecases', 'quality'], ['/system/ocean', 'systems'],
     ['/settings?tab=appearance', 'settings'], ['/settings?tab=core', 'models-resources'], ['/daemon?tab=chains', 'services'],
   ];
@@ -255,4 +255,13 @@ test('PB-25 (7): Deine Agenten in standard preset has Living & Running and Memor
   );
   assert.equal(active('standard', '/agenten/running'), 'living-running');
   assert.equal(active('standard', '/memory'), 'memory');
+});
+
+test('every area navigation entry is also reachable from the standard sidebar (one navigation, no entry that exists only in the bar)', () => {
+  const flat = items => items.flatMap(item => item.href ? [item.href] : flat(item.children || []));
+  const sidebar = new Set(nav.presets.standard.sections.flatMap(section => flat(section.items)));
+  for (const area of nav.area_navs) {
+    const missing = area.entries.map(entry => entry.href).filter(href => !sidebar.has(href));
+    assert.deepEqual(missing, [], `${area.id}: entries only in the area bar`);
+  }
 });
