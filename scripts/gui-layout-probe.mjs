@@ -2,6 +2,11 @@
 // `layoutProbe` is serialised into the page (page.evaluate), so it must stay self-contained: no imports, no closures.
 // It finds what a horizontal-overflow check cannot see: interactive elements whose boxes overlap each other and text that is
 // cut off inside its own box (scrollWidth > clientWidth) without a tooltip that gives the full label.
+// Three things are deliberately not overlaps (measured false positives of the first walkthrough, 2026-12-05):
+//  - a link that wraps over several lines: only its line boxes count, not the union box that spans the neighbours;
+//  - content that scrolls under a sticky or fixed bar (header, toolbar): the pair is only skipped when exactly one side sits in
+//    such a bar, so two controls inside the same bar, or two in the page flow, are still checked;
+//  - decoration marked data-layout-probe="ignore" (for example the header's waterline with the paper boat).
 export function layoutProbe(options = {}) {
   const MAX = options.max ?? 20;
   const MIN_OVERLAP_SHARE = options.minOverlapShare ?? 0.1; // intersection / area of the smaller box
@@ -25,22 +30,38 @@ export function layoutProbe(options = {}) {
     if (el.closest('[hidden], [inert], dialog:not([open])')) return null;
     return rect;
   };
+  const fixedBar = el => {
+    for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
+      const position = getComputedStyle(node).position;
+      if (position === 'fixed' || position === 'sticky') return node;
+    }
+    return null;
+  };
+  const boxesOf = el => (getComputedStyle(el).display === 'inline' ? Array.from(el.getClientRects()) : [el.getBoundingClientRect()])
+    .filter(box => box.width >= 2 && box.height >= 2);
   const items = [];
   for (const el of document.querySelectorAll(INTERACTIVE)) {
     const rect = shown(el);
-    if (rect) items.push({el, rect});
+    if (rect && !el.closest('[data-layout-probe="ignore"]')) items.push({el, rect, boxes: boxesOf(el), bar: fixedBar(el)});
   }
   const overlaps = [];
   for (let i = 0; i < items.length && overlaps.length < MAX; i += 1) {
     for (let j = i + 1; j < items.length && overlaps.length < MAX; j += 1) {
       const a = items[i], b = items[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
-      const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
-      if (width <= MIN_SIDE || height <= MIN_SIDE) continue;
-      const smaller = Math.min(a.rect.width * a.rect.height, b.rect.width * b.rect.height);
-      if (width * height / smaller < MIN_OVERLAP_SHARE) continue;
-      overlaps.push({a: describe(a.el), b: describe(b.el), share: Math.round(width * height / smaller * 100) / 100});
+      if (a.bar !== b.bar) continue; // one side scrolls under a sticky/fixed bar: by design, not a layout defect
+      let share = 0;
+      for (const boxA of a.boxes) {
+        for (const boxB of b.boxes) {
+          const width = Math.min(boxA.right, boxB.right) - Math.max(boxA.left, boxB.left);
+          const height = Math.min(boxA.bottom, boxB.bottom) - Math.max(boxA.top, boxB.top);
+          if (width <= MIN_SIDE || height <= MIN_SIDE) continue;
+          const smaller = Math.min(boxA.width * boxA.height, boxB.width * boxB.height);
+          share = Math.max(share, width * height / smaller);
+        }
+      }
+      if (share < MIN_OVERLAP_SHARE) continue;
+      overlaps.push({a: describe(a.el), b: describe(b.el), share: Math.round(share * 100) / 100});
     }
   }
   const clipped = [];

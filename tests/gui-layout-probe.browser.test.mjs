@@ -120,3 +120,65 @@ for (const variant of VARIANTS) {
     } finally { await context.close(); }
   });
 }
+
+// L1 (A12): the first walkthrough over the p9 preview reported 38 overlaps. Measured at scroll 0 most were not defects: content
+// that scrolls under the sticky header, links that wrap over several lines, and the header's decorative waterline.
+async function probePage(body, {viewport = {width: 390, height: 600}, scroll = 0} = {}) {
+  const context = await browser.newContext({viewport});
+  const page = await context.newPage();
+  try {
+    await page.setContent(`<style>body{margin:0;font:16px sans-serif}${body.css || ''}</style>${body.html}`);
+    if (scroll) await page.evaluate(y => window.scrollTo(0, y), scroll);
+    return await page.evaluate(layoutProbe);
+  } finally { await context.close(); }
+}
+const STICKY_PAGE = {
+  css: 'header{position:sticky;top:0;height:60px;background:#ddd}.pad{height:900px}main button{display:block;margin:0 0 20px}',
+  html: '<header><button>Menü</button></header><main><div style="height:40px"></div><button>Erster</button><button>Zweiter</button><div class="pad"></div></main>'
+};
+
+test('probe: content scrolled under a sticky header is not an overlap, two controls inside the same bar still are', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  assert.deepEqual((await probePage(STICKY_PAGE, {scroll: 20})).overlaps, [], 'scrolled under the sticky bar');
+  const twoInTheBar = {css: STICKY_PAGE.css + 'header button{position:absolute;top:0}',
+    html: '<header><button style="left:0">A</button><button style="left:20px">B</button></header>'};
+  assert.equal((await probePage(twoInTheBar)).overlaps.length, 1, 'two controls on top of each other inside the bar');
+  const inFlow = {css: 'main{position:relative;height:100px}main button{position:absolute;top:0;width:90px}',
+    html: '<main><button style="left:0">A</button><button style="left:40px">B</button></main>'};
+  assert.equal((await probePage(inFlow)).overlaps.length, 1, 'two page-flow controls on top of each other');
+});
+
+test('probe: links that wrap over several lines are checked per line box, a link laid over another one is flagged', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const prose = {css: 'p{width:260px;margin:0}',
+    html: '<p><a href="#a">Governance › Hooks &amp; Guards und noch ein langer Linktext</a> und danach <a href="#b">Skill Keeper</a></p>'};
+  assert.deepEqual((await probePage(prose)).overlaps, []);
+  const laidOver = {css: 'a{position:absolute;left:0;top:0;width:120px;height:30px}',
+    html: '<a href="#a">Eins</a><a href="#b" style="left:40px">Zwei</a>'};
+  assert.equal((await probePage(laidOver)).overlaps.length, 1);
+});
+
+test('probe: decoration marked data-layout-probe="ignore" is skipped, the same overlap without the mark is flagged', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const css = 'button{position:absolute;top:0;width:90px;height:30px}';
+  const html = mark => `<button style="left:0">RAM</button><div ${mark}><button style="left:40px">Boot</button></div>`;
+  assert.deepEqual((await probePage({css, html: html('data-layout-probe="ignore"')})).overlaps, []);
+  assert.equal((await probePage({css, html: html('')})).overlaps.length, 1);
+});
+
+test('running (390 px): the team and relay cards stay inside their section', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const context = await browser.newContext({viewport: {width: 390, height: 900}});
+  await context.route('**/api/**', backend([], {}));
+  const page = await context.newPage();
+  try {
+    await page.goto(baseUrl + '/agenten/running');
+    await page.locator('#teams').waitFor({state: 'attached'});
+    const edges = await page.evaluate(() => {
+      const section = document.querySelector('#teams').closest('details');
+      const limit = section.getBoundingClientRect().right;
+      return ['#teams', '#staffeln'].map(selector => ({selector, over: Math.round(document.querySelector(selector).getBoundingClientRect().right - limit)}));
+    });
+    for (const edge of edges) assert.ok(edge.over <= 0, `${edge.selector} reaches ${edge.over}px beyond the section`);
+  } finally { await context.close(); }
+});
