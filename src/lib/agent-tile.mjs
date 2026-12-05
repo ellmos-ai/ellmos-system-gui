@@ -90,6 +90,8 @@ function buildAction(document, id, spec = {}) {
     node.setAttribute('aria-checked', String(spec.checked === true));
     node.dataset.checked = String(spec.checked === true);
   }
+  // The row wraps instead of shortening labels; the tooltip is the safety net for a tile narrower than one label.
+  if (operable && !node.title) node.title = label;
   const ariaLabel = spec.ariaLabel || defaults.ariaLabel;
   if (ariaLabel) node.setAttribute('aria-label', ariaLabel);
   node.dataset.action = id;

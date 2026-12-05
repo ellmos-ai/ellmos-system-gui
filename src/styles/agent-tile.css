@@ -165,10 +165,11 @@
 .agent-tile > details { order: 50; }
 .agent-tile > [data-slot="actions"] { order: 99; }
 
-/* Equal columns: five controls fill one row when the tile is wide and break into 3 + 2 when it is narrow. */
+/* A wrapping row: every control keeps its full label and grows to fill the line; a control that does not fit moves to the
+   next line instead of running into its neighbour (T-20261205-491049329, "Modellbindung ändern" under "Starten"). */
 .agent-tile-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   margin-top: auto;
@@ -179,7 +180,9 @@
 .agent-tile-actions .btn,
 .agent-tile-more > summary {
   display: inline-flex;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 5.6rem;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
   height: 30px;
@@ -247,7 +250,8 @@
   white-space: nowrap;
 }
 
-.agent-tile-more { position: relative; min-width: 0; }
+.agent-tile-more { position: relative; flex: 1 1 auto; min-width: 5.6rem; }
+.agent-tile-more > summary { width: 100%; }
 .agent-tile-more > summary { list-style: none; }
 .agent-tile-more > summary::-webkit-details-marker { display: none; }
 .agent-tile-more[open] > summary { background: var(--bg-elevated); border-color: var(--border-hover); }
