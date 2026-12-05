@@ -181,17 +181,94 @@ test('backslash URL cannot escape the relative endpoint origin',async()=>{
 
 test('Polaris status parser and 409 Kein Stern write conflict helper (#2134)', () => {
   const held = parsePolarisStatus({held: true, holder: 'mac-studio', fence: 17, journal_open: false, last_rebaseline: '2026-10-31T05:00:00Z'});
+  assert.equal(held.heldState, true);
   assert.equal(held.held, true);
   assert.equal(held.holder, 'mac-studio');
   assert.equal(held.fence, 17);
   assert.equal(held.canCommitDecision, true);
   assert.ok(held.badgeLabel.includes('Fence 17'));
 
-  const unheld = parsePolarisStatus({held: false, holder: null, fence: 18, journal_open: true});
+  const unheld = parsePolarisStatus({held: false, holder: null, worker: 'standby@local', fence: 18, journal_open: true});
+  assert.equal(unheld.heldState, false);
+  assert.equal(unheld.held, false);
+  assert.equal(unheld.holder, null);
+  assert.equal(unheld.configuredWorker, 'standby@local');
   assert.equal(unheld.canCommitDecision, false);
   assert.ok(unheld.badgeLabel.includes('Kein Polaris-Stern'));
+
+  // Stateless star.describe() without running Service omits `held`: must remain unknown (null), never simulated false.
+  const statelessDescribe = parsePolarisStatus({
+    star: {available: true, kind: 'local', resource: 'decisions-chain', worker: 'decision-writer@host'},
+  });
+  assert.equal(statelessDescribe.available, true);
+  assert.equal(statelessDescribe.heldState, null);
+  assert.equal(statelessDescribe.held, false);
+  assert.equal(statelessDescribe.holder, null);
+  assert.equal(statelessDescribe.configuredWorker, 'decision-writer@host');
+  assert.equal(statelessDescribe.canCommitDecision, false);
+  assert.match(statelessDescribe.badgeLabel, /unbekannt/);
+
+  const unavailableDescribe = parsePolarisStatus({
+    star: {available: false, error: 'Oekosystem-Kette ohne konfigurierten BACH-Lead — Kette ist nur lesbar.'},
+  });
+  assert.equal(unavailableDescribe.available, false);
+  assert.equal(unavailableDescribe.heldState, null);
+  assert.equal(unavailableDescribe.holder, null);
 
   const conflict = describePolarisWriteConflict(409, {code: 'no_star_held'});
   assert.equal(conflict.state, 'no_star');
   assert.equal(conflict.badge, '409 Kein Stern');
+  assert.equal(conflict.code, 'no_star_held');
+
+  const journalConflict = describePolarisWriteConflict(409, {code: 'journal_open'});
+  assert.equal(journalConflict.state, 'no_star');
+  assert.equal(journalConflict.code, 'journal_open');
+  assert.match(journalConflict.label, /Journal/);
+
+  const clickerJournalText = describePolarisWriteConflict(409, {
+    error: 'Kein Polaris star: ein Journal liegt offen, kein rebaseline (journal_open) — Kette ist nur lesbar.',
+  });
+  assert.equal(clickerJournalText.state, 'no_star');
+  assert.equal(clickerJournalText.code, 'journal_open');
+  assert.match(clickerJournalText.label, /Journal/);
+  assert.ok(!clickerJournalText.code.includes('/'));
+
+  const clickerTextConflict = describePolarisWriteConflict(409, {
+    error: 'Kein Polaris star: Kette ist nur lesbar /synthetic/private',
+  });
+  assert.equal(clickerTextConflict.state, 'no_star');
+  assert.equal(clickerTextConflict.badge, '409 Kein Stern');
+  assert.equal(clickerTextConflict.code, 'no_star_held');
+  assert.ok(!JSON.stringify(clickerTextConflict).includes('/synthetic/private'));
+
+  const serviceLostConflict = describePolarisWriteConflict(409, {
+    error: 'Der Dienst hält den Polaris star gerade nicht (Neuerwerb läuft): unbekannt — Kette ist nur lesbar.',
+  });
+  assert.equal(serviceLostConflict.state, 'no_star');
+  assert.equal(serviceLostConflict.code, 'no_star_held');
+
+  // Contract test against decision-clicker api.status() / Service.status() payload shape (#2134).
+  const clickerService = parsePolarisStatus({
+    star: {
+      available: true,
+      kind: 'server',
+      mode: 'service',
+      resource: 'decisions-chain',
+      worker: 'clicker@mac-studio',
+      held: true,
+      fence: 42,
+      lost_count: 0,
+      error: null,
+    },
+  });
+  assert.equal(clickerService.heldState, true);
+  assert.equal(clickerService.held, true);
+  assert.equal(clickerService.holder, 'clicker@mac-studio');
+  assert.equal(clickerService.fence, 42);
+  assert.equal(clickerService.resource, 'decisions-chain');
+  assert.equal(clickerService.kind, 'server');
+  assert.equal(clickerService.journalState, null);
+  assert.equal(clickerService.canCommitDecision, true);
+  assert.ok(clickerService.badgeLabel.includes('clicker@mac-studio'));
+  assert.ok(clickerService.badgeLabel.includes('Fence 42'));
 });

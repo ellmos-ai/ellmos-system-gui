@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readTab, registryQuery, effectiveQuery, describeFailure, ageLabel, viewState, writerNotice, nextTabIndex, decisionsView, classifyBody,
-  parseLocks, parseStatus, parseDecisions, parsePolicies, parseRegistry, parseEffective} from '../src/lib/governance-readers.mjs';
+  parseLocks, parseStatus, parseDecisions, parsePolicies, parseRegistry, parseEffective, parsePolarisStatus} from '../src/lib/governance-readers.mjs';
+import {renderPolarisStatus, loadStatus} from '../src/scripts/governance-reader.mjs';
 
 // Synthetic fixtures. Field names are copied from the BACH handlers at c71e4605 (system/ prefix omitted):
 // gui/api/unified_api.py:1044-1128, gui/api/governance_registry.py:18-28,
@@ -242,9 +243,78 @@ test('the governance rules page wires tabs, keeps the old view and offers no app
   assert.match(page, /nextTabIndex/);
   assert.match(page, /decisionsView/);
   assert.match(page, /classifyBody/);
+  assert.match(page, /parsePolarisStatus/);
+  assert.match(page, /describePolarisWriteConflict/);
+  assert.match(page, /id="polaris-status-panel"/);
+  for (const id of ['polaris-status-badge', 'polaris-held', 'polaris-holder', 'polaris-fence', 'polaris-journal-open', 'polaris-last-rebaseline', 'polaris-conflict-hint'])
+    assert.ok(page.includes(`id="${id}"`) || page.includes(`'${id}'`), id);
   assert.doesNotMatch(page, /Zugriff: nur lesend/);
   assert.doesNotMatch(page, /method:\s*['"](POST|PUT|PATCH|DELETE)/);
   assert.doesNotMatch(page, /Freigeben|Approve/i);
   const nav = JSON.parse(readFileSync(new URL('../src/config/nav_config.json', import.meta.url), 'utf8'));
   assert.ok(JSON.stringify(nav).includes('/governance/sperren'));
+});
+
+test('decision panel renders Polaris status (holder, fence, held, journal_open, last_rebaseline) and 409 Kein Stern notice (#2134)', async () => {
+  const baseStatus = {
+    status: 'observed', timestamp: '2026-12-02T03:00:00Z', source: 'lock_scan_cache',
+    availability: 'available', scanned_at: null, error: null,
+    active_locks: [], lock_count: 0, policy_source: 'policy-registry', enforcement_verified: false,
+  };
+  assert.equal(parseStatus(baseStatus).polaris, null);
+  for (const bad of ['unavailable', [], true, 42]) {
+    assert.throws(() => parseStatus({...baseStatus, polaris: bad}), /polaris/);
+    assert.throws(() => parseStatus({...baseStatus, star: bad}), /polaris/);
+  }
+  const withPolaris = parseStatus({
+    ...baseStatus,
+    polaris: {held: true, holder: 'worker@mac-studio', fence: 9, journal_open: false, last_rebaseline: '2026-12-02T02:55:00Z'},
+  });
+  assert.equal(withPolaris.polaris.holder, 'worker@mac-studio');
+  assert.equal(withPolaris.polaris.fence, 9);
+
+  const ids = [
+    'governance-status-badge', 'locks-count-badge', 'decisions-count-badge', 'locks-list', 'gov-status-meta', 'decisions-list',
+    'polaris-status-badge', 'polaris-held', 'polaris-holder', 'polaris-fence', 'polaris-journal-open', 'polaris-last-rebaseline', 'polaris-conflict-hint',
+  ];
+  const nodes = Object.fromEntries(ids.map(id => [id, {textContent: '', replaceChildren() {}, querySelector: () => null}]));
+  const getEl = id => nodes[id] ?? null;
+
+  renderPolarisStatus(withPolaris.polaris, getEl);
+  assert.match(nodes['polaris-status-badge'].textContent, /Polaris-Stern gehalten.*Fence 9/);
+  assert.match(nodes['polaris-held'].textContent, /^Ja/);
+  assert.equal(nodes['polaris-holder'].textContent, 'worker@mac-studio');
+  assert.equal(nodes['polaris-fence'].textContent, '9');
+  assert.equal(nodes['polaris-journal-open'].textContent, 'Nein');
+  assert.match(nodes['polaris-last-rebaseline'].textContent, /^2026-12-02T02:55:00Z/);
+
+  // When `held: false`, local `worker` is NOT the active lease holder -> holder must render as `unbekannt`.
+  renderPolarisStatus(parsePolarisStatus({held: false, worker: 'clicker@asus', fence: 10, journal_open: true}), getEl);
+  assert.match(nodes['polaris-status-badge'].textContent, /Kein Polaris-Stern gehalten/);
+  assert.match(nodes['polaris-held'].textContent, /^Nein/);
+  assert.equal(nodes['polaris-holder'].textContent, 'unbekannt');
+  assert.match(nodes['polaris-journal-open'].textContent, /^Ja/);
+  assert.match(nodes['polaris-conflict-hint'].textContent, /409 Kein Stern.*Journal/);
+
+  // Stateless star.describe() without `held` renders `unbekannt` and passive read-only hint (no simulated `Nein`).
+  renderPolarisStatus(parsePolarisStatus({star: {available: true, kind: 'local', resource: 'decisions-chain', worker: 'writer@local'}}), getEl);
+  assert.match(nodes['polaris-status-badge'].textContent, /unbekannt/);
+  assert.equal(nodes['polaris-held'].textContent, 'unbekannt');
+  assert.equal(nodes['polaris-holder'].textContent, 'unbekannt');
+  assert.match(nodes['polaris-conflict-hint'].textContent, /^Kein eigener Schreibpfad:/);
+
+  // Passive null/absent polaris keeps passive read-only hint instead of claiming a write failed.
+  renderPolarisStatus(null, getEl);
+  assert.match(nodes['polaris-status-badge'].textContent, /Polaris-Status unbekannt/);
+  assert.equal(nodes['polaris-holder'].textContent, 'unbekannt');
+  assert.match(nodes['polaris-conflict-hint'].textContent, /^Kein eigener Schreibpfad:/);
+
+  // Malformed truthy non-object `body.polaris` in loadStatus() is caught cleanly without unhandled rejection.
+  await loadStatus(
+    async () => ({ok: true, status: 200, text: async () => JSON.stringify({...baseStatus, polaris: 'unavailable'})}),
+    getEl,
+  );
+  assert.match(nodes['governance-status-badge'].textContent, /Governance-Vertrag verletzt: \/polaris/);
+  assert.match(nodes['polaris-status-badge'].textContent, /Polaris-Status unbekannt/);
+  assert.match(nodes['polaris-conflict-hint'].textContent, /^Kein eigener Schreibpfad:/);
 });
