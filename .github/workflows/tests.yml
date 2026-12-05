@@ -36,6 +36,11 @@ jobs:
           python-version: '3.12'
       - name: Install locked dependencies
         run: npm ci
+      - name: Install Chromium for the browser tests (version pinned by package-lock playwright-core)
+        run: npx playwright-core install --with-deps chromium
+      - name: Chromium must launch (browser tests must not skip silently)
+        run: |
+          node --input-type=module -e "import {chromium} from 'playwright-core'; const b = await chromium.launch(); console.log('Chromium', b.version()); await b.close();"
       - name: Run existing GUI contract tests
         run: npm test
       - name: Build static distribution and manifest
