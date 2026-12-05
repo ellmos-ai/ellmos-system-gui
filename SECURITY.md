@@ -11,7 +11,7 @@ Mermaid remains pinned to 11.17.2. Its declared KaTeX range is `^0.16.47`; the r
 
 ## DOMPurify lockfile patch (2026-10-23)
 
-The lockfile resolves Mermaid's existing DOMPurify range to 3.4.17. No direct
+The October update resolved Mermaid's existing DOMPurify range to 3.4.17. The current lockfile resolves that same range to 3.5.1. No direct
 dependency, override, Mermaid upgrade, or sanitizer configuration change is added.
 The maintainer's [3.4.17 release](https://github.com/cure53/DOMPurify/releases/tag/3.4.17)
 addresses [split shadow-root templates](https://github.com/advisories/GHSA-cg2g-xh64-v4q7),
