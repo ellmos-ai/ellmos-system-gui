@@ -4,8 +4,11 @@
 // cut off inside its own box (scrollWidth > clientWidth) without a tooltip that gives the full label.
 // Three things are deliberately not overlaps (measured false positives of the first walkthrough, 2026-12-05):
 //  - a link that wraps over several lines: only its line boxes count, not the union box that spans the neighbours;
-//  - content that scrolls under a sticky or fixed bar (header, toolbar): the pair is only skipped when exactly one side sits in
-//    such a bar, so two controls inside the same bar, or two in the page flow, are still checked;
+//  - content that has really been scrolled under a sticky or fixed bar (header, toolbar): a pair of one bar element and one
+//    page-flow element is skipped only when the page or a scrollable ancestor of the flow element is scrolled (scrollY or
+//    scrollTop > 0). At scroll 0 nothing is "under the bar because of scrolling", so every overlap there is a defect: a floating
+//    button over a page button, a sticky header covering the first control. Pairs of two different bars, and of two controls in
+//    the same bar or in the flow, are always checked. The walkthrough probes at scroll 0.
 //  - decoration marked data-layout-probe="ignore" (for example the header's waterline with the paper boat).
 export function layoutProbe(options = {}) {
   const MAX = options.max ?? 20;
@@ -37,6 +40,13 @@ export function layoutProbe(options = {}) {
     }
     return null;
   };
+  const scrolledUnderBar = el => {
+    if (window.scrollY > 0) return true;
+    for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      if (node.scrollTop > 0) return true;
+    }
+    return false;
+  };
   const boxesOf = el => (getComputedStyle(el).display === 'inline' ? Array.from(el.getClientRects()) : [el.getBoundingClientRect()])
     .filter(box => box.width >= 2 && box.height >= 2);
   const items = [];
@@ -49,7 +59,7 @@ export function layoutProbe(options = {}) {
     for (let j = i + 1; j < items.length && overlaps.length < MAX; j += 1) {
       const a = items[i], b = items[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      if (a.bar !== b.bar) continue; // one side scrolls under a sticky/fixed bar: by design, not a layout defect
+      if (a.bar !== b.bar && !(a.bar && b.bar) && scrolledUnderBar(a.bar ? b.el : a.el)) continue; // scrolled under a bar: by design
       let share = 0;
       for (const boxA of a.boxes) {
         for (const boxB of b.boxes) {

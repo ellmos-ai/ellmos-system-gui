@@ -183,3 +183,30 @@ test('running (390 px): the team and relay cards stay inside their section', asy
     for (const edge of edges) assert.ok(edge.over <= 0, `${edge.selector} reaches ${edge.over}px beyond the section`);
   } finally { await context.close(); }
 });
+
+// Review of #205 (multi-bot): the bar exception must not hide real defects. At scroll 0 nothing is under a bar because of scrolling.
+test('probe at scroll 0: a floating button over a page button, a header covering the first control and two overlapping bars are flagged', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const floating = {css: 'main{padding:20px}.fab{position:fixed;right:10px;bottom:10px;width:90px;height:40px}main button{width:90px;height:40px;position:absolute;right:10px;bottom:10px}',
+    html: '<main><button>Seite</button></main><button class="fab">Hilfe</button>'};
+  assert.equal((await probePage(floating)).overlaps.length, 1, 'fixed floating button on a page button');
+  const covering = {css: 'header{position:sticky;top:0;height:60px}main{margin-top:-30px}',
+    html: '<header><button>Menü</button></header><main><button>Erster</button></main>'};
+  assert.equal((await probePage(covering)).overlaps.length, 1, 'sticky header covers the first control (missing top spacing)');
+  const twoBars = {css: 'header{position:sticky;top:0;height:60px}nav{position:fixed;top:0;left:0;height:40px}',
+    html: '<header><button>Menü</button></header><nav><button>Werkzeuge</button></nav><main style="height:900px"></main>'};
+  assert.equal((await probePage(twoBars)).overlaps.length, 1, 'a fixed toolbar and a sticky header on top of each other');
+});
+
+test('probe: content scrolled inside a scroll container under that container\'s sticky bar is not an overlap, unscrolled it is', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const context = await browser.newContext({viewport: {width: 390, height: 600}});
+  const page = await context.newPage();
+  try {
+    await page.setContent('<style>body{margin:0;font:16px sans-serif}.box{height:200px;overflow:auto}.bar{position:sticky;top:0;height:50px;background:#ddd}.pad{height:600px}</style>'
+      + '<div class="box"><div class="bar"><button>Leiste</button></div><div style="height:20px"></div><button>Inhalt</button><div class="pad"></div></div>');
+    assert.equal((await page.evaluate(layoutProbe)).overlaps.length, 1, 'unscrolled: the bar covers the first control');
+    await page.evaluate(() => { document.querySelector('.box').scrollTop = 100; });
+    assert.deepEqual((await page.evaluate(layoutProbe)).overlaps, [], 'scrolled under the container bar');
+  } finally { await context.close(); }
+});

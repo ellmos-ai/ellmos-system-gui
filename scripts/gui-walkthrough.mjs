@@ -135,6 +135,7 @@ async function visit(context, base, page, variant, outDir, harvest) {
     const response = await tab.goto(base + page.path, {waitUntil: 'networkidle', timeout: 30000});
     record.status = response?.status() ?? null;
     record.horizontalOverflow = await tab.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    await tab.evaluate(() => window.scrollTo(0, 0)); // pages may scroll themselves on load; overlaps are judged at scroll 0
     record.layout = await tab.evaluate(layoutProbe);
     const file = `${page.slug}-${variant.name}.png`;
     await tab.screenshot({path: join(outDir, 'screenshots', file), fullPage: true});
