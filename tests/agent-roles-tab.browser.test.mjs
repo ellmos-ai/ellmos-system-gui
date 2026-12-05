@@ -28,7 +28,7 @@ test.before(async()=>{
         response.writeHead(200,{'content-type':'application/json'});return response.end(JSON.stringify({id:3,version:1}));
       }else if(url.pathname==='/api/agenten/library')payload={templates:[
         {source:'ocean_role_socket_catalog',label:'Koordinationsrolle',role_id:'coordinator',tier:'coordination',semantic_route:'coordination',prompt:'Synthetischer Koordinationsprompt'},
-        {source:'module_manifest_role',module_id:'sample-module',role_id:'reviewer',label:'Öffentliche Modulrolle',semantic_route:'reviewer',prompt:'Synthetischer Modulrollen-Prompt',providers:['codex'],socket_id:'domain_specialist'}
+        {source:'module_manifest_role',module_id:'sample-module',role_id:'reviewer',label:'Öffentliche Modulrolle',semantic_route:'reviewer',prompt:'Synthetischer Modulrollen-Prompt',prompt_text:'Synthetischer Modulrollen-Prompt',providers:['codex'],socket_id:'domain_specialist'}
       ],role_socket_catalog:{provider_sockets:{domain_specialist:{providers:{codex:{model:'synthetic-model'}}}}}};
       else if(url.pathname==='/api/agent-studio/blueprints')payload={templates:[roleTemplate,agentTemplate],blueprints:savedPayload?[existingRole,{...savedPayload,id:3,version:1,is_template:0}]:[existingRole],blueprint_revision_contract:'bach.blueprint-revisions.v1'};
       else if(url.pathname==='/api/agenten/teams')payload={teams:[]};
