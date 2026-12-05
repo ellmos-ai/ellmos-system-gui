@@ -65,10 +65,10 @@ test('ordinary failures are not shown as privacy blocks and success has no reaso
 test('profileBody reads one entry per line, never splits names at commas, and needs a name', () => {
   assert.deepEqual(profileBody({
     clientName: ' Leonhardt, Jonas ', geburtsdatum: ' 14.05.2017 ', parents: 'Sabine Leonhardt\n\n Markus Leonhardt ',
-    address: ' Gartenstraße 18, 79102 Freiburg ', terms: 'Gartenstraße\r\nFrau Dr. Probe',
+    address: ' Musterstraße 1, 12345 Musterstadt ', terms: 'Musterstraße\r\nFrau Dr. Muster',
   }), {
     client_name: 'Leonhardt, Jonas', geburtsdatum: '14.05.2017', parent_names: ['Sabine Leonhardt', 'Markus Leonhardt'],
-    client_address: 'Gartenstraße 18, 79102 Freiburg', additional_terms: ['Gartenstraße', 'Frau Dr. Probe'],
+    client_address: 'Musterstraße 1, 12345 Musterstadt', additional_terms: ['Musterstraße', 'Frau Dr. Muster'],
   });
   assert.throws(() => profileBody({clientName: '  ', geburtsdatum: '14.05.2017'}), /Name/);
   const minimal = profileBody({clientName: 'Max Probe', geburtsdatum: '3.7.2014'});
