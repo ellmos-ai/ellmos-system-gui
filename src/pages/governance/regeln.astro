@@ -56,6 +56,23 @@ import "../../styles/governance.css";
         </div>
       </div>
     </div>
+
+    <div id="polaris-status-panel" data-contract="polaris-star-v1" style="margin-top:0.85rem;padding:0.85rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <strong style="font-size:0.85rem;color:var(--text);">Polaris-Stern (Schreiber-Lease)</strong>
+        <span class="badge" id="polaris-status-badge">Polaris-Status nicht geprüft</span>
+      </div>
+      <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.5rem;margin:0;font-size:0.78rem;">
+        <div><dt style="color:var(--text-muted);">Gehalten</dt><dd id="polaris-held" style="margin:0.1rem 0 0;color:var(--text);">unbekannt</dd></div>
+        <div><dt style="color:var(--text-muted);">Halter</dt><dd id="polaris-holder" style="margin:0.1rem 0 0;color:var(--text);">unbekannt</dd></div>
+        <div><dt style="color:var(--text-muted);">Fence</dt><dd id="polaris-fence" style="margin:0.1rem 0 0;color:var(--text);">unbekannt</dd></div>
+        <div><dt style="color:var(--text-muted);">journal_open</dt><dd id="polaris-journal-open" style="margin:0.1rem 0 0;color:var(--text);">unbekannt</dd></div>
+        <div><dt style="color:var(--text-muted);">Letztes Rebaseline</dt><dd id="polaris-last-rebaseline" style="margin:0.1rem 0 0;color:var(--text);">unbekannt</dd></div>
+      </dl>
+      <p id="polaris-conflict-hint" style="margin:0.55rem 0 0;font-size:0.76rem;color:var(--text-muted);">
+        Kein eigener Schreibpfad: Schreibzugriffe ohne Polaris-Stern oder bei offenem Journal scheitern am Writer mit HTTP 409 (Kein Stern).
+      </p>
+    </div>
   </div>
 
   <!-- TRANSPARENTE ENTSCHEIDUNGSVERARBEITUNGSREGELN & 3-STUFEN-AUTORITÄTS-TUNNEL (doc_machine.config.json) -->
