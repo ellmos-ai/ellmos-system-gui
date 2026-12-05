@@ -137,6 +137,28 @@ test('narrow touch layout exposes descriptions without horizontal scrolling', as
   const {page, context, errors} = await open('/system/ocean?tab=ocean&view=modulliste', {viewport: {width: 390, height: 844}, hasTouch: true});
   try {
     const widths = await page.evaluate(() => ({client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth}));
+    const layout = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const labels = [...document.querySelectorAll('#ocean-system .os-module-list-toolbar > label')];
+      const controls = [...document.querySelectorAll('#ocean-system .os-module-list-toolbar input, #ocean-system .os-module-list-toolbar select')];
+      return {
+        headerHeight: rect('#ocean-system .os-head').height,
+        titleRight: rect('#ocean-system .os-title-module-list').right,
+        refreshLeft: rect('#ocean-system [data-part=refresh]').left,
+        filterTopDelta: Math.abs(labels[0].getBoundingClientRect().top - labels[1].getBoundingClientRect().top),
+        filterWidths: labels.map(label => label.getBoundingClientRect().width),
+        controlHeights: controls.map(control => control.getBoundingClientRect().height),
+        tabsHeight: rect('#ocean-system [data-part=tabs]').height,
+        firstRowTop: rect('.os-module-row').top
+      };
+    });
+    assert.ok(layout.headerHeight <= 60, `module-list header wrapped to ${layout.headerHeight}px`);
+    assert.ok(layout.refreshLeft >= layout.titleRight - 1, 'refresh remains beside the short title');
+    assert.ok(layout.filterTopDelta <= 1, 'search and category filters share one row');
+    assert.ok(layout.filterWidths[0] < layout.filterWidths[1], 'category control gets the wider column');
+    assert.ok(layout.controlHeights.every(height => height >= 44), 'mobile filters retain 44px tap targets');
+    assert.ok(layout.tabsHeight >= 90, 'the existing two-row Ocean navigation remains available');
+    assert.ok(layout.firstRowTop <= 760, `first module row starts too low at ${layout.firstRowTop}px`);
     assert.ok(widths.scroll <= widths.client, `horizontal overflow ${widths.scroll} > ${widths.client}`);
     const details = page.locator('.os-module-details').first();
     await details.locator('summary').tap();

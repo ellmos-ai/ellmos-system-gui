@@ -292,4 +292,15 @@ import OceanSystem from '../../components/OceanSystem.astro';
   #ocean-system .os-title-module-list {display:none}
   html.ocean-module-list-focus #ocean-system .os-title-architecture {display:none}
   html.ocean-module-list-focus #ocean-system .os-title-module-list {display:inline}
+  @media (min-width:375px) and (max-width:640px) {
+    html.ocean-module-list-focus #ocean-system .os-head {flex-wrap:nowrap;align-items:center;gap:.5rem;margin-bottom:.55rem}
+    html.ocean-module-list-focus #ocean-system .os-head > div {flex:1 1 auto;min-width:0}
+    html.ocean-module-list-focus #ocean-system .os-head h1 {font-size:1.35rem}
+    html.ocean-module-list-focus #ocean-system [data-part="refresh"] {flex:0 0 auto;min-height:44px}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:end;column-gap:.5rem;row-gap:.3rem;margin:.45rem 0 .4rem}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar > label {width:auto;min-width:0}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar .os-kpi {grid-column:1 / -1;margin:0}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar input[type="search"],
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar select {width:100%;min-height:44px;box-sizing:border-box}
+  }
 </style>

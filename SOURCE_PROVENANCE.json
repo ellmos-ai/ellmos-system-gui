@@ -410,7 +410,7 @@
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
     "tests/report-session.test.mjs": "e3dc57aa01a5a5db8d6727822ba3f4963e0dc7f507eae490f54c5cc3bcd07a81",
-    "src/pages/system/ocean.astro": "afa34e85923cc1369470226e69bdc5f5413e090e51a24ab7116fba92cffd1eab",
+    "src/pages/system/ocean.astro": "39ecf540eb080562d435b7c0b01f133b5a1c733f508e8569fd15e7117845ab0f",
     "THIRD_PARTY_LICENSES.md": "3ad4d7b6b11db09954f353240cf5a1b61fdb2aa29701d3c321869f2bcbb485d0",
     "src/components/MemoryModelDiagram.astro": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
     "src/components/OceanSystem.astro": "e156a22bd89124cae1792f3b6732a0dad2ec23a2cfee61bdf4d60b8e7df942c2",
@@ -425,7 +425,7 @@
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "7c82fe5187991f4ec13473c40ad608e4fa814c991ddeae83d005f72044f21624",
     "tests/memory-map-default.test.mjs": "99462ecf5e51621cece5cec84616eaed303e36ec86575936a460d3b53aabc054",
-    "tests/ocean-module-list.browser.test.mjs": "8eccad8ef8da2d3fe50da9921b0543eeaeb7a8f968b44ca564b86043879bcd73",
+    "tests/ocean-module-list.browser.test.mjs": "eda31ca6a06f1e2951e824b04a70a63e1942fe1a97a0c1413df955eb656fd929",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
     "tests/pb25-items-1-4-10-12.test.mjs": "cf67d230fb9bf7a844e017f6df11be912e55ea8b5adc2ca305f38b68037a33fc",
@@ -7659,6 +7659,27 @@
           "path": "tests/ocean-module-list.browser.test.mjs",
           "previous_sha256": "46096e09275db3acf8727f4c4b23a30013f569c58313845b865de42ff64f8ca9",
           "sha256": "8eccad8ef8da2d3fe50da9921b0543eeaeb7a8f968b44ca564b86043879bcd73"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "A12: Mobile Modulliste kompakt erreichbar machen",
+      "source_base_commit": "7458de2acca8c8a16721933b47aec120124c63ba",
+      "changes": [
+        "Zwischen 375 und 640 Pixeln stehen Suche und Funktionsgruppenfilter in einer beschrifteten zweispaltigen Zeile mit mindestens 44 Pixel hohen Bedienfeldern.",
+        "Die Modullisten-Kopfzeile bleibt neben dem Aktualisieren-Button einzeilig; die übrigen Modi und schmalere Ansichten behalten ihr bisheriges Layout."
+      ],
+      "files": [
+        {
+          "path": "src/pages/system/ocean.astro",
+          "previous_sha256": "afa34e85923cc1369470226e69bdc5f5413e090e51a24ab7116fba92cffd1eab",
+          "sha256": "39ecf540eb080562d435b7c0b01f133b5a1c733f508e8569fd15e7117845ab0f"
+        },
+        {
+          "path": "tests/ocean-module-list.browser.test.mjs",
+          "previous_sha256": "8eccad8ef8da2d3fe50da9921b0543eeaeb7a8f968b44ca564b86043879bcd73",
+          "sha256": "eda31ca6a06f1e2951e824b04a70a63e1942fe1a97a0c1413df955eb656fd929"
         }
       ]
     }
