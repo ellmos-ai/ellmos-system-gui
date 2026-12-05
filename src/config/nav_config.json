@@ -245,6 +245,13 @@
                   "description": "Berechtigungen und Autoritätsgrenzen"
                 },
                 {
+                  "id": "agentenfunk",
+                  "label": "Agentenfunk",
+                  "icon": "📻",
+                  "href": "/governance/funk",
+                  "description": "Nachrichten zwischen Agenten und Systemen"
+                },
+                {
                   "id": "audit",
                   "label": "Logs & Audit",
                   "icon": "📊",
