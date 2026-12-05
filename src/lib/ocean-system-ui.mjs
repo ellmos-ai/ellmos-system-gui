@@ -150,7 +150,10 @@ function panelFor(model) {
 }
 
 function drawWires(model) {
-  const wrap = part('boardwrap'); const board = part('board'); const svg = part('wires'); const g = svg.querySelector('g');
+  const wrap = part('boardwrap'); const board = part('board'); const svg = part('wires');
+  // A queued requestAnimationFrame(redraw) can run after the view switched to the module list (no board in the DOM).
+  if (!wrap || !board || !svg) return;
+  const g = svg.querySelector('g');
   clear(g); wrap.querySelectorAll('.os-wlabel').forEach(n => n.remove());
   const w = wrap.getBoundingClientRect();
   svg.setAttribute('width', w.width); svg.setAttribute('height', w.height);
