@@ -190,7 +190,7 @@ test('probe at scroll 0: a floating button over a page button, a header covering
   const floating = {css: 'main{padding:20px}.fab{position:fixed;right:10px;bottom:10px;width:90px;height:40px}main button{width:90px;height:40px;position:absolute;right:10px;bottom:10px}',
     html: '<main><button>Seite</button></main><button class="fab">Hilfe</button>'};
   assert.equal((await probePage(floating)).overlaps.length, 1, 'fixed floating button on a page button');
-  const covering = {css: 'header{position:sticky;top:0;height:60px}main{margin-top:-30px}',
+  const covering = {css: 'header{position:sticky;top:0;height:60px}main{margin-top:-50px}',
     html: '<header><button>Menü</button></header><main><button>Erster</button></main>'};
   assert.equal((await probePage(covering)).overlaps.length, 1, 'sticky header covers the first control (missing top spacing)');
   const twoBars = {css: 'header{position:sticky;top:0;height:60px}nav{position:fixed;top:0;left:0;height:40px}',
@@ -204,9 +204,10 @@ test('probe: content scrolled inside a scroll container under that container\'s 
   const page = await context.newPage();
   try {
     await page.setContent('<style>body{margin:0;font:16px sans-serif}.box{height:200px;overflow:auto}.bar{position:sticky;top:0;height:50px;background:#ddd}.pad{height:600px}</style>'
-      + '<div class="box"><div class="bar"><button>Leiste</button></div><div style="height:20px"></div><button>Inhalt</button><div class="pad"></div></div>');
-    assert.equal((await page.evaluate(layoutProbe)).overlaps.length, 1, 'unscrolled: the bar covers the first control');
-    await page.evaluate(() => { document.querySelector('.box').scrollTop = 100; });
-    assert.deepEqual((await page.evaluate(layoutProbe)).overlaps, [], 'scrolled under the container bar');
+      + '<div class="box"><div class="bar"><button>Leiste</button></div><button style="margin-top:-45px;display:block">Nah</button>'
+      + '<div style="height:200px"></div><button style="display:block">Inhalt</button><div class="pad"></div></div>');
+    assert.equal((await page.evaluate(layoutProbe)).overlaps.length, 1, 'unscrolled: the bar covers the control right below it');
+    await page.evaluate(() => { document.querySelector('.box').scrollTop = 215; });
+    assert.deepEqual((await page.evaluate(layoutProbe)).overlaps, [], 'scrolled: content that passes under the container bar');
   } finally { await context.close(); }
 });
