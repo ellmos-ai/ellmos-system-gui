@@ -68,6 +68,9 @@ test('desktop module list filters categories, sorts measured installation status
   const {page, context, errors} = await open('/system/ocean?tab=ocean&view=modulliste');
   try {
     assert.equal(await page.locator('.os-tab.active').innerText(), 'Modulliste');
+    assert.equal(await page.getByRole('heading', {level: 1}).innerText(), 'Ocean-Modulliste');
+    assert.equal(await page.locator('#ocean-system .os-head .os-eyebrow').isVisible(), false);
+    assert.equal(await page.locator('#ocean-system .os-head > div > .os-muted').isVisible(), false);
     assert.equal(await page.locator('#ocean-host-overview').isVisible(), false, 'direct module-list link hides unrelated host cards');
     assert.equal(await page.locator('#ocean-module-surfaces-section').isVisible(), false, 'direct module-list link hides the unrelated PB-7 raster');
     assert.match(await page.locator('.os-module-scope-note').innerText(), /Installationsstatus für TEST-HOST/);
@@ -120,6 +123,7 @@ test('desktop module list filters categories, sorts measured installation status
     assert.equal(await page.locator('#ocean-module-surfaces-section').isVisible(), false);
     await page.goBack();
     assert.equal(new URL(page.url()).searchParams.get('view'), 'schaltplan');
+    assert.equal(await page.getByRole('heading', {level: 1}).innerText(), 'Ocean: Architektur und Betrieb');
     assert.equal(await page.locator('#ocean-host-overview').isVisible(), true);
     await page.goForward();
     assert.equal(new URL(page.url()).searchParams.get('view'), 'modulliste');
