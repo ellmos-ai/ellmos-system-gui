@@ -14,7 +14,7 @@
     "test:dist": "node --test tests/dist/*.test.mjs"
   },
   "dependencies": {
-    "astro": "7.3.7",
+    "astro": "7.4.14",
     "mermaid": "11.17.2"
   },
   "overrides": {
