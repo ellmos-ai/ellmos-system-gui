@@ -142,7 +142,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <button class="btn btn-sm" type="button" onclick="loadTeamsBeseelen(); loadStaffelnBeseelen();"><UiIcon name="refresh" /> Aktualisieren</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1.5rem;margin-top:1rem;align-items:start;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr));gap:1.5rem;margin-top:1rem;align-items:start;">
       <!-- TEAMS BESEELEN -->
       <div class="card" id="teams" style="background:var(--bg-dark);border:1px solid var(--border);">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
