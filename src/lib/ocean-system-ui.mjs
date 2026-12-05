@@ -15,8 +15,13 @@ let view = viewFromSearch(location.search);
 let lang = 'de';
 const state = {query: '', moduleCategory: '', publicOnly: false, org: '', visibility: '', domain: '', gitState: '', pinned: null, hovered: null};
 
+function syncModuleListPageMode() {
+  document.documentElement.classList.toggle('ocean-module-list-focus', view === 'modulliste');
+}
+
 function setView(next, push) {
   view = next;
+  syncModuleListPageMode();
   if (push) { const url = new URL(location.href); url.searchParams.set('tab', 'ocean'); url.searchParams.set('view', next); history.pushState({}, '', url); }
   render();
 }
@@ -220,7 +225,8 @@ function renderModulliste(host) {
   const toolbar = el('div', 'os-toolbar os-module-list-toolbar');
   toolbar.append(searchBox(rerender), moduleCategorySelect(model.categories, model.total, rerender), kpi(model.total, model.hits, 'Module'));
   host.append(toolbar);
-  const note = el('p', 'os-muted', 'Installationsstatus aus der kanonischen Katalogmessung. Unbekannt bedeutet: kein bestätigter Installationswert; Git-Sichtbarkeit und Katalogstatus sind davon getrennt. Beschreibung und technische Kennung öffnen sich je Modul.');
+  const hostLabel = catalog.host?.id ? 'für ' + catalog.host.id : 'dieser Ocean-Installation';
+  const note = el('p', 'os-muted os-module-scope-note', 'Installationsstatus ' + hostLabel + '.');
   host.append(note);
   if (!model.rows.length) {
     host.append(el('p', 'os-muted', model.total ? 'Keine Module passen zur Auswahl.' : 'Der Katalog enthält keine Module.'));
@@ -239,12 +245,14 @@ function renderModulliste(host) {
       const details = el('details', 'os-module-details');
       const summary = el('summary', 'os-module-summary');
       summary.append(el('span', 'os-module-name', module.name), badge(module.installationLabel, 'install-' + module.installationState));
+      const shortDescription = module.description?.trim();
+      if (shortDescription) summary.title = shortDescription;
       details.append(summary);
       const body = el('div', 'os-module-detail-body');
-      body.append(el('p', 'os-module-description', module.description?.trim() || 'Keine Kurzbeschreibung im Katalog.'));
+      body.append(el('p', 'os-module-description', shortDescription || 'Keine Kurzbeschreibung im Katalog.'));
       const meta = el('p', 'os-muted os-module-meta');
       meta.append(el('span', null, module.categoryLabel), ' · ', el('code', null, module.id));
-      body.append(meta, el('p', 'os-muted os-module-measurement', 'Messung: ' + module.measured.text));
+      body.append(meta, el('p', 'os-muted os-module-measurement', module.measured.text));
       details.append(body); item.append(details); rows.append(item);
     }
     group.append(rows); list.append(group);
@@ -344,8 +352,9 @@ async function load() {
 
 if (root) {
   part('refresh').addEventListener('click', load);
-  window.addEventListener('popstate', () => { view = viewFromSearch(location.search); render(); });
+  window.addEventListener('popstate', () => { view = viewFromSearch(location.search); syncModuleListPageMode(); render(); });
   window.addEventListener('resize', () => { if (catalog && view === 'schaltplan' && redraw) requestAnimationFrame(redraw); });
+  syncModuleListPageMode();
   renderTabs();
   load();
 }

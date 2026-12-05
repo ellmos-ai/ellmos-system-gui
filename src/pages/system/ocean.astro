@@ -2,8 +2,13 @@
 import BachLayout from '../../layouts/BachLayout.astro';
 import OceanSystem from '../../components/OceanSystem.astro';
 ---
+<script is:inline>
+  if (new URLSearchParams(location.search).get('view') === 'modulliste') {
+    document.documentElement.classList.add('ocean-module-list-focus');
+  }
+</script>
 <BachLayout title="Betrieb › Systeme & Sync-Netzbild" currentPath="/system/ocean">
-  <section style="margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);">
+  <section id="ocean-host-overview" style="margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
       <div>
         <p style="margin:0 0 0.25rem;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Systeme · Multi-Host &amp; Sync (#2485)</p>
@@ -279,3 +284,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
     })();
   </script>
 </BachLayout>
+<style is:global>
+  html.ocean-module-list-focus #ocean-host-overview,
+  html.ocean-module-list-focus #ocean-module-surfaces-section {display:none !important}
+</style>

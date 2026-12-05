@@ -68,6 +68,9 @@ test('desktop module list filters categories, sorts measured installation status
   const {page, context, errors} = await open('/system/ocean?tab=ocean&view=modulliste');
   try {
     assert.equal(await page.locator('.os-tab.active').innerText(), 'Modulliste');
+    assert.equal(await page.locator('#ocean-host-overview').isVisible(), false, 'direct module-list link hides unrelated host cards');
+    assert.equal(await page.locator('#ocean-module-surfaces-section').isVisible(), false, 'direct module-list link hides the unrelated PB-7 raster');
+    assert.match(await page.locator('.os-module-scope-note').innerText(), /Installationsstatus für TEST-HOST/);
     const groups = await page.locator('.os-module-group').evaluateAll(nodes => nodes.map(node => node.dataset.installationGroup));
     assert.deepEqual(groups, ['installed', 'not-installed', 'unknown']);
     assert.deepEqual(await page.locator('[data-installation-group="installed"] .os-module-name').allTextContents(), ['Alpha Memory', 'Gamma Connector']);
@@ -95,13 +98,32 @@ test('desktop module list filters categories, sorts measured installation status
     await page.keyboard.press('Enter');
     assert.equal(await details.getAttribute('open'), '');
     assert.equal(await details.locator('.os-module-description').innerText(), 'Gemessenes Gedächtnismodul');
+    assert.equal(await summary.getAttribute('title'), 'Gemessenes Gedächtnismodul', 'the native tooltip reuses the visible short description');
     await summary.click();
     assert.equal(await details.getAttribute('open'), null, 'mouse closes the details');
 
-    await page.getByRole('link', {name: 'Schaltplan', exact: true}).click();
+    const diagramTab = page.getByRole('link', {name: 'Schaltplan', exact: true});
+    await diagramTab.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'schaltplan');
+    assert.equal(await page.locator('#ocean-host-overview').isVisible(), true, 'the existing diagram view restores host cards');
+    assert.equal(await page.locator('#ocean-module-surfaces-section').isVisible(), true, 'the existing diagram view restores PB-7');
     const moduleCard = page.locator('.os-mod[data-key="module:alpha-core"]');
     await moduleCard.click();
     assert.match(await page.locator('.os-panel').innerText(), /Alpha Memory|Beta Control/);
+
+    const moduleListTab = page.getByRole('link', {name: 'Modulliste', exact: true});
+    await moduleListTab.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'modulliste');
+    assert.equal(await page.locator('#ocean-host-overview').isVisible(), false);
+    assert.equal(await page.locator('#ocean-module-surfaces-section').isVisible(), false);
+    await page.goBack();
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'schaltplan');
+    assert.equal(await page.locator('#ocean-host-overview').isVisible(), true);
+    await page.goForward();
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'modulliste');
+    assert.equal(await page.locator('#ocean-host-overview').isVisible(), false);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
