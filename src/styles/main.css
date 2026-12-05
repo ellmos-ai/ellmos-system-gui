@@ -2064,6 +2064,15 @@ body > footer {
     display: none;
 }
 
+/* One navigation (A12 N2/N3, variant A): where the sidebar is a permanent column, the area bar is not drawn - every
+   area entry of the standard style is a sidebar entry (tests/area-navigation.test.mjs). On narrow screens the sidebar
+   is a drawer and the bar stays. The classic style lists only the area homes, so it keeps the bar. */
+@media (min-width: 861px) {
+    html:not([data-ui-preset="classic"]) .area-nav {
+        display: none;
+    }
+}
+
 @media (max-width: 860px) {
     :root {
         --shell-header-height: 104px;
