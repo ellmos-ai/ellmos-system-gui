@@ -19,7 +19,7 @@ const receipt = JSON.parse(await readFile(join(artifacts, 'desktop-artifact.json
 assert.equal(receipt.source.commit, commit);
 assert.equal(receipt.build.run_id, Number(process.env.GITHUB_RUN_ID));
 const name = basename(receipt.bundles.app.file, '.tar.gz');
-assert.equal(name, 'OpenOcean.app');
+assert.equal(name, 'mile201.app');
 const executable = 'ellmos-system-gui-desktop';
 const entry = join('Contents', 'MacOS', executable);
 const normal = await readFile(join(artifacts, executable));

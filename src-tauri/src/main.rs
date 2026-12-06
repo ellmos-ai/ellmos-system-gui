@@ -159,13 +159,8 @@ async fn attach(
     }
     let origin = target.origin().ascii_serialization();
     let allowed_origin = origin.clone();
-    let title = if contract == "authentication_required" {
-        "Ocean (BACH) – Anmeldung erforderlich"
-    } else {
-        "Ocean (BACH)"
-    };
     let backend = WebviewWindowBuilder::new(&app, BACKEND, WebviewUrl::External(target.clone()))
-        .title(title)
+        .title("mile201")
         .visible(false)
         .inner_size(1280.0, 840.0)
         .min_inner_size(640.0, 480.0)
@@ -285,7 +280,7 @@ fn main() {
             // Tauri shortens the exact name "index.html" to a pathless custom URL.
             // Use the explicit file so the connection navigation policy can match it.
             WebviewWindowBuilder::new(app, CONNECTION, WebviewUrl::App("./index.html".into()))
-                .title("Ocean (BACH) verbinden")
+                .title("mile201")
                 .inner_size(760.0, 620.0)
                 .min_inner_size(560.0, 520.0)
                 .on_navigation(local_document)
