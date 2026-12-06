@@ -2,7 +2,7 @@
 
 ## Pinned source and scope
 
-Source: `ellmos-ai/bach`, public commit `8884fcd2277f5db89e1a267a81042b33358278b8`, `system/gui/web/src`, eight frontend test files and the public `system/gui/static/js/device-fetch.js` helper. Destination baseline: `ellmos-ai/ellmos-system-gui` commit `85dbe25fe665fb6d540f9a689773b5616b49bc60`.
+Source: `ellmos-ai/bach`, public commit `8884fcd2277f5db89e1a267a81042b33358278b8`, `system/gui/web/src`, eight frontend test files and the public `system/gui/static/js/device-fetch.js` helper. Destination baseline: `open201miles/201miles-universal-gui` commit `85dbe25fe665fb6d540f9a689773b5616b49bc60`.
 
 The byte comparison identified 32 additional source files and 22 differing common files. Common files that only differed in newlines were initially retained; the final shared source normalizes text to LF with `.gitattributes` so the recorded hashes survive fresh Windows and Unix checkouts. `SOURCE_PROVENANCE.json` records all 63 reviewed import records: 54 source files, eight test files and the device-fetch helper. Every record includes the original source SHA-256, destination SHA-256 and an adaptation flag.
 

@@ -13,5 +13,5 @@ test('the module declares only the shared static distribution capabilities', asy
   assert.deepEqual(manifest.provides, ['gui.static.distribution', 'gui.same-origin.client']);
   assert.deepEqual(manifest.requires, []);
   assert.deepEqual(manifest.state, {ownership: 'none', location: 'none'});
-  assert.equal(manifest.source_of_truth.repository, 'https://github.com/ellmos-ai/ellmos-system-gui');
+  assert.equal(manifest.source_of_truth.repository, 'https://github.com/open201miles/201miles-universal-gui');
 });

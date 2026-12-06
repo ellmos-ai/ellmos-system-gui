@@ -25,7 +25,7 @@
       },
       "endpoints": [
         "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json",
-        "https://github.com/ellmos-ai/ellmos-system-gui/releases/latest/download/latest.json"
+        "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json"
       ]
     }
   },
@@ -38,7 +38,7 @@
     "publisher": "ellmos-ai",
     "category": "Productivity",
     "license": "MIT",
-    "homepage": "https://github.com/ellmos-ai/ellmos-system-gui",
+    "homepage": "https://github.com/open201miles/201miles-universal-gui",
     "shortDescription": "Desktop connection to OpenOcean (BACH)",
     "linux": {
       "deb": {

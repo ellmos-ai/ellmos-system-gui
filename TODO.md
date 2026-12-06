@@ -1,6 +1,6 @@
 # Release and integration tasks
 
-Historical release audit: 2026-10-03. Productive source import: 2026-10-08; release acceptance remains open. Repository: `ellmos-ai/ellmos-system-gui`.
+Historical release audit: 2026-10-03. Productive source import: 2026-10-08; release acceptance remains open. Repository: `open201miles/201miles-universal-gui`.
 
 ## Status
 

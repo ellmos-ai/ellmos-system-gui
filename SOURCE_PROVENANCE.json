@@ -437,7 +437,7 @@
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166"
   },
-  "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
+  "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
     ".gitattributes",
     "ellmos-module.v2.json",
