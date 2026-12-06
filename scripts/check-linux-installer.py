@@ -21,11 +21,11 @@ from desktop_update_fixture import (
 )
 
 APP = Path("/usr/bin/ellmos-system-gui-desktop")
-PRODUCT = "open-ocean"
+PRODUCT = "mile201"
 LEGACY = "bach-ocean"
-WINDOWS = {PRODUCT: "Ocean (BACH) verbinden", LEGACY: "BACH · Ocean verbinden"}
+WINDOWS = {PRODUCT: "mile201", LEGACY: "BACH · Ocean verbinden"}
 LAUNCHERS = {
-    PRODUCT: Path("/usr/share/applications/OpenOcean.desktop"),
+    PRODUCT: Path("/usr/share/applications/mile201.desktop"),
     LEGACY: Path("/usr/share/applications/BACH Ocean.desktop"),
 }
 APP_ID = "ai.ellmos.system-gui.desktop"
