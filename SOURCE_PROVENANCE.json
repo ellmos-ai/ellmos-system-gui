@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "d46b12b4d886e9fd62576b6fc82509d2f9d5440c8aaa02db156ac7a3a0adae26",
-    "README.md": "9f58eb83030f049221a7945eb6595789d3a4fb2900ac67f084490ba023bb4979",
-    "RELEASE_GATE.md": "98075186b8f74585889b1ed14fc0de120fbd39827ffcbf8849963c4037187ad1",
+    "README.md": "ccb1f8024d157d7acc370ed8371d522a25ca3d4ae5133faae44245a0ebed5455",
+    "RELEASE_GATE.md": "ca551f65f494752e4463a4e048ce5657d7a4df7cfdf77ecafecdb3d15ead30f2",
     "SECURITY.md": "ec89bad193b46f950706d904fb652494977240e88784680e84cc14cb01619b43",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c",
-    "package-lock.json": "2045bad7e6e7ecdce3e0feafb0c88ae3466b642a495a21bddaea74f9f9602499",
-    "package.json": "1151d40cc6dec707e8518559b484abdfa11c88c1910f11c437e12d38c3e39c91",
+    "ellmos-module.v2.json": "12879ea9e717de2a775d5427e04db15e96c50be58aff4b59b93c111f81aa1746",
+    "package-lock.json": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82",
+    "package.json": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
     "public/page-reads.v1.json": "0859e8c1638b34194cb38256460fb093841166d92ce1ff9dcc6b2f7dcb14dbd5",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -7877,6 +7877,52 @@
           "path": "ellmos-module.v2.json",
           "previous_sha256": "673320d7159378e70bffe9da156a3bb852126105cf28f286014c9bcd3c122d9c",
           "sha256": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Bump shared GUI and Tauri desktop metadata to 0.2.44 (release of #207-#214 including mile201 branding).",
+      "files": [
+        {
+          "path": "package.json",
+          "previous_sha256": "1151d40cc6dec707e8518559b484abdfa11c88c1910f11c437e12d38c3e39c91",
+          "sha256": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "2045bad7e6e7ecdce3e0feafb0c88ae3466b642a495a21bddaea74f9f9602499",
+          "sha256": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c",
+          "sha256": "12879ea9e717de2a775d5427e04db15e96c50be58aff4b59b93c111f81aa1746"
+        },
+        {
+          "path": "README.md",
+          "previous_sha256": "9f58eb83030f049221a7945eb6595789d3a4fb2900ac67f084490ba023bb4979",
+          "sha256": "ccb1f8024d157d7acc370ed8371d522a25ca3d4ae5133faae44245a0ebed5455"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "previous_sha256": "98075186b8f74585889b1ed14fc0de120fbd39827ffcbf8849963c4037187ad1",
+          "sha256": "ca551f65f494752e4463a4e048ce5657d7a4df7cfdf77ecafecdb3d15ead30f2"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "previous_sha256": "ad7c652b308c6e388d3ab2b0316bcc67268128abb91ef2e9fa56415498729330",
+          "sha256": "6c05eed42c5d191e7cbb8c8232244a51a8bdcf463231ff29a044d89978eabdfe"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "previous_sha256": "192ed79f9a5fcac56bb25b7a2198abed03b169b9ee67afc68c3b50e55a8bd302",
+          "sha256": "cebcb12852f37941f519b0405e3a186754caee7662b9a6f750dd65090302dcb5"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "previous_sha256": "8de8a802ee33a5e340c6e7afae1f95474f7ef0cabc2f13249c0aa0cb73003503",
+          "sha256": "b2dfa9b35041c5abb9f628d2ccd412fb2e3e530a4ddffcb65b246500c91257ba"
         }
       ]
     }
