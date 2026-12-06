@@ -183,7 +183,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <details class="card collapsible-section talk-slot-section" id="talk-slot" aria-labelledby="talk-slot-title" open>
     <summary class="card-header">
       <span>
-        <span class="card-title" id="talk-slot-title"><UiIcon name="radio" /> ELLMOS Talk und Funkgerät</span>
+        <span class="card-title" id="talk-slot-title"><UiIcon name="radio" /> mile201 Talk und Funkgerät</span>
         <span class="section-description">Legt fest, welches Modell am Funkgerät in der Kopfzeile, im Begleitfenster und im Tray antwortet.</span>
       </span>
     </summary>
@@ -847,10 +847,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       buddha_chat: 'System-Agent · Chat: Persönlicher Assistent (Koordination & Aufgaben-Routing)',
       buddha_always_on: 'System-Agent · Always-On: Hintergrund-Wächter',
       buddha_connector: 'System-Agent · Connectoren: Telegram / WhatsApp / Signal (Koordination & Routing)',
-      buddha_talk: 'System-Agent · ELLMOS-Talk: Live-Funkgerät (Koordination & Sprache)',
+      buddha_talk: 'System-Agent · mile201 Talk: Live-Funkgerät (Koordination & Sprache)',
       interface_sensation: 'System-Agent · Sensation & Open-Compute (Hardwareschnittstelle)',
       interface_homecontrol: 'System-Agent · SmartHome / HomeControl (Hardwareschnittstelle)',
-      interface_robotics: 'System-Agent · ELLMOS Robotics (Hardwareschnittstelle)',
+      interface_robotics: 'System-Agent · mile201 Robotics (Hardwareschnittstelle)',
     };
 
     function isCanonicalSystemRole(agent) {
@@ -1444,7 +1444,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const talkActive = (talkOpModeEl?.value || 'ptt') !== 'off';
         const talkModel = (talkModelEl?.value || 'buddha-default').trim();
         const talkPersona = (talkPersonaEl?.value || 'buddha').trim();
-        const talkAgent = {id: 'buddha_talk', name: 'ELLMOS-Talk · Funkgerät', enabled: talkActive, status: talkActive ? 'ready' : 'paused'};
+        const talkAgent = {id: 'buddha_talk', name: 'mile201 Talk · Funkgerät', enabled: talkActive, status: talkActive ? 'ready' : 'paused'};
         const talkCard = renderAgentTile(talkAgent, 'talk', {
           statusLabel: talkActive ? 'Ready · Living' : 'Pausiert', tone: talkActive ? 'ok' : 'idle',
           modelLines: [talkActive ? `Modellbindung: ${talkModel} (${talkPersona})` : 'Keine Modellbindung · Schnittstelle inaktiv'],

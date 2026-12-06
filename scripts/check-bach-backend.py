@@ -274,7 +274,7 @@ def check_macos_application(origin, worker_count, open_task_id, app, manifest, o
     binary = app / "Contents" / "MacOS" / "ellmos-system-gui-desktop"
     candidate = binary.read_bytes()
     assert b"OCEAN_MAC_SMOKE_INPUTS" not in candidate, "Expected the regular DMG build"
-    assert app.parent.name == "Applications" and app.name == "OpenOcean.app"
+    assert app.parent.name == "Applications" and app.name == "mile201.app"
     runner_temp = Path(os.environ["RUNNER_TEMP"]).resolve()
     assert app.resolve().is_relative_to(runner_temp)
     output = out.resolve()
