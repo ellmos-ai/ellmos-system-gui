@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {parseHooks, parsePermissionMatrix} from '../src/lib/governance-readers.mjs';
+import {isLocalLockMasterOrigin, parseHooks, parsePermissionMatrix} from '../src/lib/governance-readers.mjs';
 import {createGovernanceRequest} from '../src/lib/governance-request.mjs';
+import {mountLocalLockMasterView} from '../src/scripts/governance-reader.mjs';
 
 const hooksBody = (over = {}) => ({success: true, available: true, concept: 'hook-master', detail: 'Ein zentraler hook-master ist als Konzept vorgesehen.',
   db_guard_present: true, hooks: [{name: 'bach-db-guard.sh', present: true, path: 'C:\private\bach-db-guard.sh'}, {name: 'other.sh', present: false}],
@@ -72,4 +74,55 @@ test('the read-only transport accepts exactly the two new read endpoints', async
   assert.equal(seen.at(-1), 'ok');
   await request.load('/api/governance/evaluate-permission', parsePermissionMatrix, ok(matrixBody()), () => 'ok');
   assert.equal(seen.at(-1), 'contract');
+});
+
+test('isLocalLockMasterOrigin allows loopback http/https origins and rejects remote/file/malformed origins', () => {
+  for (const ok of [
+    {hostname: '127.0.0.1', protocol: 'http:'},
+    {hostname: 'localhost', protocol: 'http:'},
+    {hostname: 'LOCALHOST', protocol: 'https:'},
+    {hostname: '[::1]', protocol: 'http:'},
+    {hostname: '::1', protocol: 'https:'},
+  ]) {
+    assert.equal(isLocalLockMasterOrigin(ok), true, JSON.stringify(ok));
+  }
+  for (const bad of [
+    null,
+    undefined,
+    {},
+    {hostname: '127.0.0.1', protocol: 'file:'},
+    {hostname: 'localhost', protocol: 'ftp:'},
+    {hostname: 'ocean.example.invalid', protocol: 'https:'},
+    {hostname: '192.0.2.10', protocol: 'http:'},
+  ]) {
+    assert.equal(isLocalLockMasterOrigin(bad), false, JSON.stringify(bad));
+  }
+});
+
+test('mountLocalLockMasterView reveals template only on loopback http(s) and keeps reader intact otherwise', () => {
+  let replacedWith = null;
+  const cloned = {id: 'lock-master-card'};
+  const templateNode = {
+    content: {cloneNode: deep => (deep === true ? cloned : null)},
+    replaceWith: node => { replacedWith = node; },
+  };
+  const doc = {getElementById: id => (id === 'lock-master-local-view' ? templateNode : null)};
+
+  assert.equal(mountLocalLockMasterView(doc, {hostname: 'remote.invalid', protocol: 'https:'}), false);
+  assert.equal(replacedWith, null);
+  assert.equal(mountLocalLockMasterView(doc, {hostname: '127.0.0.1', protocol: 'file:'}), false);
+  assert.equal(replacedWith, null);
+  assert.equal(mountLocalLockMasterView(doc, {hostname: '127.0.0.1', protocol: 'http:'}), true);
+  assert.equal(replacedWith, cloned);
+});
+
+test('sperren page keeps Lock-Master full-view behind loopback template without dead fragment links', () => {
+  const sperren = readFileSync(new URL('../src/pages/governance/sperren.astro', import.meta.url), 'utf8');
+  assert.match(sperren, /<template id="lock-master-local-view">/);
+  assert.match(sperren, /href="http:\/\/127\.0\.0\.1:8095\/"/);
+  assert.match(sperren, /mountLocalLockMasterView\(/);
+  assert.match(sperren, /mountReader\("locks"\)/);
+  for (const dead of ['#user-lock', '#condition-release', '#prune-stale']) {
+    assert.equal(sperren.includes(dead), false, `dead fragment ${dead} must not remain`);
+  }
 });

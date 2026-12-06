@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Shared read-only client of the governance pages (Control Room, Regeln, Sperren). Every function works on the elements
 // that exist on the page and ignores the rest, so each sub route mounts only the parts it shows.
-import {readTab, registryQuery, effectiveQuery, describeFailure, ageLabel, viewState, writerNotice, nextTabIndex, decisionsView, classifyBody, BODY_PROBLEM,
+import {readTab, isLocalLockMasterOrigin, registryQuery, effectiveQuery, describeFailure, ageLabel, viewState, writerNotice, nextTabIndex, decisionsView, classifyBody, BODY_PROBLEM,
   parseStatus, parseLocks, parseDecisions, parsePolicies, parseRegistry, parseEffective, parseCapabilities,
   parsePolarisStatus, describePolarisWriteConflict} from '../lib/governance-readers.mjs';
 import {createGovernanceRequest} from '../lib/governance-request.mjs';
@@ -269,6 +269,15 @@ export async function loadStatus(fetchImpl = globalThis.fetch, getEl = $) {
   if (label) label.textContent = view.state === 'unknown' ? 'Entscheidungsregister unbekannt'
     : view.state === 'empty' ? 'Keine Registerdateien gefunden' : 'Entscheidungsregister geladen';
   renderPolarisStatus(model.polaris, getEl);
+}
+
+export function mountLocalLockMasterView(doc = document, locationLike = window.location) {
+  if (!isLocalLockMasterOrigin(locationLike)) return false;
+  const localView = doc?.getElementById('lock-master-local-view');
+  if (!localView || !localView.content || typeof localView.replaceWith !== 'function') return false;
+  if (typeof HTMLTemplateElement !== 'undefined' && !(localView instanceof HTMLTemplateElement)) return false;
+  localView.replaceWith(localView.content.cloneNode(true));
+  return true;
 }
 
 // Reader panel of one tab (locks, decisions, policies, registry, effective).
