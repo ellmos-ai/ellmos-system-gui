@@ -100,7 +100,7 @@ test('tasks: detail explains the last reason in plain words and keeps the raw co
     const block = page.locator('#task-view-returns .return-block');
     await block.waitFor();
     assert.match(await block.innerText(), /65× zurückgegeben/);
-    assert.match(await block.innerText(), /Sperrstatus des BACH-Zwillings unbekannt/);
+    assert.match(await block.innerText(), /Sperrstatus des mile201-Zwillings unbekannt/);
     assert.match(await block.innerText(), /Finder/);
     assert.match(await block.innerText(), /Der Fehler liegt am Host, nicht an dieser Aufgabe/);
     assert.equal(await block.locator('code').innerText(), 'host_precondition:twin_status_unknown');
@@ -142,7 +142,7 @@ test('running: the card of a running worker shows the shield of its task; a wait
     assert.match(await run.innerText(), /65× zurückgegeben/);
     const wait = page.locator('[data-worker-wait="twin_status_unknown"]');
     await wait.waitFor();
-    assert.match(await wait.innerText(), /Wartet auf Voraussetzung: Sperrstatus des BACH-Zwillings unbekannt/);
+    assert.match(await wait.innerText(), /Wartet auf Voraussetzung: Sperrstatus des mile201-Zwillings unbekannt/);
     assert.match(await wait.innerText(), /Versuch 3/);
     assert.match(await wait.innerText(), /nächste Prüfung in 4 min/);
     const ended = page.locator('[data-appearance-worker="worker-ended"] .provider-request-status').first();
@@ -161,7 +161,7 @@ test('sessions: a worker chat is marked when its worker returned tasks, and the 
     await page.locator('#history-source').selectOption('all');
     const marker = page.locator('[data-session-problem="returns"]');
     await marker.waitFor();
-    assert.match(await marker.innerText(), /Problem: 2 Rückgaben in 24 Stunden · Sperrstatus des BACH-Zwillings unbekannt/);
+    assert.match(await marker.innerText(), /Problem: 2 Rückgaben in 24 Stunden · Sperrstatus des mile201-Zwillings unbekannt/);
     assert.equal(await page.locator('[data-session-problem]').count(), 1, 'the user chat is not marked');
     await marker.getByRole('button', {name: 'Rückgaben ansehen'}).click();
     const timeline = page.locator('#returns-panel [data-return-timeline]');

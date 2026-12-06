@@ -93,10 +93,10 @@
                 },
                 {
                   "id": "ocean-modules",
-                  "label": "Ocean-Module",
+                  "label": "mile201-Module",
                   "icon": "🌊",
                   "href": "/skills/ocean",
-                  "description": "Registrierte Ocean-Quellen durchsuchen"
+                  "description": "Registrierte mile201-Quellen durchsuchen"
                 },
                 {
                   "id": "plugins",
@@ -174,7 +174,7 @@
               "label": "Systeme",
               "icon": "🖥️",
               "href": "/system/ocean",
-              "description": "Systemübersicht und Ocean-Schaltplan"
+              "description": "Systemübersicht und mile201-Schaltplan"
             },
             {
               "id": "installation-updates",
@@ -305,7 +305,7 @@
       ]
     },
     "classic": {
-      "label": "Ocean-BACH-Klassik",
+      "label": "mile201-Klassik",
       "description": "Die vertraute Navigation mit zehn Bereichen unter drei Überschriften.",
       "home": {
         "id": "dashboard",

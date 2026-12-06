@@ -3,7 +3,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
 import '../styles/ticket-symbols.css';
 interface Props { board: 'skills' | 'plugins' | 'mcp' | 'software' | 'ocean' }
 const {board} = Astro.props;
-const titles = {skills:'Skill-Zentrale',plugins:'Plugins',mcp:'MCP-Connections',software:'Software',ocean:'Ocean'};
+const titles = {skills:'Skill-Zentrale',plugins:'Plugins',mcp:'MCP-Connections',software:'Software',ocean:'mile201'};
 const descriptions = {
   skills:'Aktuelle Anleitungen lesen, anpassen und mit ihrer Historie vergleichen.',
   plugins:'Plugin-Bibliotheken und Installationen deiner Agenten-Clients.',
@@ -16,11 +16,11 @@ const tabs = [
   {board:'mcp',label:'MCP-Connections',href:'/skills/mcp'},
   {board:'skills',label:'Skill-Zentrale',href:'/skills'},
   {board:'software',label:'Software',href:'/skills/software'},
-  {board:'ocean',label:'Ocean',href:'/skills/ocean'},
+  {board:'ocean',label:'mile201',href:'/skills/ocean'},
 ];
 ---
 <section id="capability-board" data-board={board} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
-  {board === 'ocean' && <p class="text-muted">Module und Quellen finden · <a href="/system/ocean">Ocean-Modulschaltplan in System öffnen ↗</a> · <a href="/modules">Alle Ocean-Module &amp; 7-Schritte-Verträge ↗</a></p>}
+  {board === 'ocean' && <p class="text-muted">Module und Quellen finden · <a href="/system/ocean">mile201-Modulschaltplan in System öffnen ↗</a> · <a href="/modules">Alle mile201-Module &amp; 7-Schritte-Verträge ↗</a></p>}
   <header class="board-heading">
     <div><p class="board-eyebrow">Skills & Software</p><h1>{titles[board]}</h1><p>{descriptions[board]}</p></div>
     <div class="board-actions" id="board-actions">
@@ -46,10 +46,10 @@ const tabs = [
           <strong style="font-size:1.05rem;color:var(--text);">ellmos-controlcenter-mcp (ControlCenter-MCP)</strong>
         </div>
         <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
-          Zentraler Meta-Server für Capability-Discovery (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>), Profile, Tool-Bundles, Locks und Governance. Die Standardliste zeigt aktuelle MCP-Namen; historische BACH-Aliasse werden ausgeblendet.
+          Zentraler Meta-Server für Capability-Discovery (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>), Profile, Tool-Bundles, Locks und Governance. Die Standardliste zeigt aktuelle MCP-Namen; historische mile200-Aliasse werden ausgeblendet.
         </p>
         <details id="mcp-legacy-aliases" class="mcp-legacy-aliases">
-          <summary>Historische BACH-Namen und Migration</summary>
+          <summary>Historische mile200-Namen und Migration</summary>
           <p>Diese Aliasnamen sind nicht Teil der MCP-Standardliste. Bestehende Direktverweise mit ihrer Komponenten-ID zeigen den Eintrag weiterhin an.</p>
           <ul>
             <li><code>bach-codecommander</code> → <code>ellmos-codecommander-mcp</code></li>

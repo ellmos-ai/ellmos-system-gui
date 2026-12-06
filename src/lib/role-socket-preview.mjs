@@ -80,7 +80,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const source = isModuleRole(template)
       ? (moduleId ? 'Modulrolle: ' + moduleId : 'Modulrolle')
       : template.source === 'ocean_role_socket_catalog'
-        ? 'Ocean-Rollenkatalog'
+        ? 'mile201-Rollenkatalog'
         : text(template.tier, 'Rolle');
     const badge = element(document, 'span', source);
     badge.className = 'studio-state';
@@ -125,7 +125,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     cards.push(card);
   }
   if (!cards.length && normalizedQuery) {
-    const empty = element(document, 'p', 'Keine passenden Ocean-Rollen für diesen Suchbegriff.');
+    const empty = element(document, 'p', 'Keine passenden mile201-Rollen für diesen Suchbegriff.');
     Object.assign(empty.style, {color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0.25rem 0'});
     cards.push(empty);
   }

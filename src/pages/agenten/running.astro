@@ -350,7 +350,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       </div>
 
       <div style="padding:1.25rem;overflow-y:auto;flex:1;">
-        <p id="worker-blueprint-description" class="worker-control-note">Vorlage wird aus der BACH-Rollendefinition geladen…</p>
+        <p id="worker-blueprint-description" class="worker-control-note">Vorlage wird aus der mile201-Rollendefinition geladen…</p>
         <form id="worker-blueprint-form" class="worker-blueprint-form">
           <details><summary>Bild & Symbol</summary>
             <input id="worker-avatar" type="hidden" /><input id="worker-symbol" type="hidden" />
@@ -360,7 +360,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             <p id="worker-skill-state" role="status"></p>
             <button type="button" class="btn btn-sm" id="worker-refresh-skills" disabled onclick="refreshWorkerSkills()">Gebundene Skills auf aktuelle Fassung setzen</button>
           </details>
-          <label>Anzeigename<input id="worker-blueprint-name" type="text" maxlength="120" value="BACH Hintergrundworker" required></label>
+          <label>Anzeigename<input id="worker-blueprint-name" type="text" maxlength="120" value="mile201 Hintergrundworker" required></label>
           <label>Worker-Modus<select id="worker-blueprint-sub-mode" required disabled><option value="">Modi werden geladen…</option></select></label>
           <label>Ausführung<select id="worker-blueprint-run-mode"><option value="continuous">Fortlaufend bis Stopp</option><option value="once">Einzellauf</option></select></label>
           <label>Task-ID (optional)<input id="worker-blueprint-task-id" type="number" min="1" max="2147483647" inputmode="numeric" placeholder="Für einen gezielten Auftrag"></label>
@@ -397,8 +397,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             <label>Maximale Unter-Experten<input id="worker-blueprint-max-experts" type="number" min="1" max="10" value="3" required></label>
             <label>Modellzuordnung je Experte (JSON, optional)<textarea id="worker-blueprint-expert-models" rows="2" maxlength="2000" placeholder='{"entwickler":"Modell-ID aus dem Katalog"}'></textarea></label>
           </div>
-          <label class="worker-blueprint-prompt">Zusatzauftrag (optional)<textarea id="worker-blueprint-task-prompt" rows="3" maxlength="20000" placeholder="Leer lassen: Der Worker sucht nach dem Start eine offene BACH-Aufgabe."></textarea></label>
-          <label class="worker-blueprint-check"><input id="worker-blueprint-system-prompt" type="checkbox" checked> BACH-Systemprompt einbinden</label>
+          <label class="worker-blueprint-prompt">Zusatzauftrag (optional)<textarea id="worker-blueprint-task-prompt" rows="3" maxlength="20000" placeholder="Leer lassen: Der Worker sucht nach dem Start eine offene mile201-Aufgabe."></textarea></label>
+          <label class="worker-blueprint-check"><input id="worker-blueprint-system-prompt" type="checkbox" checked> mile201-Systemprompt einbinden</label>
           <label class="worker-blueprint-check"><input id="worker-blueprint-allow-tools" type="checkbox" checked> Werkzeuge erlauben</label>
           <div class="worker-blueprint-submit">
             <small id="worker-blueprint-model-status" role="status" aria-live="polite">Modellquelle wird geprüft…</small>
@@ -705,16 +705,16 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const owned = owner.state === 'owned_by_this_system' && owner.holder_is_this_system === true && owner.flame === true && freshOwner;
         const flame = document.getElementById('hardware-flame');
         flame.classList.toggle('is-owned', owned);
-        document.getElementById('torch-svg-title').textContent = owned ? 'RAM-Zuteilung: BACH rechnet ohne gemeldete Compute-Konkurrenz' : 'RAM-Zuteilung ohne bestätigte eigene Belegung';
+        document.getElementById('torch-svg-title').textContent = owned ? 'RAM-Zuteilung: mile201 rechnet ohne gemeldete Compute-Konkurrenz' : 'RAM-Zuteilung ohne bestätigte eigene Belegung';
         document.getElementById('fackel-holder').textContent = owned ? String(owner.holder || 'Eigenes System') :
           owner.state === 'foreign' && freshOwner ? String(owner.holder || 'Fremdes System') :
           owner.state === 'competing_compute_reported' && freshOwner ? 'Rechenjobs melden Konkurrenz' :
-          owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler BACH-Lauf' :
+          owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler mile201-Lauf' :
           owner.state === 'stale' ? 'Status veraltet' : 'Nicht geprüft';
         document.getElementById('fackel-owner-reason').textContent = owned ? 'Frischer Belegungsnachweis für dieses System.' :
           owner.state === 'foreign' && freshOwner ? 'Ein anderes System hält aktuell die RAM-Zuteilung.' :
-          owner.state === 'competing_compute_reported' && freshOwner ? 'Ein lokaler Compute-Lock meldet konkurrierende Rechenjobs; BACH-Belegung wird deshalb nicht behauptet.' :
-          owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass BACH gerade keine Inferenz ausführt.' :
+          owner.state === 'competing_compute_reported' && freshOwner ? 'Ein lokaler Compute-Lock meldet konkurrierende Rechenjobs; mile201-Belegung wird deshalb nicht behauptet.' :
+          owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass mile201 gerade keine Inferenz ausführt.' :
           owner.state === 'stale' ? 'Der letzte Belegungsnachweis ist zu alt.' : 'Der Ressourcen-Adapter fehlt oder liefert keinen Beleg.';
         currentPriority = ['compute', 'ollama'].includes(f.priority?.value) ? f.priority.value : null;
         document.getElementById('fackel-priority').textContent = currentPriority === 'compute' ? 'Compute' :
@@ -2133,7 +2133,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const roleSelect = document.getElementById('worker-blueprint-role');
         roleSelect.replaceChildren(...data.expert_roles.map(item => new Option(item.label, item.id)));
         roleSelect.disabled = false;
-        document.getElementById('worker-blueprint-name').value = data.name || 'BACH Hintergrundworker';
+        document.getElementById('worker-blueprint-name').value = data.name || 'mile201 Hintergrundworker';
         document.getElementById('worker-blueprint-turns').value = data.defaults.max_tool_rounds ?? 25;
         document.getElementById('worker-blueprint-mode').value = data.defaults.mode === 'safe' ? 'safe' : 'full';
         document.getElementById('worker-blueprint-think').value = data.defaults.think === true ? 'true' : 'false';

@@ -18,11 +18,11 @@ test('PB-25 Punkt (1): Skills-Bibliothek bereinigt - keine "BACH vanilla" Dummie
   assert.equal(formatSkillOrigin({origin: 'mac-studio'}), 'Mac Studio');
   assert.equal(formatSkillOrigin({source: 'mac-studio/skills'}), 'Mac Studio');
   assert.equal(formatSkillOrigin({system: 'studio'}), 'Mac Studio');
-  assert.equal(formatSkillOrigin({origin: 'bach'}), 'BACH');
-  assert.equal(formatSkillOrigin({source_system: 'bach-core'}), 'BACH');
-  assert.equal(formatSkillOrigin({path: '/User/OneDrive/.TOPICS/.AI/.SKILLS/skills/dev'}), 'Ocean .SKILLS');
-  assert.equal(formatSkillOrigin({origin: 'ocean'}), 'Ocean .SKILLS');
-  assert.equal(formatSkillOrigin({}), 'Ocean .SKILLS');
+  assert.equal(formatSkillOrigin({origin: 'bach'}), 'mile200');
+  assert.equal(formatSkillOrigin({source_system: 'bach-core'}), 'mile200');
+  assert.equal(formatSkillOrigin({path: '/User/OneDrive/.TOPICS/.AI/.SKILLS/skills/dev'}), 'mile201 .SKILLS');
+  assert.equal(formatSkillOrigin({origin: 'ocean'}), 'mile201 .SKILLS');
+  assert.equal(formatSkillOrigin({}), 'mile201 .SKILLS');
 
   // Ehrliche Meldung bei leerer/offline Quelle
   assert.match(capabilityBoardUiMjs, /Skill-Bibliothek nicht geladen \(\/api\/capabilities bzw\. \/api\/skills offline\)/);

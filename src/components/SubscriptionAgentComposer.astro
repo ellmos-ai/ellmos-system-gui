@@ -1,7 +1,7 @@
   <section class="subscription-board" aria-labelledby="subscription-title">
     <header class="subscription-header">
       <div>
-        <p class="eyebrow">BACH · Open-Ocean</p>
+        <p class="eyebrow">mile201 · Backend &amp; Adapter</p>
         <h2 id="subscription-title">Startprompt für externe Agenten</h2>
         <p class="lead">Stelle einen quellengebundenen Startprompt zusammen. Diese Vorschau startet keinen Agenten und übernimmt keine Aufgabe.</p>
       </div>
@@ -10,8 +10,8 @@
 
     <section class="source-state" aria-label="Anbindung">
       <p id="subscription-status" role="status" aria-live="polite">Quellen werden geprüft …</p>
-      <p><strong>BACH / verbundener Backendadapter:</strong> <span id="subscription-route-state">unbekannt</span></p>
-      <p><strong>Open-Ocean:</strong> unbekannt, solange kein eigener Adapter diese Route bestätigt.</p>
+      <p><strong>mile201 / verbundener Backendadapter:</strong> <span id="subscription-route-state">unbekannt</span></p>
+      <p><strong>mile201-Erweiterung:</strong> unbekannt, solange kein eigener Adapter diese Route bestätigt.</p>
     </section>
 
     <form id="subscription-form" class="subscription-form">
@@ -33,10 +33,10 @@
         <p class="muted">Nur ganzzahlige, aktuelle Blueprint-Revisionen sind auswählbar. Unpassende Revisionen bleiben gesperrt.</p>
         <fieldset>
           <legend>Bootquellen</legend>
-          <p class="muted">Wähle Systemwissen und BACH-Anleitung ausdrücklich aus derselben Skillbibliothek. Die Versionshashes werden gebunden. Prüfe die fachliche Eignung der gewählten Texte.</p>
+          <p class="muted">Wähle Systemwissen und mile201-Anleitung ausdrücklich aus derselben Skillbibliothek. Die Versionshashes werden gebunden. Prüfe die fachliche Eignung der gewählten Texte.</p>
           <div class="field-grid">
             <label>Systemwissen<select id="subscription-boot-system" name="boot_system" required><option value="">Quellen werden geladen …</option></select></label>
-            <label>BACH-Anleitung<select id="subscription-boot-bach" name="boot_bach" required><option value="">Quellen werden geladen …</option></select></label>
+            <label>mile201-Anleitung<select id="subscription-boot-bach" name="boot_bach" required><option value="">Quellen werden geladen …</option></select></label>
           </div>
           <p class="muted">Vollständiger Textmodus: Boot-, Blueprint- und Zusatzskills werden zusammen höchstens 30 unterschiedliche Quellen. Ein Pfadzugriff des Zielclients wird nicht bestätigt. Der Backendadapter muss den Bootquellen-Vertrag v2 unterstützen.</p>
         </fieldset>

@@ -45,7 +45,7 @@ async function withSession(reportCase, action) {
     if (reportCase !== activeCase) return;
     if (!started || started.success !== true) return started;
     if (typeof started.session_id !== 'string' || !started.session_id.trim()) {
-      throw new Error('BACH hat keine Sitzung bestätigt.');
+      throw new Error('mile201 hat keine Sitzung bestätigt.');
     }
     reportCase.sessionId = started.session_id;
     setStatus('report-session-id', reportCase.sessionId);
@@ -112,7 +112,7 @@ $('report-prompt-form')?.addEventListener('submit', event => {
     period: value('report-period'), knowledgeBase: $('report-kb')?.checked !== false, instructions: value('report-instructions'),
   };
   step('report-prompt-status', (id, options) => buildPrompt(id, form, options), result => {
-    if (typeof result.prompt !== 'string' || !result.prompt.trim()) throw new Error('BACH hat keinen Prompt bestätigt.');
+    if (typeof result.prompt !== 'string' || !result.prompt.trim()) throw new Error('mile201 hat keinen Prompt bestätigt.');
     $('report-prompt').value = result.prompt;
     $('report-prompt-box').hidden = false;
     return `Prompt bereit (${result.prompt_length} Zeichen).`;

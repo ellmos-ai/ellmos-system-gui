@@ -172,7 +172,7 @@ function initializeStudio() {
         ? "Modulrolle: " + moduleOrigin.module_id
         : bp.role_source === "module_manifest_role" && typeof bp.module_id === "string" && bp.module_id
           ? "Modulrolle: " + bp.module_id
-        : bp.role_source === "ocean_role_socket_catalog" ? "Ocean-Rollenkatalog" : "";
+        : bp.role_source === "ocean_role_socket_catalog" ? "mile201-Rollenkatalog" : "";
       return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top">'+image+'<span class="studio-state" data-running="'+String(slot?.running===true)+'">'+escapeHtml(blueprintState(bp))+'</span></div>'+
         '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3><p>'+escapeHtml(bp.description||bp.persona_role||labels[bp.kind])+'</p>'+
         (roleSource?'<p class="studio-note">'+escapeHtml(roleSource)+'</p>':"")+'</div>'+

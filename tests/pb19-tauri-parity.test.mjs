@@ -34,7 +34,7 @@ test('Tauri product and window titles use mile201 without changing the app ident
   const tauri = readJson('src-tauri/tauri.conf.json');
   assert.equal(tauri.productName, 'mile201');
   assert.equal(tauri.identifier, 'ai.ellmos.system-gui.desktop');
-  assert.match(tauri.bundle.shortDescription, /mile201 \(BACH\)/);
+  assert.match(tauri.bundle.shortDescription, /mile201 \(mile200\)/);
 
   const mainRs = readText('src-tauri/src/main.rs');
   assert.equal((mainRs.match(/\.title\("mile201"\)/g) || []).length, 2);

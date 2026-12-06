@@ -28,7 +28,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
           <strong>🍎 Mac Studio (Leader)</strong>
           <span class="badge" id="ocean-host-mac-badge">24/7 Server &amp; Compute</span>
         </div>
-        <p id="ocean-host-mac-summary" style="margin:0;font-size:0.81rem;color:var(--text-muted);">Zentraler BACH/Ocean-Server &amp; lokaler Compute-Host (<code>bach.db</code> Hauptinstanz via Tailscale/SSH). Live-Modellstatus wird geladen …</p>
+        <p id="ocean-host-mac-summary" style="margin:0;font-size:0.81rem;color:var(--text-muted);">Zentraler mile201-Server &amp; lokaler Compute-Host (<code>bach.db</code> Hauptinstanz via Tailscale/SSH). Live-Modellstatus wird geladen …</p>
       </article>
 
       <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
@@ -106,7 +106,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
           fetch('/api/system/cluster-cockpit').catch(() => null),
           fetch('/api/system/models/tuning').catch(() => null),
         ]);
-        const parts = ['Zentraler BACH/Ocean-Server (bach.db via Tailscale/SSH)'];
+        const parts = ['Zentraler mile201-Server (bach.db via Tailscale/SSH)'];
         if (tuningRes && tuningRes.ok) {
           const td = await tuningRes.json();
           const ram = Number(td?.host_ram_gib || 0);
@@ -126,7 +126,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
         }
         summary.textContent = parts.join(' · ');
       } catch (_) {
-        summary.textContent = 'Zentraler BACH/Ocean-Server (bach.db via Tailscale/SSH) · Live-Modellstatus derzeit nicht erreichbar.';
+        summary.textContent = 'Zentraler mile201-Server (bach.db via Tailscale/SSH) · Live-Modellstatus derzeit nicht erreichbar.';
       }
     })();
 

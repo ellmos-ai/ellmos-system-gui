@@ -164,7 +164,7 @@ export const PORTABLE_AVATAR_PRESETS = [
   },
   {
     "id": "preset:gemini-role-10-ocean-system-navigator",
-    "name": "Ocean · Systemnavigation · Gemini"
+    "name": "mile201 · Systemnavigation · Gemini"
   },
   {
     "id": "preset:robot-01-raupen-tueftler",

@@ -14,10 +14,10 @@ const isInt = value => Number.isSafeInteger(value) && value >= 0;
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 const HOST = {
-  twin_status_unknown: ['Sperrstatus des BACH-Zwillings unbekannt',
+  twin_status_unknown: ['Sperrstatus des mile201-Zwillings unbekannt',
     'Auf dem Mac sind OneDrive-Platzhalterdateien (REPO.pointer.json) nicht heruntergeladen. Im Finder „Immer auf diesem Gerät behalten“ wählen. Der Worker wartet und prüft selbst erneut.'],
-  canonical_twin_unconfirmed: ['Hauptordner von BACH nicht bestätigt',
-    'Der Sperrscanner konnte den kanonischen BACH-Ordner nicht zuordnen. Zwillingsindex und Pointer-Dateien prüfen.'],
+  canonical_twin_unconfirmed: ['Hauptordner von mile201 nicht bestätigt',
+    'Der Sperrscanner konnte den kanonischen mile201-Ordner nicht zuordnen. Zwillingsindex und Pointer-Dateien prüfen.'],
   lock_scanner_unavailable: ['Sperrscanner nicht verfügbar',
     'Der Scanner fehlt oder ist nicht konfiguriert. Pfad der Lock-Werkzeuge auf dem Host prüfen.'],
   lock_scan_failed: ['Sperrscan fehlgeschlagen', 'Der Scan lieferte keine lesbare Ausgabe. Log des Dienstes prüfen.'],

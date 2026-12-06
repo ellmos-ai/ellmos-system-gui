@@ -3,7 +3,7 @@
 import {parseTrigger} from './agent-triggers.mjs';
 
 export const SOURCE_KEYS = ['bach', 'ocean', 'module', 'life'];
-export const SOURCE_LABEL = {bach: 'BACH', ocean: 'Ocean', module: 'Modul', life: 'Life · persönlich'};
+export const SOURCE_LABEL = {bach: 'mile200', ocean: 'mile201', module: 'Modul', life: 'Life · persönlich'};
 
 const reasonFor = status => status === 401 || status === 403 ? 'Geräteanmeldung erforderlich'
   : status === 404 ? 'Pfad nicht vorhanden (Backend ohne diese Schnittstelle)' : `Schnittstelle nicht verfügbar (HTTP ${status})`;
@@ -116,7 +116,7 @@ export function createRoutinesClient(fetcher = globalThis.fetch) {
     const failed = [jobs.reason && `Daemon-Jobs: ${jobs.reason}`, recurring.reason && `Wiederkehrende Aufgaben: ${recurring.reason}`].filter(Boolean);
     const bachItems = bach.flat();
     sources.bach = {state: failed.length === 0 ? 'available' : failed.length === 2 ? 'unavailable' : 'partial', reason: failed.join('; ') || null,
-      count: bachItems.length, note: daemon.value?.running === false && jobs.value ? 'Der BACH-Daemon ist gestoppt: Jobs laufen nicht von selbst.' : null};
+      count: bachItems.length, note: daemon.value?.running === false && jobs.value ? 'Der mile201-Daemon ist gestoppt: Jobs laufen nicht von selbst.' : null};
     const oceanItems = take('ocean', ocean, v => v.map(fromTrigger));
     sources.ocean = {state: ocean.value ? 'available' : 'unavailable', reason: ocean.reason || null, count: oceanItems.length, note: null};
     const moduleItems = take('module', module, v => v.map(fromModule));

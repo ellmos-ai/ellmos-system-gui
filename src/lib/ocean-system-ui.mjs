@@ -230,7 +230,7 @@ function renderModulliste(host) {
   const toolbar = el('div', 'os-toolbar os-module-list-toolbar');
   toolbar.append(searchBox(rerender), moduleCategorySelect(model.categories, model.total, rerender), kpi(model.total, model.hits, 'Module'));
   host.append(toolbar);
-  const hostLabel = catalog.host?.id ? 'für ' + catalog.host.id : 'dieser Ocean-Installation';
+  const hostLabel = catalog.host?.id ? 'für ' + catalog.host.id : 'dieser mile201-Installation';
   const note = el('p', 'os-muted os-module-scope-note', 'Installationsstatus ' + hostLabel + '.');
   host.append(note);
   if (!model.rows.length) {
