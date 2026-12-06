@@ -20,7 +20,7 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "673320d7159378e70bffe9da156a3bb852126105cf28f286014c9bcd3c122d9c",
+    "ellmos-module.v2.json": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c",
     "package-lock.json": "2045bad7e6e7ecdce3e0feafb0c88ae3466b642a495a21bddaea74f9f9602499",
     "package.json": "1151d40cc6dec707e8518559b484abdfa11c88c1910f11c437e12d38c3e39c91",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
@@ -437,7 +437,7 @@
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166"
   },
-  "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
+  "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
     ".gitattributes",
     "ellmos-module.v2.json",
@@ -7866,6 +7866,17 @@
           "path": "src-tauri/Cargo.lock",
           "previous_sha256": "4fcbf2b7282c9d8d1aa645a75bb5bfe651e788cb15df95328bc1090f58dbd438",
           "sha256": "8de8a802ee33a5e340c6e7afae1f95474f7ef0cabc2f13249c0aa0cb73003503"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Point moved repository links and current_frontend_authority to open201miles/201miles-universal-gui.",
+      "files": [
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "673320d7159378e70bffe9da156a3bb852126105cf28f286014c9bcd3c122d9c",
+          "sha256": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c"
         }
       ]
     }

@@ -38,7 +38,7 @@
     "publisher": "ellmos-ai",
     "category": "Productivity",
     "license": "MIT",
-    "homepage": "https://github.com/ellmos-ai/ellmos-system-gui",
+    "homepage": "https://github.com/open201miles/201miles-universal-gui",
     "shortDescription": "Desktop connection to mile201 (BACH)",
     "linux": {
       "deb": {
