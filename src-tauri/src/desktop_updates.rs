@@ -15,7 +15,7 @@ use crate::{local_document, AttachPermit, CONNECTION};
 // old one stays as the fallback until the repository has moved.
 const ENDPOINTS: [&str; 2] = [
     "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json",
-    "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json",
+    "https://github.com/ellmos-ai/ellmos-system-gui/releases/latest/download/latest.json",
 ];
 const SCHEMA: &str = "ellmos-system-gui.desktop-update.v1";
 

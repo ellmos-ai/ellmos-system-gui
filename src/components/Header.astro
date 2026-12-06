@@ -108,7 +108,7 @@ function lineIconSvg(id: string): string {
     <a href="/" class="logo">
       <span class="logo-icon" id="gui-brand-icon" aria-hidden="true">◆</span>
       <img id="gui-brand-image" alt="" hidden width="28" height="28" />
-      <span class="logo-text" id="gui-brand-label">System GUI</span>
+      <span class="logo-text" id="gui-brand-label">mile201</span>
     </a>
     <span id="backend-origin-badge" class="backend-origin-badge" data-tone="unknown" role="status" aria-live="polite">Backend unbekannt</span>
     <button
@@ -206,12 +206,12 @@ function lineIconSvg(id: string): string {
         class="quick-action-btn talk-trigger-btn talk-handmic-img-btn"
         aria-expanded="false"
         aria-controls="header-talk-popover"
-        aria-label="ELLMOS Talk / Funkgerät-Sprechhandgerät öffnen"
-        title="ELLMOS Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk"
+        aria-label="mile201 Talk / Funkgerät-Sprechhandgerät öffnen"
+        title="mile201 Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk"
       >
         <img
           src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';"
-          alt="ELLMOS Talk Funkgerät-Sprechhandgerät"
+          alt="mile201 Talk Funkgerät-Sprechhandgerät"
           class="talk-handmic-thumb"
           width="36"
           height="36"
@@ -224,7 +224,7 @@ function lineIconSvg(id: string): string {
         id="header-talk-popover"
         class="talk-console-popover"
         role="dialog"
-        aria-label="ELLMOS Talk & Funkgerät Steuerung"
+        aria-label="mile201 Talk & Funkgerät Steuerung"
         hidden
       >
         <!-- 1. Instrument Console Top Bar -->
@@ -236,7 +236,7 @@ function lineIconSvg(id: string): string {
             </div>
             <div class="talk-console-titles">
               <div class="talk-console-title-row">
-                <strong>ELLMOS Talk</strong>
+                <strong>mile201 Talk</strong>
                 <span class="talk-console-freq">CH-01 · KLASSE 1</span>
                 <span id="header-talk-runtime-badge" class="talk-console-badge">Browser</span>
               </div>
@@ -378,7 +378,7 @@ function lineIconSvg(id: string): string {
             type="button"
             id="header-talk-popout-btn"
             class="talk-footer-link"
-            title="Öffnet ELLMOS Talk als eigenständiges, schwebendes Begleitfenster"
+            title="Öffnet mile201 Talk als eigenständiges, schwebendes Begleitfenster"
           >
             <UiIcon name="external" /> Begleitfenster
           </button>
@@ -525,13 +525,14 @@ function lineIconSvg(id: string): string {
       if (state.schema !== 'ellmos-system-gui.brand.v1') return;
       if (typeof state.label !== 'string' || typeof state.product !== 'string'
           || typeof state.logo_text !== 'string') return;
-      const label = state.label.trim();
-      const product = state.product.trim();
+      const currentName = value => /^(?:open[ -]?ocean|ellmos(?: system gui)?|system gui)$/i.test(value.trim()) ? 'mile201' : value.trim();
+      const label = currentName(state.label);
+      const product = currentName(state.product);
       if (!label || !product || label.length > 48 || product.length > 48) return;
       document.getElementById('gui-brand-label').textContent = label;
       document.querySelectorAll('[data-gui-brand-label]').forEach(el => { el.textContent = label; });
       document.querySelectorAll('[data-gui-brand-product]').forEach(el => { el.textContent = product; });
-      document.title = document.title.replace(/ \| System GUI$/, '') + ' | ' + product;
+      document.title = document.title.replace(/ \| mile201$/, '') + ' | ' + product;
       const icon = document.getElementById('gui-brand-icon');
       icon.textContent = state.logo_text;
       const img = document.getElementById('gui-brand-image');
@@ -967,7 +968,7 @@ function lineIconSvg(id: string): string {
         try {
           new tauriWv('ellmos-talk-companion', {
             url: '/talk?companion=1',
-            title: 'ELLMOS Talk · Funkgerät & Begleiter',
+            title: 'mile201 Talk · Funkgerät & Begleiter',
             width: 430,
             height: 680,
             alwaysOnTop: true,
@@ -1469,7 +1470,7 @@ function lineIconSvg(id: string): string {
     async function dictateViaBackendStt(el, btn, statusEl) {
       const lang = (document.documentElement.lang || "de") === "en" ? "en" : "de";
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function" || typeof window.MediaRecorder !== "function") {
-        if (statusEl) statusEl.textContent = "Kein Audio-Eingabegerät verfügbar — öffne ELLMOS Talk (/talk)…";
+        if (statusEl) statusEl.textContent = "Kein Audio-Eingabegerät verfügbar — öffne mile201 Talk (/talk)…";
         window.open("/talk?companion=1", "ellmos-talk-companion", "width=430,height=680");
         return;
       }

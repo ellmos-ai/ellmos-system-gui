@@ -117,7 +117,7 @@ function Test-SignedNsisUpdate($Installer, $InstallerHash, $PayloadHash, $Versio
     & node $cli build --ci --no-sign --bundles nsis --config $baselineConfig -- --locked | Out-Host
     if ($LASTEXITCODE) { throw "Building the NSIS baseline failed (exit $LASTEXITCODE)." }
     $bundles = Join-Path $root 'src-tauri/target/release/bundle/nsis'
-    $baseline = Join-Path $bundles "OpenOcean_${baselineVersion}_x64-setup.exe"
+    $baseline = Join-Path $bundles "mile201_${baselineVersion}_x64-setup.exe"
     $baselineHash = (Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash.ToLowerInvariant()
 
     $directory = Join-Path $fixture 'installed app'

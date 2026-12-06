@@ -80,11 +80,11 @@ export function buildPermissionsMatrixViewModel(overrides = {}) {
   return {
     schema: PERMISSIONS_MATRIX_CONTRACT_SCHEMA,
     welcome_card: {
-      title: "Willkommen bei BACH & Open-Ocean",
+      title: "Willkommen bei mile201",
       capabilities_summary: [
         "Lass Agenten sicher auf diesem PC helfen (Berechtigungen jederzeit einzeln steuerbar)",
         "Behalte dein lokales Gateway & deine Modelle unter deiner Kontrolle",
-        "Sprich live mit deiner KI über ELLMOS Talk & universelle Spracheingabe",
+        "Sprich live mit deiner KI über mile201 Talk & universelle Spracheingabe",
       ],
       safety_notice: {
         headline: "Bevor du startest: Risiken & Sicherheit",

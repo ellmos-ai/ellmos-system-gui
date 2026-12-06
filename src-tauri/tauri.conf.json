@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenOcean",
+  "productName": "mile201",
   "version": "0.2.43",
   "identifier": "ai.ellmos.system-gui.desktop",
   "build": {
@@ -25,7 +25,7 @@
       },
       "endpoints": [
         "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json",
-        "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json"
+        "https://github.com/ellmos-ai/ellmos-system-gui/releases/latest/download/latest.json"
       ]
     }
   },
@@ -39,7 +39,7 @@
     "category": "Productivity",
     "license": "MIT",
     "homepage": "https://github.com/open201miles/201miles-universal-gui",
-    "shortDescription": "Desktop connection to OpenOcean (BACH)",
+    "shortDescription": "Desktop connection to mile201 (BACH)",
     "linux": {
       "deb": {
         "conflicts": [

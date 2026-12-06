@@ -50,7 +50,7 @@ final class OceanDMGUITests: XCTestCase {
         app.launchEnvironment = ["HOME": input.home, "CFFIXED_USER_HOME": input.home]
         app.launch()
 
-        let connection = try require(app.windows["Ocean (BACH) verbinden"], "Installed connection window not found")
+        let connection = try require(app.windows["mile201"], "Installed connection window not found")
         let connect = try require(connection.buttons["Verbinden"].firstMatch,
                                   "Connect button not found", in: connection)
         let address = try require(connection.textFields["Backendadresse"].firstMatch, "Backend address field not found", in: connection)
@@ -63,7 +63,7 @@ final class OceanDMGUITests: XCTestCase {
         consent.click()
         connect.click()
 
-        let backend = try require(app.windows["Ocean (BACH)"], "BACH backend window not found")
+        let backend = try require(app.windows["mile201"], "BACH backend window not found")
         let web = backend
         let heading = web.staticTexts.matching(NSPredicate(format: "title BEGINSWITH %@", "Willkommen")).firstMatch
         _ = try require(heading, "Dashboard did not render in WKWebView", in: backend)

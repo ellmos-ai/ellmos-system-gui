@@ -1,4 +1,4 @@
-// Herkunft und Datenstand der Usecase-Liste. Nur Ocean liefert `source` (open201miles/201miles-adaptive-installer tools/gui_bridge.py,
+// Herkunft und Datenstand der Usecase-Liste. Nur Ocean liefert `source` (ellmos-ai/open-ocean tools/gui_bridge.py,
 // usecases_reader); BACH nicht. Fehlt es oder ist es ungueltig, gibt es keine Anzeige (null).
 const text = value => typeof value === 'string' && value.trim() ? value.trim() : null;
 

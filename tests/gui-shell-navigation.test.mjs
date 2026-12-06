@@ -188,12 +188,12 @@ test('mobile drawer traps Tab and Shift+Tab and keeps its close control reachabl
 });
 
 test('runtime brand updates the logo text without a stale accessible-name override', async () => {
-  const label = { textContent: 'System GUI' };
-  const product = { textContent: 'System GUI' };
+  const label = { textContent: 'mile201' };
+  const product = { textContent: 'mile201' };
   const icon = { textContent: '◆' };
   const image = { hidden: true, onerror: null, src: '' };
   const document = {
-    title: 'Dashboard | System GUI',
+    title: 'Dashboard | mile201',
     getElementById(id) {
       return {
         'gui-brand-label': label,
@@ -207,6 +207,7 @@ test('runtime brand updates the logo text without a stale accessible-name overri
       return [];
     },
   };
+  let brand = { label: 'Ozean GUI', product: 'Ozean' };
   const fetch = async (path, options) => {
     assert.equal(path, '/api/gui/brand');
     assert.equal(options.cache, 'no-store');
@@ -215,8 +216,7 @@ test('runtime brand updates the logo text without a stale accessible-name overri
       async json() {
         return {
           schema: 'ellmos-system-gui.brand.v1',
-          label: 'Ozean GUI',
-          product: 'Ozean',
+          ...brand,
           logo_text: '🌊',
         };
       },
@@ -238,7 +238,17 @@ test('runtime brand updates the logo text without a stale accessible-name overri
   assert.equal(product.textContent, 'Ozean');
   assert.equal(icon.textContent, '🌊');
   assert.equal(document.title, 'Dashboard | Ozean');
+  for (const oldName of ['OpenOcean', 'Open Ocean', 'ELLMOS System GUI', 'ELLMOS', 'System GUI']) {
+    brand = { label: oldName, product: oldName };
+    document.title = 'Dashboard | mile201';
+    await refreshGuiBrand();
+    assert.equal(label.textContent, 'mile201');
+    assert.equal(product.textContent, 'mile201');
+    assert.equal(document.title, 'Dashboard | mile201');
+  }
   assert.match(header, /<a href="\/" class="logo">/);
+  assert.match(header, /id="gui-brand-label">mile201<\/span>/);
+  assert.match(layout, /\$\{title\} \| mile201/);
 });
 
 test('shell redesign keeps device auth, saved themes, branding and backend-origin checks', () => {
