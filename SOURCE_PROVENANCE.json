@@ -20,7 +20,7 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "f633bb3341229f686bc8af8fc2b0fbd09b6908c0fc46c44d4a6349a65eddb719",
+    "ellmos-module.v2.json": "12879ea9e717de2a775d5427e04db15e96c50be58aff4b59b93c111f81aa1746",
     "package-lock.json": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82",
     "package.json": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
@@ -437,7 +437,7 @@
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166"
   },
-  "current_frontend_authority": "ellmos-ai/ellmos-system-gui",
+  "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
     ".gitattributes",
     "ellmos-module.v2.json",
@@ -7871,6 +7871,17 @@
     },
     {
       "date": "2026-12-06",
+      "summary": "Point moved repository links and current_frontend_authority to open201miles/201miles-universal-gui.",
+      "files": [
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "673320d7159378e70bffe9da156a3bb852126105cf28f286014c9bcd3c122d9c",
+          "sha256": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Bump shared GUI and Tauri desktop metadata to 0.2.44 (release of #207-#214 including mile201 branding).",
       "files": [
         {
@@ -7885,8 +7896,8 @@
         },
         {
           "path": "ellmos-module.v2.json",
-          "previous_sha256": "673320d7159378e70bffe9da156a3bb852126105cf28f286014c9bcd3c122d9c",
-          "sha256": "f633bb3341229f686bc8af8fc2b0fbd09b6908c0fc46c44d4a6349a65eddb719"
+          "previous_sha256": "37f5af2bbf9ed67956cf78233c52cf19f1983b3fb3946e369561bf39a547f75c",
+          "sha256": "12879ea9e717de2a775d5427e04db15e96c50be58aff4b59b93c111f81aa1746"
         },
         {
           "path": "README.md",
@@ -7900,8 +7911,8 @@
         },
         {
           "path": "src-tauri/tauri.conf.json",
-          "previous_sha256": "c9a7b250ffe599cbeb80384c0753e774bd6172fc14b39a0c8738fc71433b8c0c",
-          "sha256": "0343f412233545824497a517d60218ea9bbcea8fdb961cbb66f3980154515cb8"
+          "previous_sha256": "ad7c652b308c6e388d3ab2b0316bcc67268128abb91ef2e9fa56415498729330",
+          "sha256": "6c05eed42c5d191e7cbb8c8232244a51a8bdcf463231ff29a044d89978eabdfe"
         },
         {
           "path": "src-tauri/Cargo.toml",
