@@ -10,8 +10,13 @@ use tauri_plugin_updater::{Config, Update, UpdaterExt};
 
 use crate::{local_document, AttachPermit, CONNECTION};
 
-const ENDPOINT: &str =
-    "https://github.com/ellmos-ai/ellmos-system-gui/releases/latest/download/latest.json";
+// The updater asks these addresses in order and takes the first one that answers with a release
+// manifest; a 404 or a network error falls through to the next. The new address comes first, the
+// old one stays as the fallback until the repository has moved.
+const ENDPOINTS: [&str; 2] = [
+    "https://github.com/open201miles/201miles-universal-gui/releases/latest/download/latest.json",
+    "https://github.com/ellmos-ai/ellmos-system-gui/releases/latest/download/latest.json",
+];
 const SCHEMA: &str = "ellmos-system-gui.desktop-update.v1";
 
 #[derive(Default)]
@@ -42,8 +47,11 @@ fn approved_config(config: &Config) -> bool {
         && !config.dangerous_insecure_transport_protocol
         && !config.dangerous_accept_invalid_certs
         && !config.dangerous_accept_invalid_hostnames
-        && config.endpoints.len() == 1
-        && config.endpoints[0].as_str() == ENDPOINT
+        && config
+            .endpoints
+            .iter()
+            .map(|url| url.as_str())
+            .eq(ENDPOINTS.iter().copied())
 }
 
 fn configured(app: &AppHandle) -> bool {
@@ -159,10 +167,17 @@ mod tests {
     fn fixture_config() -> Config {
         Config {
             pubkey: PUBLIC_KEY.to_owned(),
-            endpoints: vec![ENDPOINT.parse().unwrap()],
+            endpoints: ENDPOINTS.iter().map(|url| url.parse().unwrap()).collect(),
             require_signed_version: true,
             ..Config::default()
         }
+    }
+
+    #[test]
+    fn shipped_config_asks_the_new_address_first_and_keeps_the_old_one_as_fallback() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(config["plugins"]["updater"]["endpoints"], json!(ENDPOINTS));
     }
 
     #[test]
@@ -185,6 +200,19 @@ mod tests {
             endpoints: vec!["https://example.invalid/latest.json".parse().unwrap()],
             ..fixture_config()
         }));
+        // Only the old address, or both in the wrong order: not the approved channel.
+        assert!(!approved_config(&Config {
+            endpoints: vec![ENDPOINTS[1].parse().unwrap()],
+            ..fixture_config()
+        }));
+        assert!(!approved_config(&Config {
+            endpoints: ENDPOINTS
+                .iter()
+                .rev()
+                .map(|url| url.parse().unwrap())
+                .collect(),
+            ..fixture_config()
+        }));
     }
 
     #[test]
@@ -192,7 +220,7 @@ mod tests {
         let mut context = tauri::test::mock_context(tauri::test::noop_assets());
         context.config_mut().plugins.0.insert(
             "updater".into(),
-            json!({"pubkey": PUBLIC_KEY, "requireSignedVersion": true, "endpoints": [ENDPOINT]}),
+            json!({"pubkey": PUBLIC_KEY, "requireSignedVersion": true, "endpoints": ENDPOINTS}),
         );
         let app = tauri::test::mock_builder()
             .plugin(tauri_plugin_updater::Builder::new().build())
@@ -290,7 +318,7 @@ mod tests {
             .unwrap();
 
         tauri::async_runtime::block_on(async {
-            let checked_update = |endpoint| {
+            let checked_update = |endpoints: &[&'static str]| {
                 let certificate = certificate.clone();
                 app.updater_builder()
                     .executable_path(&executable)
@@ -301,13 +329,13 @@ mod tests {
                             .https_only(true)
                             .tls_certs_only([certificate.clone()])
                     })
-                    .endpoints(vec![manifest(endpoint)])
+                    .endpoints(endpoints.iter().map(|&path| manifest(path)).collect())
                     .unwrap()
                     .build()
                     .unwrap()
             };
             for endpoint in ["/tampered/latest.json", "/wrong-version/latest.json"] {
-                let update = checked_update(endpoint).check().await.unwrap().unwrap();
+                let update = checked_update(&[endpoint]).check().await.unwrap().unwrap();
                 let error = update
                     .download_and_install(|_, _| {}, || {})
                     .await
@@ -322,7 +350,9 @@ mod tests {
                 }
                 assert_eq!(fs::read(&executable).unwrap(), old_bytes);
             }
-            let update = checked_update("/valid/latest.json")
+            // Addresses are asked in order: the missing first one (404) falls through to the
+            // second, as the old address does while the new repository has no release yet.
+            let update = checked_update(&["/missing/latest.json", "/valid/latest.json"])
                 .check()
                 .await
                 .unwrap()
