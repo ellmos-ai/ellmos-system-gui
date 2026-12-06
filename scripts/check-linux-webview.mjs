@@ -57,11 +57,12 @@ function closeServer(server) {
   return new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
 }
 
-async function x11Window(title, expectedPid) {
+async function x11Window(title, expectedPid, excludeId) {
   const result = await command('xdotool', ['search', '--onlyvisible', '--name', title], {timeout:5000})
     .catch(error => { if (error.code !== 1) throw error; return {stdout:''}; });
   for (const id of result.stdout.trim().split(/\s+/).filter(Boolean)) {
     assert.match(id, /^[0-9]+$/);
+    if (excludeId !== undefined && id === excludeId) continue;
     const {stdout} = await command('xdotool', ['getwindowpid', id], {timeout:5000});
     const pid = Number(stdout.trim());
     if (pid !== expectedPid && expectedPid !== undefined) continue;
@@ -119,7 +120,7 @@ try {
   console.error('WebKitGTK smoke: native session opened');
   const call = (path, method, body) => request(session + path, method, body);
   const evaluate = (script, ...args) => call('/execute/sync', 'POST', {script,args});
-  const connection = await waitFor(() => x11Window('^Ocean \\(BACH\\) verbinden$'), 'the native connection window');
+  const connection = await waitFor(() => x11Window('^mile201$'), 'the native connection window');
   console.error('WebKitGTK smoke: native connection window visible');
   const bundledUrl = /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)(?:\/|$)/;
   const startupUrl = await call('/url');
@@ -142,8 +143,7 @@ try {
     document.querySelector('#allow-loopback-http').click();
     document.querySelector('#connect').click();
   `);
-  const backendTitle = real ? '^Ocean \\(BACH\\)$' : '^Ocean \\(BACH\\) – Anmeldung erforderlich$';
-  const backend = await waitFor(() => x11Window(backendTitle, connection.pid), 'the native backend window');
+  const backend = await waitFor(() => x11Window('^mile201$', connection.pid, connection.id), 'the native backend window');
   console.error('WebKitGTK smoke: native backend window visible');
   await waitFor(async () => {
     for (const handle of await call('/window/handles')) {
@@ -226,7 +226,7 @@ try {
   // Ask the native window manager to close the two app windows in their normal order.
   const closeWindow = window => command('wmctrl', ['-ic', '0x' + Number(window.id).toString(16)], {timeout:5000});
   await closeWindow(backend);
-  await closeWindow(await waitFor(() => x11Window('^Ocean \\(BACH\\) verbinden$', connection.pid),
+  await closeWindow(await waitFor(() => x11Window('^mile201$', connection.pid, backend.id),
     'the restored connection window'));
   await waitFor(async () => await readlink('/proc/' + connection.pid + '/exe').catch(() => '') !== application,
     'the app process exit after closing its windows');
