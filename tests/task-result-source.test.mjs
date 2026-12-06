@@ -39,7 +39,7 @@ test('revoked or stale external evidence never falls back to a native source lab
     const summary = resultSourceSummary(view);
     assert.equal(summary.kind, 'external_attested');
     assert.equal(summary.available, false);
-    assert.doesNotMatch(summary.label, /BACH-Modelllauf/);
+    assert.doesNotMatch(summary.label, /mile201-Modelllauf/);
   }
 });
 
@@ -48,7 +48,7 @@ test('native execution must have a genuine available execution projection', () =
   assert.equal(resultSourceSummary(view).available, false);
   view.result.execution={availability:'available', execution_id:'execution-fixture', execution_revision:revision};
   assert.equal(resultSourceSummary(view).available, true);
-  assert.match(resultSourceSummary(view).label, /BACH-Modelllauf dokumentiert/);
+  assert.match(resultSourceSummary(view).label, /mile201-Modelllauf dokumentiert/);
   view.result.execution.execution_revision=true;
   assert.equal(resultSourceSummary(view).available, false);
 });

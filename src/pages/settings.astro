@@ -78,17 +78,17 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 
     <!-- TAB 1: OCEAN MODULSCHALTPLAN -->
     <div class="tab-pane" id="pane-ocean-map" role="tabpanel" aria-labelledby="settings-tab-ocean-map" tabindex="0" hidden>
-      <p class="text-muted">Systemaufbau · <a href="/skills/ocean">Ocean-Module und Quellen durchsuchen ↗</a></p>
+      <p class="text-muted">Systemaufbau · <a href="/skills/ocean">mile201-Module und Quellen durchsuchen ↗</a></p>
       <div class="header-actions">
         <span class="badge">Modulstatus ungeprüft</span>
         <button class="btn btn-secondary" type="button" onclick="loadOceanMap()">Modulschaltplan aktualisieren</button>
       </div>
       <div class="glass-card">
-        <h3><span class="icon">🌊</span> Ocean Architektur- & Modulschaltplan</h3>
+        <h3><span class="icon">🌊</span> mile201 Architektur- &amp; Modulschaltplan</h3>
         <p class="card-desc">Visuelle Topologie der Kernsysteme aus <code>ellmos-ai</code> (Trithon, Muschelgrund, Salt & Subsysteme)</p>
 
         <div class="ocean-components-grid" id="ocean-components-grid">
-          <p class="loading-state">Lade Ocean Modulschaltplan...</p>
+          <p class="loading-state">Lade mile201 Modulschaltplan...</p>
         </div>
       </div>
     </div>
@@ -283,7 +283,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
             <select id="theme-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
               <option value="dark">Dunkel</option>
               <option value="light">Hell</option>
-              <option value="ocean">Ocean</option>
+              <option value="ocean">Ozean</option>
               <option value="warm">Warm</option>
               <option value="custom">Benutzerfarben (gespeicherte Palette)</option>
             </select>
@@ -305,12 +305,12 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         </div>
         <div class="glass-card">
           <h3><span class="icon" aria-hidden="true">🧭</span> Navigationsstil &amp; Darstellung</h3>
-          <p class="card-desc">Wähle zwischen der neuen Arbeitsnavigation und der vertrauten Ocean-BACH-Klassik sowie Bereichsauswahl, Symbolsatz und Dichte. Die Auswahl wirkt seitenweit und wird über das verbundene Backend gespeichert.</p>
+          <p class="card-desc">Wähle zwischen der neuen Arbeitsnavigation und der vertrauten mile201-Klassik sowie Bereichsauswahl, Symbolsatz und Dichte. Die Auswahl wirkt seitenweit und wird über das verbundene Backend gespeichert.</p>
           <label for="ui-preset-select">Oberflächenstil</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
             <select id="ui-preset-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
               <option value="standard">Standard bewährt</option>
-              <option value="classic">Ocean-BACH-Klassik</option>
+              <option value="classic">mile201-Klassik</option>
             </select>
             <span id="ui-preset-status" class="badge" role="status" aria-live="polite">Standard bewährt</span>
           </div>
@@ -487,9 +487,9 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <p class="card-desc">Klare Trennung der Komponenten und Verantwortlichkeiten:</p>
           <div class="repo-box">
             <div class="repo-item">
-              <span class="badge badge-accent">BACH/Ocean GUI</span>
+              <span class="badge badge-accent">mile201 GUI</span>
               <strong>Gemeinsame Astro-Oberfläche (dieses Dashboard)</strong>
-              <p>Eine GUI-Quelle; BACH und Ocean benötigen jeweils eigene geprüfte Backend-Adapter.</p>
+              <p>Eine GUI-Quelle; mile201 und mile200 benötigen jeweils eigene geprüfte Backend-Adapter.</p>
             </div>
             <div class="repo-item">
               <span class="badge badge-secondary">Universal GUI</span>
@@ -1021,12 +1021,12 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       document.getElementById('settings-fackel-holder').textContent = owned ? String(owner.holder || 'Eigenes System') :
         owner.state === 'foreign' && freshOwner ? String(owner.holder || 'Fremdes System') :
         owner.state === 'competing_compute_reported' && freshOwner ? 'Rechenjobs melden Konkurrenz' :
-        owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler BACH-Lauf' :
+        owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler mile201-Lauf' :
         owner.state === 'stale' ? 'Status veraltet' : 'Nicht geprüft';
       document.getElementById('settings-fackel-owner-reason').textContent = owned ? 'Frischer Belegungsnachweis für dieses System.' :
         owner.state === 'foreign' && freshOwner ? 'Ein anderes System hält aktuell die RAM-Zuteilung.' :
         owner.state === 'competing_compute_reported' && freshOwner ? 'Ein lokaler Compute-Lock meldet konkurrierende Rechenjobs.' :
-        owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass BACH gerade keine Inferenz ausführt.' :
+        owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass mile201 gerade keine Inferenz ausführt.' :
         owner.state === 'stale' ? 'Der letzte Belegungsnachweis ist zu alt.' : 'Der Ressourcen-Adapter fehlt oder liefert keinen Beleg.';
       settingsCurrentPriority = ['compute', 'ollama'].includes(f.priority?.value) ? f.priority.value : null;
       document.getElementById('settings-fackel-priority').textContent = settingsCurrentPriority === 'compute' ? 'Compute' :
@@ -1207,7 +1207,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       const preset = event?.detail?.preset || currentUiPreset();
       if (uiPresetSelect) uiPresetSelect.value = preset;
       if (uiPresetStatus) {
-        uiPresetStatus.textContent = preset === 'classic' ? 'Ocean-BACH-Klassik' : 'Standard bewährt';
+        uiPresetStatus.textContent = preset === 'classic' ? 'mile201-Klassik' : 'Standard bewährt';
       }
     }
     uiPresetSelect?.addEventListener('change', () => {

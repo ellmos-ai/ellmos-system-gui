@@ -29,7 +29,7 @@ test('the remaining legacy inventory has one page per tracked entry', () => {
 test('fallback text points to task 2468 and states the evidence boundary', () => {
   const component = readFileSync(join(root, 'src', 'components', 'LegacyRouteFallback.astro'), 'utf8');
   assert.match(component, /Rückfall erkannt/);
-  assert.match(component, /alte BACH-Vorlage/);
+  assert.match(component, /alte mile200-Vorlage/);
   assert.match(component, /Keine Laufzeit- oder Backend-Aussage/);
   assert.match(component, /fallbackTask\.href/);
   assert.match(component, /fallbackTask\.label/);

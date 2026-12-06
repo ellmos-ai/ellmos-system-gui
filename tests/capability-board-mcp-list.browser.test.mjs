@@ -101,7 +101,7 @@ test('existing direct component links still focus each configured legacy alias',
       await card.waitFor({state: 'visible'});
       assert.equal(await card.getAttribute('data-targeted'), 'true', `${id} receives the direct-link focus`);
       assert.equal(await card.getAttribute('aria-label'), 'Verknüpfte Komponente');
-      assert.ok((await card.innerText()).includes('Veralteter BACH-Servername'));
+      assert.ok((await card.innerText()).includes('Veralteter mile200-Servername'));
       if (id === 'bach-codecommander') {
         await card.locator('details summary').click();
         assert.ok((await card.innerText()).includes('/legacy/bach-codecommander'));

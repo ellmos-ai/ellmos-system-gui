@@ -145,7 +145,7 @@ test('semantic routes, role badges and the first twelve cards are rendered by de
   data.templates = Array.from({length:15}, (_, index) => ({...data.templates[0], label:'Role ' + index}));
   renderRoleSocketPreview(f.document, f.container, data, 'missing-provider');
   assert.equal(f.container.children.length, 12);
-  assert.match(f.container.children[0].textContent, /Role 0Ocean-RollenkatalogUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
+  assert.match(f.container.children[0].textContent, /Role 0mile201-RollenkatalogUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
   assertStaticElements(f.container);
 });
 

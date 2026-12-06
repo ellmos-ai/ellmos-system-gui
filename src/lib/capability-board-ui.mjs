@@ -24,10 +24,10 @@ export function filterMcpStandardItems(items, requestedComponentId = '') {
 export function formatSkillOrigin(item) {
   const raw = String(item?.origin || item?.source_system || item?.system || item?.source || item?.path || '').toLowerCase();
   if (raw.includes('mac') || raw.includes('studio')) return 'Mac Studio';
-  if (raw.includes('bach')) return 'BACH';
-  if (raw.includes('ocean') || raw.includes('.skills') || raw.includes('topics')) return 'Ocean .SKILLS';
+  if (raw.includes('bach')) return 'mile200';
+  if (raw.includes('ocean') || raw.includes('.skills') || raw.includes('topics')) return 'mile201 .SKILLS';
   if (item?.origin) return String(item.origin);
-  return 'Ocean .SKILLS';
+  return 'mile201 .SKILLS';
 }
 
 const board = typeof document !== 'undefined' ? document.getElementById('capability-board') : null;
@@ -130,7 +130,7 @@ if (board) {
           plug = plugCableElement(item, fetchedAt);
         } else if (kind === 'mcp') {
           card.append(node('p', 'Im Client konfiguriert · ' + item.transport));
-          if (isDeprecatedBachMcp) card.append(node('p', 'Veralteter BACH-Servername — bitte auf den entsprechenden ellmos-*commander umstellen.', 'card-caption'));
+          if (isDeprecatedBachMcp) card.append(node('p', 'Veralteter mile200-Servername — bitte auf den entsprechenden ellmos-*commander umstellen.', 'card-caption'));
           if (item.command_name || item.hostname) card.append(node('p', item.command_name || item.hostname, 'card-caption'));
           card.append(node('p', flag(item.enabled_in_client), 'card-caption'));
         } else if (kind === 'software') {
@@ -188,7 +188,7 @@ if (board) {
       if (generation !== inventoryGeneration) return;
       if (!catalogMatches(kind, data)) throw new Error(kind === 'plugins'
         ? 'Die Antwort ist kein Plugin-Inventar (erwartet: Schema bach.capability-inventory.v1, Art plugins).'
-        : 'Der Anwendungskatalog und die Ocean-Quellen sind noch nicht getrennt angebunden.');
+        : 'Der Anwendungskatalog und die mile201-Quellen sind noch nicht getrennt angebunden.');
       const rows = kind === 'skills'
         ? (Array.isArray(data?.skills) ? data.skills : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [])
         : data.items;

@@ -53,7 +53,7 @@ test('both approved navigation presets expose their complete templates', () => {
   assert.equal(navConfig.default_preset, 'standard');
   assert.deepEqual(Object.keys(navConfig.presets), ['standard', 'classic']);
   assert.equal(navConfig.presets.standard.label, 'Standard bewährt');
-  assert.equal(navConfig.presets.classic.label, 'Ocean-BACH-Klassik');
+  assert.equal(navConfig.presets.classic.label, 'mile201-Klassik');
   assert.deepEqual(navConfig.presets.standard.sections.map((section) => section.label), ['ARBEIT', 'BETRIEB', 'DOMÄNEN', 'EINSTELLUNGEN']);
   assert.deepEqual(navConfig.presets.classic.sections.map((section) => section.label), ['ARBEIT', 'LEBEN', 'SYSTEM']);
   const configuredLinks = Object.values(navConfig.presets).flatMap((preset) => [
@@ -70,7 +70,7 @@ test('both approved navigation presets expose their complete templates', () => {
   assert.match(header, /localStorage\.getItem\(uiPresetKey\)/);
   assert.match(layout, /localStorage\.getItem\("bach-ui-preset"\)/);
   assert.match(settings, /id="ui-preset-select"/);
-  assert.match(settings, /Ocean-BACH-Klassik/);
+  assert.match(settings, /mile201-Klassik/);
   assert.doesNotMatch(dashboard, /Schnellstart &amp; Arbeitsbereiche/);
 });
 

@@ -78,7 +78,7 @@ test('role-socket-preview filters roles by query without HTML injection', () => 
   assert.equal(container.children.length, 1);
   assert.equal(renderRoleSocketPreview(doc, container, catalogue, 'ollama', { query: 'nicht-vorhanden' }), 0);
   assert.equal(container.children.length, 1);
-  assert.match(container.children[0].textContent, /Keine passenden Ocean-Rollen/);
+  assert.match(container.children[0].textContent, /Keine passenden mile201-Rollen/);
 });
 
 test('maintenance page wires live backend readers safely without unsafe HTML sinks', async () => {
