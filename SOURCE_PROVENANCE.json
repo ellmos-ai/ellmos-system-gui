@@ -319,7 +319,7 @@
     "src/pages/skills/software.astro": "25289586822281d3e694765d4544f4483e6bced8d306a3792e4f7a991458d003",
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "6d0fe7ee3bcb211ddeae8479d6d68cfecb9e61580e8e7b0dc68284615b8fd8ec",
-    "src/pages/talk.astro": "2dc4244701318b79b7297807a82c1010f6ae3524a86a330ec3281ef7e7edb9db",
+    "src/pages/talk.astro": "f001a4d429c78ddc98f5629ce6c32e6ecf769f43addd33f146cda5db9a2e8f6e",
     "src/pages/tasks.astro": "69d3c28f1fb9042257e276b2dc24424168fd53344eab0ee4712c15a5f5bf8cb7",
     "src/pages/tools.astro": "a3886934057b07d630c026dc29101242e14f8ec89b24021a49a1fe4c5a12c086",
     "src/pages/user-inbox.astro": "f3af2fd6664351ae5df9243157fa894872922e25c9059a733f557cc3a1b09700",
@@ -8021,6 +8021,17 @@
           "path": "tests/pb25-items-1-4-10-12.test.mjs",
           "previous_sha256": "cf67d230fb9bf7a844e017f6df11be912e55ea8b5adc2ca305f38b68037a33fc",
           "sha256": "389a2c63a77d95675daf2de1ddf5d32e86ec2dcc5c83ade80e593e9a0038b9c3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "scope": "Review fix #216: restore active backend wakeword hint (Hey Buddha / Hey Ocean) in Talk status fallback",
+      "files": [
+        {
+          "path": "src/pages/talk.astro",
+          "previous_sha256": "2dc4244701318b79b7297807a82c1010f6ae3524a86a330ec3281ef7e7edb9db",
+          "sha256": "f001a4d429c78ddc98f5629ce6c32e6ecf769f43addd33f146cda5db9a2e8f6e"
         }
       ]
     }
