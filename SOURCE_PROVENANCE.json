@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "d46b12b4d886e9fd62576b6fc82509d2f9d5440c8aaa02db156ac7a3a0adae26",
-    "README.md": "6413bf08f04031ff37e36694a4d65812f7bf5ee13e888ee10c45740aa71eac50",
+    "README.md": "f6fe67a5a89161573da07c9b4c680e2d07aa2af68943b89bfa69a40bab7f4096",
     "RELEASE_GATE.md": "98075186b8f74585889b1ed14fc0de120fbd39827ffcbf8849963c4037187ad1",
     "SECURITY.md": "ec89bad193b46f950706d904fb652494977240e88784680e84cc14cb01619b43",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",

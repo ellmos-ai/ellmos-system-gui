@@ -1,4 +1,4 @@
-![ellmos System GUI – ship’s bridge, radar and radio](assets/readme-bridge-banner.png)
+![201miles universal gui banner: a ship's bridge with a digital chart table](assets/banner-201miles.png)
 
 # ellmos System GUI
 
