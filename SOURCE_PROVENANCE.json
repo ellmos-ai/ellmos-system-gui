@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "2e8db0b240a827db9cfe6fcac5437140f7784c6a31eee2e1e3ad2d8acf2abb53",
     "src/components/GitHubReviewEvidence.astro": "7a98dd86a8788add6abe62ac668da790a962bcad41aa4777f15186634bf66a99",
-    "src/components/Header.astro": "351734d40948a9215a386ac8e409ced2b59d706881108e8b9bbf940df4b2a269",
+    "src/components/Header.astro": "14f79e2abcb55f6a51feee60c41b35dcbb665ae26586e81997db97b230fb8e79",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "0731da6fd9b03e939aa87762e8421d43880ecf025f23ab850385e50c80ec767d",
     "src/components/SystemClusterStatus.astro": "e90a0ad37359ee0f7ecef0340e2b795582a18d127d7837ded3ad19aaf5c9ddbe",
@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "a343379822ade53f435860927dba3ce5bcf83ee8a32750bf627363af5dd66174",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "e918e1539b66d6d55d7944bed885203f5960cca5e58664801179c77b8ae6535e",
+    "src/pages/settings.astro": "6a247a3d38c8ef48ca1e3a3a5a6bb511233145aed82d14b2b679a2c77cd8e29b",
     "src/pages/skills.astro": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -331,7 +331,7 @@
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "dedf2e1f220c0cbad0c4ca773eceb375a0c1189eb4fe845f5bbb9afc3f97ffe5",
+    "src/styles/main.css": "3796b33e77cc08a76a0c75773ee19db603fd9e18a37f262379dc750850560507",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "1825ffa78a03e37d98a3f2450b772846aa1e1d16667164f8cb28a0f7857afb63",
@@ -8185,6 +8185,27 @@
           "path": "src-tauri/Cargo.lock",
           "previous_sha256": "8de8a802ee33a5e340c6e7afae1f95474f7ef0cabc2f13249c0aa0cb73003503",
           "sha256": "b2dfa9b35041c5abb9f628d2ccd412fb2e3e530a4ddffcb65b246500c91257ba"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Replace header paper boat with orange 201 maritime buoy (plus matching favicons) and lower main header height for balanced top spacing.",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "351734d40948a9215a386ac8e409ced2b59d706881108e8b9bbf940df4b2a269",
+          "sha256": "14f79e2abcb55f6a51feee60c41b35dcbb665ae26586e81997db97b230fb8e79"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "e918e1539b66d6d55d7944bed885203f5960cca5e58664801179c77b8ae6535e",
+          "sha256": "6a247a3d38c8ef48ca1e3a3a5a6bb511233145aed82d14b2b679a2c77cd8e29b"
+        },
+        {
+          "path": "src/styles/main.css",
+          "previous_sha256": "dedf2e1f220c0cbad0c4ca773eceb375a0c1189eb4fe845f5bbb9afc3f97ffe5",
+          "sha256": "3796b33e77cc08a76a0c75773ee19db603fd9e18a37f262379dc750850560507"
         }
       ]
     }
