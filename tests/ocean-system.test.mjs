@@ -220,3 +220,25 @@ test('filtered-out modules keep their text colour (no opacity on text) and the s
   assert.doesNotMatch(dim, /opacity/);
   assert.doesNotMatch(css, /var\(--success\)|var\(--warning\)/);
 });
+
+
+test('the verified competition archive stays separate from the private source link', () => {
+  const view = catalog(data => {
+    const module = data.items.find(item => item.id === 'beta-tool');
+    module.id = 'roshambo';
+    module.public_archive_url = 'https://github.com/ellmos-ai/roshambo';
+    data.items.find(item => item.id === 'alpha-core').public_archive_url = module.public_archive_url;
+  });
+  const privateModule = view.items.find(item => item.id === 'roshambo');
+  const publicModule = view.items.find(item => item.id === 'alpha-core');
+  assert.equal(privateModule.publicArchiveUrl, 'https://github.com/ellmos-ai/roshambo');
+  assert.equal(safeRepoUrl(privateModule), null);
+  assert.equal(publicModule.publicArchiveUrl, undefined);
+  assert.equal(safeRepoUrl(publicModule), 'https://github.com/example-org/alpha-core');
+  const rejected = catalog(data => {
+    const module = data.items.find(item => item.id === 'beta-tool');
+    module.id = 'roshambo';
+    module.public_archive_url = module.repository;
+  });
+  assert.equal(rejected.items.find(item => item.id === 'roshambo').publicArchiveUrl, undefined);
+});

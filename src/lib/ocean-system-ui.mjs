@@ -11,6 +11,14 @@ const part = id => root.querySelector('[data-part="' + id + '"]');
 const describe = item => (item.descriptionI18n && item.descriptionI18n[document.documentElement.lang === 'en' ? 'en' : 'de']) || item.description;
 const badge = (text, tone) => el('span', 'os-badge' + (tone ? ' os-' + tone : ''), text);
 
+function archiveLink(url) {
+  const link = el('a', null, 'Öffentliches Wettbewerbsarchiv');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
 let redraw = null;
 let catalog = null;
 let view = viewFromSearch(location.search);
@@ -130,6 +138,7 @@ function panelFor(model) {
   body.append(el('h4', null, mod.name));
   const meta = el('div', 'os-meta');
   meta.append(badge(STATUS_LABEL[mod.status] + (mod.statusRaw ? ' (' + mod.statusRaw + ')' : '')), badge(mod.visibility), badge(mod.version ? 'v' + mod.version : 'Version unbekannt', mod.version ? '' : 'unknown'));
+  if (mod.publicArchiveUrl) meta.append(archiveLink(mod.publicArchiveUrl));
   body.append(meta, el('p', 'os-desc', describe(mod) || 'Keine Beschreibung im Katalog.'));
   body.append(el('h5', null, 'Gemessen (Installation/Laufzeit)'), el('p', mod.measured.measured ? 'os-desc' : 'os-muted', mod.measured.text));
   body.append(el('h5', null, 'Git-Snapshot (Host)'), el('p', mod.git.known && mod.git.dated ? 'os-desc' : 'os-muted', mod.git.text));
@@ -257,6 +266,7 @@ function renderModulliste(host) {
       body.append(el('p', 'os-module-description', shortDescription || 'Keine Kurzbeschreibung im Katalog.'));
       const meta = el('p', 'os-muted os-module-meta');
       meta.append(el('span', null, module.categoryLabel), ' · ', el('code', null, module.id));
+      if (module.publicArchiveUrl) meta.append(' · ', badge(module.visibility), ' ', archiveLink(module.publicArchiveUrl));
       body.append(meta, el('p', 'os-muted os-module-measurement', module.measured.text));
       details.append(body); item.append(details); rows.append(item);
     }
@@ -277,6 +287,7 @@ function renderGesamt(host) {
     const c = el('section', 'os-col'); c.append(el('h4', null, title + ' (' + entries.length + ')'));
     for (const e of entries) {
       const row = el('div', 'os-entry'); row.append(el('strong', null, e.name), ' ', badge(e.kind), ' ', badge(e.visibility, e.isPublic ? '' : 'unknown'));
+      if (e.publicArchiveUrl) row.append(' ', archiveLink(e.publicArchiveUrl));
       row.append(el('p', 'os-muted', (e.org || 'Organisation unbekannt') + ' · stellt bereit: ' + e.provides + ' · benötigt: ' + e.requires + ' · ' + e.git.text)); c.append(row);
     }
     if (!entries.length) c.append(el('p', 'os-muted', 'Keine Treffer.'));
