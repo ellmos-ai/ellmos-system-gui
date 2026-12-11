@@ -381,7 +381,7 @@
     "src/lib/agent-triggers.mjs": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866",
     "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
-    "scripts/page-reads-helpers.mjs": "8bd25aee381faeb6be469d2e0012fac9ee70a8f804ecc84c22599048bd993691",
+    "scripts/page-reads-helpers.mjs": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
     "src/lib/role-socket-preview.mjs": "02c23327b24b7e4e3caed920a176dc708384f0e9e03231993d1ced9ac7cadee3",
     "tests/role-socket-preview.test.mjs": "4a7173119b02137cdd2ce84b99484402e0d1bfd1fde83a99453cd05f5d9cab0c",
@@ -8631,6 +8631,17 @@
           "path": "tests/report-session.test.mjs",
           "previous_sha256": "6dff6dbd56efc964bb7bd2df7d3e2433e5a9ffa17a0b22624ffa161ff5ecda2a",
           "sha256": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "Register the systems page GET helper for static page-read verification.",
+      "files": [
+        {
+          "path": "scripts/page-reads-helpers.mjs",
+          "previous_sha256": "8bd25aee381faeb6be469d2e0012fac9ee70a8f804ecc84c22599048bd993691",
+          "sha256": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802"
         }
       ]
     }

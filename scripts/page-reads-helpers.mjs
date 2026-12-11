@@ -7,6 +7,7 @@ export const HELPERS = [
   {file: 'src/lib/agent-triggers.mjs', name: 'request', url: 0, method: 1},
   {file: 'src/lib/routines.mjs', name: 'read', url: 0, method: 'GET'},
   {file: 'src/lib/capability-board-client.mjs', name: 'requestJson', url: 0, options: 1, scope: 'global'},
+  {file: 'src/pages/system/ocean.astro', name: 'readHostStatus', url: 0, method: 'GET'},
   {file: 'src/pages/life.astro', name: 'lifeApiFetch', url: 0, options: 1},
   {file: 'src/pages/life.astro', name: 'changeRoutine', url: 0, method: 1},
   {file: 'src/pages/artefakte.astro', name: 'artifactFetch', url: 0, method: 'GET'},
