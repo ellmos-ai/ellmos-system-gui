@@ -24,7 +24,7 @@
     "package-lock.json": "db3282f789efb39809ddaf555f2a04e6774f233c1d52f0cfbb0665b6da5e5296",
     "package.json": "a25472e2a06f4fa7f078cb688dd8d834be2d05756d5c2257e2ac44f9550277c9",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "ce71c23c1c48b55340eba1319eab4d8a973af9309bc00488ce22e4c5c49a49bb",
+    "public/page-reads.v1.json": "c9ad567956a95ceccaffed66cfb2fa705f5aea51b3920b69674bccacd51de955",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "a343379822ade53f435860927dba3ce5bcf83ee8a32750bf627363af5dd66174",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "084567de8ab06a66c6f10bf8f6af29e71224e5b745be35644408a47337f5d3d8",
+    "src/pages/settings.astro": "67e851e099256e29d59ca3dd60ff09143990647aec159ac9440607305ef211b6",
     "src/pages/skills.astro": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -410,7 +410,7 @@
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
     "tests/report-session.test.mjs": "6dff6dbd56efc964bb7bd2df7d3e2433e5a9ffa17a0b22624ffa161ff5ecda2a",
-    "src/pages/system/ocean.astro": "24bdc134ad01c47897aa5e19230ab69d853eede856258c6db6aae6e2b86620fd",
+    "src/pages/system/ocean.astro": "1f1ac89b86bc049db792e046a5cd8a618356ae470ea2d91fb6093854ef99c83a",
     "THIRD_PARTY_LICENSES.md": "3ad4d7b6b11db09954f353240cf5a1b61fdb2aa29701d3c321869f2bcbb485d0",
     "src/components/MemoryModelDiagram.astro": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
@@ -436,7 +436,9 @@
     "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5",
-    "src/lib/catalog-projection.mjs": "05eddb3bae29cb0633475c9c8f188bb6dd6f081b1892e268b12669b24d4b2b34"
+    "src/lib/catalog-projection.mjs": "05eddb3bae29cb0633475c9c8f188bb6dd6f081b1892e268b12669b24d4b2b34",
+    "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
+    "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -8578,6 +8580,35 @@
           "path": "tests/life-health-and-wishlist.test.mjs",
           "previous_sha256": "31dce4534221e87e2b0958e42f2d51fde293b8e76815220ed64bf536426aa236",
           "sha256": "9d11e6952877debfc373e6dab1c3bba57c351b1e000aabc28ccc7fbbc2141a80"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "Show verified backend and model observations on the systems page and make operating-mode copy portable across hosts.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "ce71c23c1c48b55340eba1319eab4d8a973af9309bc00488ce22e4c5c49a49bb",
+          "sha256": "c9ad567956a95ceccaffed66cfb2fa705f5aea51b3920b69674bccacd51de955"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "084567de8ab06a66c6f10bf8f6af29e71224e5b745be35644408a47337f5d3d8",
+          "sha256": "67e851e099256e29d59ca3dd60ff09143990647aec159ac9440607305ef211b6"
+        },
+        {
+          "path": "src/pages/system/ocean.astro",
+          "previous_sha256": "24bdc134ad01c47897aa5e19230ab69d853eede856258c6db6aae6e2b86620fd",
+          "sha256": "1f1ac89b86bc049db792e046a5cd8a618356ae470ea2d91fb6093854ef99c83a"
+        },
+        {
+          "path": "src/lib/ocean-host-status.mjs",
+          "sha256": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c"
+        },
+        {
+          "path": "tests/ocean-host-status.test.mjs",
+          "sha256": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
         }
       ]
     }
