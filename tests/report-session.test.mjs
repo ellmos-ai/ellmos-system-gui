@@ -42,8 +42,9 @@ test('every backend block code has a plain-language reason, a next step and says
     assert.match(view.text + ' ' + view.next, /nichts gesendet|nicht gesendet/i, code);
   }
   assert.match(reasonView(block('ner_unavailable')).next, /spaCy/);
-  assert.match(reasonView(block('ner_unavailable')).next, /lokal/);
+  assert.match(reasonView(block('ner_unavailable')).next, /Falls du einen Förderplaner für die lokale Erstellung eingerichtet hast/);
   assert.match(reasonView(block('identity_terms_in_prompt')).next, /Begriffsliste/);
+  assert.match(reasonView(block('identity_terms_in_prompt')).next, /eingerichteten Förderplaner voraus/);
 });
 
 test('an unknown block code still shows as a privacy block with the server message and the code', () => {
@@ -166,6 +167,8 @@ test('readiness: cloud only when BACH says ready, otherwise the reason; an unrea
       assert.equal(state.cloudReady, false);
       assert.equal(state.reason.blocked, true);
       assert.equal(state.reason.code, 'readiness_unknown');
+      assert.match(state.reason.next, /brauchst du einen dafür eingerichteten Förderplaner/);
+      assert.deepEqual(stub.calls.map(c => [c.method, c.url]), [['GET', '/api/report/readiness']]);
     } finally { stub.restore(); }
   }
 });
@@ -177,6 +180,13 @@ test('the page shows both modes and keeps the cloud steps disabled until readine
     assert.match(page, new RegExp(`id="${id}"`), id);
   assert.match(page, /Modus lokal/);
   assert.match(page, /Modus Cloud/);
+  const legacyHelp = page.match(/<details id="report-local-legacy-help"([^>]*)>([\s\S]*?)<\/details>/);
+  assert.ok(legacyHelp);
+  assert.doesNotMatch(legacyHelp[1], /\bopen\b/);
+  assert.match(legacyHelp[2], /mile200-Installation mit eingerichteter Förderbericht-Pipeline und lokalem Modell/);
+  assert.match(legacyHelp[2], /<code>bach bericht pipeline --modus lokal<\/code>/);
+  assert.doesNotMatch(page.replace(legacyHelp[0], ''), /bach bericht pipeline/);
+  assert.match(page, /Wenn dein Förderplaner für die lokale Erstellung eingerichtet ist/);
   assert.match(script, /loadReadiness\(\{signal: reportCase\.controller\.signal\}\)/);
   assert.match(script, /reportCase\.ready = state\.cloudReady/);
   assert.match(script, /disabled = !activeCase\.ready \|\| activeCase\.busy/);

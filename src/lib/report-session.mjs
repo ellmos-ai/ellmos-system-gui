@@ -4,8 +4,8 @@
 export const PRIVACY_REASONS = Object.freeze({
   ner_unavailable: {
     title: 'Namenserkennung fehlt',
-    text: 'Auf diesem Rechner fehlen spaCy oder die Sprachmodelle de_core_news_lg und en_core_web_lg. Ohne sie blieben Namen anderer Personen, Straßen und Orte im Text stehen. Es wurde nichts gesendet.',
-    next: 'spaCy samt beiden Modellen in der mile201-Umgebung installieren oder den Bericht im Modus lokal erstellen (Pipeline mit lokalem Modell).',
+    text: 'In der verbundenen Installation fehlen spaCy oder die Sprachmodelle de_core_news_lg und en_core_web_lg. Ohne sie blieben Namen anderer Personen, Straßen und Orte im Text stehen. Es wurde nichts gesendet.',
+    next: 'Installiere spaCy samt beiden Sprachmodellen in der Umgebung des verbundenen Berichtswegs. Falls du einen Förderplaner für die lokale Erstellung eingerichtet hast, kannst du den Bericht dort erstellen.',
   },
   document_scan_missing: {
     title: 'Akte nicht durchsucht',
@@ -25,7 +25,7 @@ export const PRIVACY_REASONS = Object.freeze({
   identity_terms_in_prompt: {
     title: 'Falldaten stünden noch im Prompt',
     text: 'Im Prompt stünden noch Namen, Daten oder Adressen des Falls, zum Beispiel in anderer Schreibweise, in Kleinschreibung oder in einer Mail-Adresse. Es wurde nichts gesendet.',
-    next: 'Die betroffene Schreibweise in die Begriffsliste aufnehmen und das Profil neu anlegen, oder den Modus lokal nutzen.',
+    next: 'Nimm die betroffene Schreibweise in die Begriffsliste auf und leg das Profil neu an. Die lokale Erstellung setzt einen dafür eingerichteten Förderplaner voraus.',
   },
 });
 
@@ -98,8 +98,8 @@ async function call(url, options) {
 const JSON_HEADERS = {'Content-Type': 'application/json'};
 
 const READINESS_UNKNOWN = {blocked: true, code: 'readiness_unknown', title: 'Bereitschaft nicht prüfbar',
-  text: 'mile201 hat nicht bestätigt, dass die Namenserkennung bereit ist. Der Cloud-Weg bleibt deshalb gesperrt. Es wurde nichts gesendet.',
-  next: 'mile201-Verbindung und Version prüfen (Route /api/report/readiness) oder den Modus lokal nutzen.', detail: ''};
+  text: 'Die verbundene Installation hat die Bereitschaft der Namenserkennung nicht bestätigt. Der Cloud-Weg bleibt deshalb gesperrt. Es wurde nichts gesendet.',
+  next: 'Prüfe, ob die verbundene Installation den Cloud-Berichtsweg unterstützt (Route /api/report/readiness). Für die lokale Erstellung brauchst du einen dafür eingerichteten Förderplaner.', detail: ''};
 
 // Cloud nur, wenn BACH es ausdrücklich erlaubt; jede andere Antwort gilt als nicht bereit (fail-closed).
 export async function loadReadiness({signal} = {}) {

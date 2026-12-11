@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {requestJson, describeSourceError} from '../src/lib/capability-board-client.mjs';
+import {parseSkillInventory, requestJson, describeSourceError} from '../src/lib/capability-board-client.mjs';
 import {catalogMatches} from '../src/lib/software-catalog.mjs';
 import {plugState} from '../src/lib/plugin-plug-state.mjs';
 
@@ -22,12 +22,40 @@ test('plugins only accept a plugin inventory (schema and kind), nothing else', (
   assert.equal(catalogMatches('plugins', {schema: 'bach.capability-inventory.v1', kind: 'plugins', items: []}), true);
 });
 
-test('other boards keep their existing contract', () => {
+test('other inventory guards keep their existing contract', () => {
   assert.equal(catalogMatches('software', {kind: 'software', catalog: 'software-applications'}), true);
   assert.equal(catalogMatches('software', {kind: 'software'}), false);
   assert.equal(catalogMatches('ocean', {kind: 'ocean', catalog: 'ocean-host-sources'}), true);
   assert.equal(catalogMatches('ocean', {kind: 'plugins'}), false);
-  for (const kind of ['skills', 'mcp']) assert.equal(catalogMatches(kind, {anything: 1}), true, kind);
+  assert.equal(catalogMatches('mcp', {anything: 1}), true);
+});
+
+test('the skill board accepts both native inventories, including a confirmed empty list', () => {
+  const schema = 'bach.skill-library.v1';
+  const base = {schema, source: 'current_SKILL.md', declared_only_included: false};
+  const factory = {id: 'factory-example', source_kind: 'factory'};
+  const workspace = {id: 'workspace-example', source_kind: 'ocean_workspace'};
+  for (const inventory of [
+    {...base, skills: [factory], unresolved_skills: [], available_locales: ['de'], count: 1},
+    {...base, skills: [workspace], categories: ['Allgemein'], count: 1},
+    {...base, skills: [], unresolved_skills: [], count: 0},
+    {...base, skills: [], categories: [], count: 0},
+  ]) assert.equal(parseSkillInventory(inventory), inventory.skills);
+});
+
+test('a successful HTTP response with the wrong skill payload is rejected', async () => {
+  for (const body of [
+    {}, null, [], {items: []}, {skills: []},
+    {schema: 'bach.capability-inventory.v1', kind: 'mcp', items: []},
+    {schema: 'different.v1', skills: []},
+    {schema: 'bach.skill-library.v1'},
+    {schema: 'bach.skill-library.v1', skills: {}},
+    {schema: 'bach.skill-library.v1', skills: [null]},
+    {schema: 'bach.skill-library.v1', skills: [{id: ''}]},
+  ]) {
+    const data = await requestJson('/x', {}, async () => reply(200, body));
+    assert.throws(() => parseSkillInventory(data), /keine gültige Skill-Bibliothek/, JSON.stringify(body));
+  }
 });
 
 test('a 401 without detail keeps its status and is shown as missing sign-in', async () => {

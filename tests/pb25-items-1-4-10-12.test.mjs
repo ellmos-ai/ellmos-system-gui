@@ -14,19 +14,49 @@ test('PB-25 Punkt (1): Skills-Bibliothek bereinigt - keine "BACH vanilla" Dummie
   assert.equal(skillsAstro.includes('BACH vanilla'), false);
   assert.equal(helpAstro.includes('BACH vanilla'), false);
 
-  // formatSkillOrigin weist Herkunft sauber zu
-  assert.equal(formatSkillOrigin({origin: 'mac-studio'}), 'Mac Studio');
-  assert.equal(formatSkillOrigin({source: 'mac-studio/skills'}), 'Mac Studio');
-  assert.equal(formatSkillOrigin({system: 'studio'}), 'Mac Studio');
-  assert.equal(formatSkillOrigin({origin: 'bach'}), 'mile200');
-  assert.equal(formatSkillOrigin({source_system: 'bach-core'}), 'mile200');
-  assert.equal(formatSkillOrigin({path: '/User/OneDrive/.TOPICS/.AI/.SKILLS/skills/dev'}), 'mile201 .SKILLS');
-  assert.equal(formatSkillOrigin({origin: 'ocean'}), 'mile201 .SKILLS');
-  assert.equal(formatSkillOrigin({}), 'mile201 .SKILLS');
+  assert.match(capabilityBoardUiMjs, /Skill-Bibliothek konnte nicht geladen werden\./);
+  assert.match(capabilityBoardUiMjs, /Die Skill-Bibliothek enthält keine Einträge\./);
+  assert.match(capabilityBoardUiMjs, /Bestand unbekannt/);
+});
 
-  // Ehrliche Meldung bei leerer/offline Quelle
-  assert.match(capabilityBoardUiMjs, /Skill-Bibliothek nicht geladen \(\/api\/capabilities bzw\. \/api\/skills offline\)/);
-  assert.match(capabilityBoardUiMjs, /Keine Skills verfügbar\. Die Skill-Bibliothek \(\/api\/capabilities bzw\. \/api\/skills\) ist offline/);
+test('Skills verwenden die vom Katalog gemeldete Herkunft', () => {
+  assert.equal(formatSkillOrigin({source_kind: 'factory', origin: 'bach'}), 'Skill-Katalog');
+  assert.equal(formatSkillOrigin({source_kind: 'local_override', source_path_relative: 'beispiel/SKILL.md'}),
+    'Lokale Skill-Fassung');
+  assert.equal(formatSkillOrigin({source_kind: 'ocean_workspace'}), 'mile201-Arbeitsbereich');
+});
+
+test('Exakte ältere Herkunftsangaben bleiben lesbar', () => {
+  assert.equal(formatSkillOrigin({origin: 'mac-studio'}), 'Skill-Katalog');
+  assert.equal(formatSkillOrigin({source: 'mac-studio/skills'}), 'Skill-Katalog');
+  assert.equal(formatSkillOrigin({system: 'studio'}), 'Skill-Katalog');
+  assert.equal(formatSkillOrigin({origin: 'bach'}), 'mile200');
+  assert.equal(formatSkillOrigin({origin: ' ', source_system: ' BACH-CORE '}), 'mile200');
+  assert.equal(formatSkillOrigin({origin: 'ocean'}), 'mile201 .SKILLS');
+  assert.equal(formatSkillOrigin({path: '/example/OneDrive/.TOPICS/.AI/.SKILLS/skills/dev'}), 'mile201 .SKILLS');
+  assert.equal(formatSkillOrigin({path: 'C:\\Users\\Example\\OneDrive\\.TOPICS\\.AI\\.SKILLS\\skills\\dev'}),
+    'mile201 .SKILLS');
+});
+
+test('Teilwörter und beliebige Pfade gelten nicht als Herkunftsnachweis', () => {
+  for (const item of [
+    {},
+    {origin: {name: 'private source'}},
+    {source_kind: 'custom', source_path_relative: 'studio/SKILL.md'},
+    {origin: 'macos'},
+    {origin: 'studio-tools'},
+    {source: '/some/mac-studio/skills'},
+    {path: 'mac-studio/skills'},
+    {path: '/example/studio/macros/SKILL.md'},
+    {origin: '/example/private-host/SKILL.md'},
+    {source_system: 'bachata'},
+    {origin: 'oceanography'},
+    {path: '/example/SomeTopics/.skills/SKILL.md'},
+    {path: '/example/OneDrive/.TOPICS/.AI/.SKILLS-backup/SKILL.md'},
+    {path: '/example/OneDrive/.TOPICS/.AI/.SKILLS/../archive/SKILL.md'},
+  ]) {
+    assert.equal(formatSkillOrigin(item), 'Herkunft unbekannt', JSON.stringify(item));
+  }
 });
 
 test('PB-25 Punkt (4): Persona-Routing ersetzt veraltete statische Zuordnung', () => {

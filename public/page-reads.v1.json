@@ -2163,7 +2163,7 @@
    },
    {
     "method": "GET",
-    "path": "/api/system/models/tuning",
+    "path": "/api/gui/backend-origin",
     "required": false
    },
    {

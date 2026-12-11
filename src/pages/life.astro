@@ -200,7 +200,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           </div>
         </div>
         <div id="user-tasks-container">
-          <p class="loading-state">Lade persönliche Aufgaben aus bach.db...</p>
+          <p class="loading-state">Persönliche Aufgaben werden geladen …</p>
         </div>
       </div>
     </div>
@@ -1070,7 +1070,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         } else {
           const a = document.createElement('a');
           a.href = objUrl;
-          a.download = `ocean-kalender-${_calView}-${dateStr}.${format}`;
+          a.download = `mile201-kalender-${_calView}-${dateStr}.${format}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -1288,7 +1288,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         } else {
           const a = document.createElement('a');
           a.href = objUrl;
-          a.download = `ocean-agenda-${horizon}.${fmt}`;
+          a.download = `mile201-agenda-${horizon}.${fmt}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2221,10 +2221,11 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           badgeEl.textContent = sourceState === 'measured' ? 'Zero-PII gemessen' : 'Store nicht angelegt';
         }
 
+        const countText = count => Number.isSafeInteger(count) && count >= 0 ? String(count) : '–';
         const metrics = [
           ['Energie / Spoon-Budget (1–10)', health.spoon_budget != null ? `${health.spoon_budget} / 10` : '–'],
-          ['Anstehende Vorsorge-/Untersuchungstermine (30 Tage)', String(health.upcoming_exams_30d ?? 0)],
-          ['Aktive Einträge (nur Anzahl)', String(health.active_entries_count ?? 0)],
+          ['Anstehende Vorsorge-/Untersuchungstermine (30 Tage)', countText(health.upcoming_exams_30d)],
+          ['Aktive Einträge (nur Anzahl)', countText(health.active_entries_count)],
           ['Letzte Aktualisierung', health.last_recorded_at ? String(health.last_recorded_at) : '–'],
         ];
 
@@ -2254,7 +2255,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
         if (sourceState === 'empty_configured') {
           statusEl.textContent =
-            'Noch keine lokale Datenbank unter ~/.ellmos/health/store.db (MEDIZIN_STORE) angelegt. '
+            'Der lokale Gesundheitsspeicher wurde noch nicht eingerichtet. '
             + 'Klartext-Befunde und Diagnosen werden aus Datenschutzgründen dauerhaft nur lokal über /medizin-daten (CLI) verwaltet.';
         } else {
           statusEl.textContent =

@@ -48,11 +48,11 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       <div class="card-grid">
         <div class="glass-card" id="operating-mode-card">
           <h2>🧭 Betriebsart (#2485)</h2>
-          <p class="card-desc">Lege fest, ob dieses Gerät eigenständig lokal arbeitet, im Verbund mit dem Leader (Mac Studio) synchronisiert oder als reiner Server läuft.</p>
-          <label for="operating-mode-select" style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.35rem;">Aktive Betriebsart</label>
+          <p class="card-desc">Wähle, ob dieses Gerät eigenständig lokal arbeitet, sich im Verbund mit einem zentralen Server synchronisiert oder nur das Backend bereitstellt.</p>
+          <label for="operating-mode-select" style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.35rem;">Betriebsart auswählen</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
             <select id="operating-mode-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="cluster" selected>Verbund mit Leader (Mac Studio · Standard)</option>
+              <option value="cluster" selected>Verbund mit zentralem Server (Standard)</option>
               <option value="standalone">Einzelgerät (alles lokal)</option>
               <option value="server_only">Nur Server (Headless Backend)</option>
             </select>
@@ -64,10 +64,10 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <p class="card-desc">Aus der früheren Dateieingangs-Seite übernommene Mount- und Brückenübersicht:</p>
           <ul style="margin:0 0 0.75rem 0;padding-left:1.2rem;font-size:0.84rem;color:var(--text-muted);line-height:1.6;">
             <li><strong>OneDrive / .SYNC:</strong> Gemeinsamer Regel-, Skill- und Konfigurations-Transfer (<code>sync_agy.py</code>)</li>
-            <li><strong>Tailscale &amp; SSH-Tunnel:</strong> Mac Studio Leader-Verbindung (Port 8000 Loopback-Forwarding)</li>
+            <li><strong>Tailscale &amp; SSH-Tunnel:</strong> Optionale Serververbindung mit lokaler Portweiterleitung (Port 8000)</li>
             <li><strong>FileCommander-Schutz:</strong> Cloud-Lock-Prüfung (<code>fc_check_cloud_lock</code>) vor Dateioperationen</li>
           </ul>
-          <a href="/system/ocean" class="btn btn-secondary">Sync-Netzbild (system-gap-master) prüfen →</a>
+          <a href="/system/ocean" class="btn btn-secondary">Systemstatus und Sync-Routinen öffnen →</a>
         </div>
       </div>
       <div class="glass-card">

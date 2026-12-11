@@ -7,61 +7,18 @@ import OceanSystem from '../../components/OceanSystem.astro';
     document.documentElement.classList.add('ocean-module-list-focus');
   }
 </script>
-<BachLayout title="Betrieb › Systeme & Sync-Netzbild" currentPath="/system/ocean">
-  <section id="ocean-host-overview" style="margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-      <div>
-        <p style="margin:0 0 0.25rem;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Systeme · Multi-Host &amp; Sync (#2485)</p>
-        <h2 style="margin:0 0 0.3rem;font-size:1.35rem;">🖥️ Gerätekarten je Host &amp; system-gap-master Sync-Netzbild</h2>
-        <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
-          Überblick über die verbundenen Systeme im Arbeitsverbund, ihre Rollen und die Synchronisationswege (<code>.SYNC</code>, Tailscale/SSH, 48h-Sync-Ziel).
-        </p>
-      </div>
-      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <a href="/settings?tab=connections#operating-mode-card" class="btn btn-sm">🧭 Betriebsart einstellen</a>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.85rem;margin-bottom:1rem;">
-      <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--accent);background:var(--bg-panel);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
-          <strong>🍎 Mac Studio (Leader)</strong>
-          <span class="badge" id="ocean-host-mac-badge">24/7 Server &amp; Compute</span>
-        </div>
-        <p id="ocean-host-mac-summary" style="margin:0;font-size:0.81rem;color:var(--text-muted);">Zentraler mile201-Server &amp; lokaler Compute-Host (<code>bach.db</code> Hauptinstanz via Tailscale/SSH). Live-Modellstatus wird geladen …</p>
-      </article>
-
-      <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
-          <strong>💻 ASUS-GEI (Laptop)</strong>
-          <span class="badge">Operator-Arbeitsplatz</span>
-        </div>
-        <p style="margin:0;font-size:0.81rem;color:var(--text-muted);">Primärer Windows-Arbeitsplatz (Claude, Gemini/Antigravity, Codex, Kimi, Tauri Desktop-Shell, SSH-Loopback :8000).</p>
-      </article>
-
-      <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
-          <strong>🖥️ WORKSTATION-LG</strong>
-          <span class="badge">Workstation-Knoten</span>
-        </div>
-        <p style="margin:0;font-size:0.81rem;color:var(--text-muted);">Stationärer Windows-Host im <code>.SYNC</code>-Verbund (eigener Konfigurations- und Inventarslot <code>workstation</code>).</p>
-      </article>
-
-      <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
-          <strong>📓 IDEAPAD-GEI</strong>
-          <span class="badge">Mobiler Begleit-Host</span>
-        </div>
-        <p style="margin:0;font-size:0.81rem;color:var(--text-muted);">Mobiler Knoten im <code>.SYNC</code>-Transfer mit abgeleitetem Regel- und Skill-Bestand.</p>
-      </article>
-    </div>
-
-    <div style="padding:0.85rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);font-size:0.83rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-      <div>
-        <strong>🕸️ system-gap-master · Sync-Netzbild:</strong>
-        <span style="color:var(--text-muted);"> OneDrive <code>.SYNC</code> (Regeln, Skills, Manifeste) &harr; Tailscale/SSH (Credentials &amp; Live-Backend) &middot; Soll-Takt: alle aktiven Systeme innerhalb von 48 Stunden synchron.</span>
-      </div>
-      <a href="/routinen?from=betrieb" class="btn btn-sm">⏱️ Sync-Routinen öffnen →</a>
+<BachLayout title="Betrieb › Systeme" currentPath="/system/ocean">
+  <section id="ocean-host-overview" aria-labelledby="ocean-host-title">
+    <h2 id="ocean-host-title">Backend und Modellstatus</h2>
+    <p>Die Angaben beziehen sich auf das verbundene Backend.</p>
+    <dl id="ocean-host-status" aria-live="polite">
+      <div><dt>Ausführendes Backend</dt><dd id="ocean-host-backend">Backend-Herkunft noch nicht geprüft.</dd></div>
+      <div><dt>Geladene lokale Modelle</dt><dd id="ocean-host-models">Modellbelegung noch nicht geprüft.</dd></div>
+      <div><dt>Gemeinsame Modellkapazität</dt><dd id="ocean-host-memory">RAM-Belegung noch nicht geprüft.</dd></div>
+    </dl>
+    <div class="ocean-host-actions">
+      <a href="/settings?tab=connections#operating-mode-card" class="btn btn-sm">Betriebsart einstellen</a>
+      <a href="/routinen?from=betrieb" class="btn btn-sm">Sync-Routinen öffnen</a>
     </div>
   </section>
   <OceanSystem />
@@ -96,40 +53,32 @@ import OceanSystem from '../../components/OceanSystem.astro';
     <div id="ocean-module-surfaces-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0.75rem;"></div>
   </section>
 
-  <script is:inline>
-    (async function hydrateOceanHostCard() {
-      const summary = document.getElementById('ocean-host-mac-summary');
-      const badge = document.getElementById('ocean-host-mac-badge');
-      if (!summary) return;
-      try {
-        const [cockpitRes, tuningRes] = await Promise.all([
-          fetch('/api/system/cluster-cockpit').catch(() => null),
-          fetch('/api/system/models/tuning').catch(() => null),
-        ]);
-        const parts = ['Zentraler mile201-Server (bach.db via Tailscale/SSH)'];
-        if (tuningRes && tuningRes.ok) {
-          const td = await tuningRes.json();
-          const ram = Number(td?.host_ram_gib || 0);
-          const installed = Array.isArray(td?.models) ? td.models.filter((m) => m.installed).length : 0;
-          if (ram > 0 && badge) badge.textContent = `${Math.round(ram)} GiB RAM · ${installed} lokale Modelle`;
-        }
-        if (cockpitRes && cockpitRes.ok) {
-          const cd = await cockpitRes.json();
-          const cap = cd?.fackel?.capacity || {};
-          const loaded = Array.isArray(cap.loaded_models) ? cap.loaded_models : [];
-          if (loaded.length) {
-            const gib = typeof cap.used_gib === 'number' ? ` (${cap.used_gib.toFixed(1)} GiB)` : '';
-            parts.push(`Aktiv geladen: ${loaded.join(', ')}${gib}`);
-          } else {
-            parts.push('Aktuell kein lokales Modell im RAM geladen');
-          }
-        }
-        summary.textContent = parts.join(' · ');
-      } catch (_) {
-        summary.textContent = 'Zentraler mile201-Server (bach.db via Tailscale/SSH) · Live-Modellstatus derzeit nicht erreichbar.';
-      }
-    })();
+  <script>
+    import { oceanHostStatus } from '../../lib/ocean-host-status.mjs';
 
+    async function readHostStatus(path: string) {
+      try {
+        const response = await fetch(path, { cache: 'no-store', signal: globalThis.AbortSignal?.timeout?.(8000) });
+        return response.ok ? await response.json() : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function showHostStatus() {
+      const [origin, cockpit] = await Promise.all([
+        readHostStatus('/api/gui/backend-origin'),
+        readHostStatus('/api/system/cluster-cockpit'),
+      ]);
+      for (const [field, text] of Object.entries(oceanHostStatus(origin, cockpit))) {
+        const node = document.getElementById('ocean-host-' + field);
+        if (node) node.textContent = text;
+      }
+    }
+    showHostStatus();
+  </script>
+
+  <script is:inline>
     (async function hydrateModuleSurfacesGrid() {
       const statusEl = document.getElementById('ocean-surfaces-status');
       const kpisEl = document.getElementById('ocean-surfaces-kpis');
@@ -138,7 +87,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
       const filterBtns = Array.from(document.querySelectorAll('[data-surface-filter]'));
       if (!gridEl) return;
 
-      let allModules = [];
+      let allModules = null;
       let activeFilter = 'all';
 
       function makeBadge(text, extraStyle = '') {
@@ -150,6 +99,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
       }
 
       function renderGrid() {
+        if (!allModules) return;
         const query = (searchInput?.value || '').trim().toLowerCase();
         const filtered = allModules.filter((mod) => {
           const surfaces = Array.isArray(mod?.ui?.surfaces) ? mod.ui.surfaces : [];
@@ -260,8 +210,11 @@ import OceanSystem from '../../components/OceanSystem.astro';
         const res = await fetch('/api/modules/surfaces', { headers: { Accept: 'application/json' }, cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const modMap = data && typeof data.modules === 'object' ? data.modules : {};
-        allModules = Object.values(modMap).sort((a, b) => String(a?.id || '').localeCompare(String(b?.id || '')));
+        const modMap = data?.modules;
+        if (!modMap || typeof modMap !== 'object' || Array.isArray(modMap)) throw new Error('Modulliste nicht verfügbar');
+        const modules = Object.values(modMap);
+        if (modules.some(mod => typeof mod?.id !== 'string')) throw new Error('Modulliste ungültig');
+        allModules = modules.sort((a, b) => a.id.localeCompare(b.id));
         const guiCount = allModules.filter((m) => !m.agent_only && Array.isArray(m?.ui?.surfaces) && m.ui.surfaces.length > 0).length;
         const agentOnlyCount = allModules.filter((m) => m.agent_only === true).length;
         const demoCount = allModules.filter((m) => m.demo_mode === true || m.integration_status === 'demo').length;
@@ -274,8 +227,8 @@ import OceanSystem from '../../components/OceanSystem.astro';
           );
         }
         if (statusEl) {
-          const src = data?.data_source || data?.['data-source'] || 'measured';
-          statusEl.textContent = `${allModules.length} Module aus /api/modules/surfaces geladen (Quelle: ${src}).`;
+          const source = [data.data_source, data['data-source']].find(value => typeof value === 'string' && value.trim());
+          statusEl.textContent = `${allModules.length} Module geladen. ${source ? 'Quelle: ' + source + '.' : 'Quelle nicht angegeben.'}`;
         }
         renderGrid();
       } catch (_) {
@@ -284,6 +237,17 @@ import OceanSystem from '../../components/OceanSystem.astro';
     })();
   </script>
 </BachLayout>
+<style>
+  #ocean-host-overview {margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card)}
+  #ocean-host-title {font-size:1.35rem;margin:0 0 .4rem}
+  #ocean-host-overview > p {font-size:.86rem;color:var(--text-muted);margin:0 0 .9rem}
+  #ocean-host-status {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 210px),1fr));gap:.75rem;margin:0 0 1rem}
+  #ocean-host-status > div {padding:.8rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-panel)}
+  #ocean-host-status dt {font-weight:600}
+  #ocean-host-status dd {margin:.3rem 0 0;color:var(--text-muted);overflow-wrap:anywhere}
+  .ocean-host-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+</style>
+
 <style is:global>
   html.ocean-module-list-focus #ocean-host-overview,
   html.ocean-module-list-focus #ocean-module-surfaces-section {display:none !important}

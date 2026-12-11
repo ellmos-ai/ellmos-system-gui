@@ -136,7 +136,7 @@ test('#cal-export-toolbar offers PDF-Kalenderblatt and exports format=pdf', asyn
   assert.match(calls[0], /^\/api\/calendar\/export\?/);
   assert.match(calls[0], /format=pdf/);
   assert.equal(downloads.length, 1);
-  assert.match(downloads[0].download, /^ocean-kalender-month-\d{4}-\d{2}-\d{2}\.pdf$/);
+  assert.match(downloads[0].download, /^mile201-kalender-month-\d{4}-\d{2}-\d{2}\.pdf$/);
   assert.equal(elements['calendar-load-status'].textContent, 'Kalender-Export (PDF) erstellt.');
 });
 
@@ -253,9 +253,9 @@ test('#life-agenda-panel markup and XSS-safe rendering of weight, progress, hori
     '/api/agenda/export?format=html&horizon=short',
   ]);
   assert.deepEqual(downloads, [
-    'ocean-agenda-short.pdf',
-    'ocean-agenda-short.md',
-    'ocean-agenda-short.txt',
+    'mile201-agenda-short.pdf',
+    'mile201-agenda-short.md',
+    'mile201-agenda-short.txt',
   ]);
   assert.equal(opened.length, 1);
 });
