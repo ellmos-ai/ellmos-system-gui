@@ -7,9 +7,9 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "d46b12b4d886e9fd62576b6fc82509d2f9d5440c8aaa02db156ac7a3a0adae26",
-    "README.md": "ccb1f8024d157d7acc370ed8371d522a25ca3d4ae5133faae44245a0ebed5455",
+    "README.md": "89b6b8f5e67765ed33bb973aa7bddc2d8ecd86c709b76a5707e80dbd608cfea7",
     "RELEASE_GATE.md": "ca551f65f494752e4463a4e048ce5657d7a4df7cfdf77ecafecdb3d15ead30f2",
-    "SECURITY.md": "ec89bad193b46f950706d904fb652494977240e88784680e84cc14cb01619b43",
+    "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
     "docs/CONSUMER_CONTRACT.md": "4cf9ead92f42d54887ca51b11300a7f5f419db047740c09d19d60579b8a3b0a0",
@@ -21,8 +21,8 @@
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
     "ellmos-module.v2.json": "12879ea9e717de2a775d5427e04db15e96c50be58aff4b59b93c111f81aa1746",
-    "package-lock.json": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82",
-    "package.json": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed",
+    "package-lock.json": "bf6452fdb86b5eb5d034895c72bc5f66b95cc5b3ac9919d254758a4b9c54ac4e",
+    "package.json": "36e788e9a03bf9eec0068fc1c713bdd5f575af0190c03067218ef7802817ec00",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
     "public/page-reads.v1.json": "ce71c23c1c48b55340eba1319eab4d8a973af9309bc00488ce22e4c5c49a49bb",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -342,7 +342,7 @@
     "tests/device-fetch.test.mjs": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
     "tests/domain-pins.test.mjs": "f082e8231d3445f3eb40de7a8563285e16168f81f85c5ba4c3374105a381a925",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
-    "tests/dompurify-compatibility.test.mjs": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285",
+    "tests/dompurify-compatibility.test.mjs": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded",
     "tests/fabrika.test.mjs": "177850bbdc998bde9e88d9625382a783fee279606c12a6c7f556db7088b5a263",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
     "tests/frontend-parity.test.mjs": "5a727678063cada5d3d83aec609fd24110fb50694ed8d643efd1f7ad07459e7b",
@@ -7821,6 +7821,37 @@
       ]
     },
     {
+      "date": "2026-12-05",
+      "summary": "Update Astro to 7.4.14 and the transitive Mermaid dependency DOMPurify to 3.5.1, with synchronized dependency contracts and documentation.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "764cae993332f16bcc14fb044dc8a695e86a3e93477c7261c5b523cb61244162",
+          "sha256": "028c1b0c6ed3143361340665ef76c48c4dd90c40daa30603822f524b2b6c6326"
+        },
+        {
+          "path": "SECURITY.md",
+          "previous_sha256": "ec89bad193b46f950706d904fb652494977240e88784680e84cc14cb01619b43",
+          "sha256": "83565109d5c0c1e70a20c750b1384f223e7f78d8ba3c484919b72d3e10c50ad3"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "e572726019908bd12d07d36c4ff224491e9e421d27f80a9330473fc8e86abcfc",
+          "sha256": "b75699badeaf07d8ad3c23bef501cb1d8ee7faef9d995782f93f5657ea1e01dc"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "5c3c26cb8350695fb1509e660525d19dd5e2099411821840ff1fcf2a167f5526",
+          "sha256": "b174f21259a803dd360f872e5f01e7aced8977dd2e7ab2dcff639f44560b724e"
+        },
+        {
+          "path": "tests/dompurify-compatibility.test.mjs",
+          "previous_sha256": "96e94426818ae76bff1d11de09be051b2a351575291c58c5f8b2f254f86f76d6",
+          "sha256": "65e36b4ffd569debf4b92b30d5415c958cd823cb3cddbe639ac01694bd746ab4"
+        }
+      ]
+    },
+    {
       "date": "2026-12-06",
       "scope": "Privacy audit: clearly fictitious address data in the report-session test",
       "source_base_commit": "13db008",
@@ -8377,6 +8408,37 @@
           "path": "tests/gui-capabilities.test.mjs",
           "previous_sha256": null,
           "sha256": "00d9608c4bd6566d086da27e1173a07fcd06aab278bab9cfbd6255d331cfcb35"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "Bring PR 194 up to date with main and pin the patched Astro, DOMPurify and SVGO CSS selector dependency chain.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "ccb1f8024d157d7acc370ed8371d522a25ca3d4ae5133faae44245a0ebed5455",
+          "sha256": "89b6b8f5e67765ed33bb973aa7bddc2d8ecd86c709b76a5707e80dbd608cfea7"
+        },
+        {
+          "path": "SECURITY.md",
+          "previous_sha256": "ec89bad193b46f950706d904fb652494977240e88784680e84cc14cb01619b43",
+          "sha256": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed",
+          "sha256": "36e788e9a03bf9eec0068fc1c713bdd5f575af0190c03067218ef7802817ec00"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82",
+          "sha256": "bf6452fdb86b5eb5d034895c72bc5f66b95cc5b3ac9919d254758a4b9c54ac4e"
+        },
+        {
+          "path": "tests/dompurify-compatibility.test.mjs",
+          "previous_sha256": "9db04ee3e26a7000b6aaaa6ae4236cc0249bd03d713becabc93a72dcb07d7285",
+          "sha256": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded"
         }
       ]
     }
