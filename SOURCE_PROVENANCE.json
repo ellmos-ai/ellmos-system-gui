@@ -390,11 +390,11 @@
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
     "src/lib/chat-client.mjs": "3e6b8c621180a7370eed8b818c38cd298e4d47acdf0277c4b73cac7add6f0cf4",
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
-    "src/scripts/chat-page.mjs": "8ca7177479ded027cd2026d3b0e7077a56f406fcb00da8734588fb59a18fcc8d",
+    "src/scripts/chat-page.mjs": "e5bd2d35191aca0e8891ba3b5edff59a9e1a43b4f118137ff954578e7f388f59",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
     "tests/route-contract.test.mjs": "3327093260beff106aff4724ec41deb3617768532041fe1415b70f687375191f",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
-    "tests/chat-warmup-ui.test.mjs": "2519f968f1d698a0d96c1a1d1c8a57c02496521238fc0858f9fc2410a43ab84a",
+    "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
     "tests/task-created-dates.test.mjs": "ef5fb8f6698fa3ed7ef6d5d959a4f33fd9c71621cf2af5426c715b05cf0fbd39",
     "tests/fixtures/abort-visibility-backend.mjs": "f8d4dff945e49bf4fdac7614dccbd5a4d2104b247bdd75641bd61f36574c9c30",
@@ -8257,6 +8257,22 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "2fa8423c00ca64d897341d8e4846887c6354a3d2116c515c5256b9b11d4e7fcb",
           "sha256": "3327093260beff106aff4724ec41deb3617768532041fe1415b70f687375191f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Reconcile a confirmed send when the same saved chat is reopened",
+      "files": [
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "8ca7177479ded027cd2026d3b0e7077a56f406fcb00da8734588fb59a18fcc8d",
+          "sha256": "e5bd2d35191aca0e8891ba3b5edff59a9e1a43b4f118137ff954578e7f388f59"
+        },
+        {
+          "path": "tests/chat-warmup-ui.test.mjs",
+          "previous_sha256": "2519f968f1d698a0d96c1a1d1c8a57c02496521238fc0858f9fc2410a43ab84a",
+          "sha256": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f"
         }
       ]
     }
