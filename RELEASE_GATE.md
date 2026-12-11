@@ -1,5 +1,31 @@
 # Release gate: ellmos-system-gui
 
+## Release evidence 0.2.44 — 2026-12-06
+
+| Item | SOLL | IST (this commit) |
+|---|---|---|
+| Why 0.2.44 | Publish the `mile201`-rebranded shared GUI and Tauri desktop release plus the #207–#214 fixes | Carries the dual-address desktop updater (#208), Lock-Master loopback origin gate (#211), 201miles banner (#212), clearly fictitious report-session fixtures (#207), and `mile201` product branding (#214) on top of `v0.2.43` |
+| Content | 0.2.43 plus merges #207–#214 on `main` (see README); no further application source change in this commit | Version metadata (`package.json`, `package-lock.json`, `ellmos-module.v2.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`), README, this section, matching `SOURCE_PROVENANCE.json` hashes |
+| Source tests | `npm ci` and `npm test` green | Pull request CI (macOS, Ubuntu, Windows) |
+| Release build | Clean checkout of the merge commit, `npm ci`, `npm run build:release`, `scripts/package_release.py` | Recorded in the GitHub release `v0.2.44`, because archive name and SHA-256 depend on the merge commit |
+| Independent archive check | Commit in `dist-manifest.json` equals the tag commit; every file hash matches; archive SHA-256 re-computed; root `LICENSE` bytes equal the repository MIT license; `THIRD_PARTY_LICENSES.md` bundled | Same place as the build row; the SHA-256 is also re-computed from a download of the published asset |
+| **Consumer smoke (mandatory)** | `python scripts/consumer_smoke.py --bach <BACH checkout> --dist <extracted release dist>` exits 0 and reports all pages passing BACH's own page gate | Recorded with the archive hand-over; run against the BACH revision that carries the pin |
+| **Dist serving test (mandatory)** | In the BACH pin branch with `GUI_RELEASE_TEST_DIST` and `ELLMOS_SYSTEM_GUI_DIST` set to the extracted release dist: `python -m pytest system/tests/test_gui_gux_shared_contract.py system/tests/test_gui_release_integrity.py` passes, in particular `test_all_pinned_release_pages_use_exact_shared_bytes` | Recorded with the archive hand-over |
+| Consumers | Pins and installation are separate gates | Not claimed here |
+
+## Release evidence 0.2.43 — 2026-12-05
+
+| Item | SOLL | IST (this commit) |
+|---|---|---|
+| Why 0.2.43 | One published archive for both consumers (user decision D-20261127-001, option A) | Before this release `open-ocean` and `bach` both pinned an unpublished 0.2.42 archive of commit `95cf176ba7f8` (on 27 November they had pinned two different unpublished 0.2.42 archives); the only published 0.2.42 archive is from `1badd9e3bc6a`. Both consumers are repinned to the 0.2.43 archive in separate pull requests |
+| Content | 0.2.42 plus the 32 merges #175–#205 on `main` (see README); no further source change in this commit | Version metadata (`package.json`, `package-lock.json`, `ellmos-module.v2.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`), README, this section, matching `SOURCE_PROVENANCE.json` hashes |
+| Source tests | `npm ci` and `npm test` green | Pull request CI (macOS, Ubuntu, Windows) |
+| Release build | Clean checkout of the merge commit, `npm ci`, `npm run build:release`, `scripts/package_release.py` | Recorded in the GitHub release `v0.2.43`, because archive name and SHA-256 depend on the merge commit |
+| Independent archive check | Commit in `dist-manifest.json` equals the tag commit; every file hash matches; archive SHA-256 re-computed; root `LICENSE` bytes equal the repository MIT license; `THIRD_PARTY_LICENSES.md` bundled | Same place as the build row; the SHA-256 is also re-computed from a download of the published asset |
+| **Consumer smoke (mandatory)** | `python scripts/consumer_smoke.py --bach <BACH checkout> --dist <extracted release dist>` exits 0 and reports all pages passing BACH's own page gate | Recorded with the archive hand-over; run against the BACH revision that carries the pin |
+| **Dist serving test (mandatory)** | In the BACH pin branch with `GUI_RELEASE_TEST_DIST` and `ELLMOS_SYSTEM_GUI_DIST` set to the extracted release dist: `python -m pytest system/tests/test_gui_gux_shared_contract.py system/tests/test_gui_release_integrity.py` passes, in particular `test_all_pinned_release_pages_use_exact_shared_bytes` | Recorded with the archive hand-over |
+| Consumers | Pins and installation are separate gates | Not claimed here |
+
 ## Release evidence 0.2.40 — 2026-11-08
 
 | Item | SOLL | IST (this commit) |

@@ -50,7 +50,16 @@ test('verified core errors and unknown states never become ready',()=>{
   assert.equal(label({...base,status:'unexpected'}),'Status unbekannt');
   assert.equal(label({...base,status:'idle',model:''}),'Modell oder Anbieter fehlt');
   assert.equal(label({...base,status:'idle'}),'Ready · Living');
+  const worker={...base,id:'worker-synthetic',execution_kind:'worker',status:'idle',worker_active:false};
+  assert.equal(label(worker),'Aktiviert · Start nicht bestätigt');
+  assert.equal(label({...worker,worker_active:true}),'Ready · Living');
+  assert.equal(label({...worker,worker_active:true,running:true,status:'running'}),'Running');
+  assert.equal(label({...worker,worker_active:true,runtime_verified:false}),'Status unbekannt');
+  assert.equal(label({...worker,worker_active:null}),'Status unbekannt');
+  assert.equal(label({...worker,worker_active:undefined}),'Status unbekannt');
   assert.equal(label({...base,status:'running',running:true,runtime_verified:false}),'Status unbekannt');
+  assert.match(page,/const startNotConfirmed = source === 'core' && ctx\.statusLabel === 'Aktiviert · Start nicht bestätigt'/);
+  assert.match(page,/agent\.enabled === false \|\| startNotConfirmed/);
 });
 
 test('the Agenten-Werkstatt icon is consistent across navigation, heading, and shortcut',()=>{

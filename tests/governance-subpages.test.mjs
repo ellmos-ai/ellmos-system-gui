@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {parseHooks, parsePermissionMatrix} from '../src/lib/governance-readers.mjs';
 import {createGovernanceRequest} from '../src/lib/governance-request.mjs';
@@ -72,4 +73,12 @@ test('the read-only transport accepts exactly the two new read endpoints', async
   assert.equal(seen.at(-1), 'ok');
   await request.load('/api/governance/evaluate-permission', parsePermissionMatrix, ok(matrixBody()), () => 'ok');
   assert.equal(seen.at(-1), 'contract');
+});
+
+test('sperren page keeps the integrated lock reader without dead links', () => {
+  const sperren = readFileSync(new URL('../src/pages/governance/sperren.astro', import.meta.url), 'utf8');
+  assert.match(sperren, /mountReader\("locks"\)/);
+  for (const dead of ['127.0.0.1:8095', '#user-lock', '#condition-release', '#prune-stale']) {
+    assert.equal(sperren.includes(dead), false, `dead destination ${dead} must not remain`);
+  }
 });

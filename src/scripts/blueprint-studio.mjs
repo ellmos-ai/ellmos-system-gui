@@ -25,6 +25,29 @@ export function modelBindingMatches(saved, sent) {
     && sent.model_fallbacks.every((target, index) => target?.backend === savedFallbacks[index]?.backend
       && target?.model === savedFallbacks[index]?.model);
 }
+export function sameModuleRoleOrigin(left, right) {
+  if (left == null || right == null) return left == null && right == null;
+  return left.schema === right.schema && left.source === right.source
+    && left.module_id === right.module_id && left.role_id === right.role_id
+    && left.source_revision === right.source_revision;
+}
+export function rolePromptMaxLength(origin) {
+  return origin?.schema === "bach.module-role-origin.v1" && origin.source === "module_manifest_role"
+    && typeof origin.module_id === "string" && !!origin.module_id.trim()
+    && typeof origin.role_id === "string" && !!origin.role_id.trim()
+    && (origin.source_revision === null || typeof origin.source_revision === "string")
+    ? 65536 : 20000;
+}
+export function blueprintEditorErrorMessage(error) {
+  const reason = error instanceof Error ? error.message : String(error ?? '');
+  if (reason === 'module_role_origin_not_unique_or_current')
+    return 'Die ausgewählte Modulrolle ist im aktuellen Katalog nicht mehr eindeutig verfügbar. Deine Eingaben bleiben erhalten. Bitte aktualisiere den Katalog und wähle eine aktuelle Rolle aus.';
+  if (reason === 'module_role_catalog_unavailable')
+    return 'Der Modulrollenkatalog ist derzeit nicht erreichbar. Deine Eingaben bleiben erhalten. Bitte versuche es später erneut.';
+  if (reason === 'module_role_origin_invalid')
+    return 'Die Modulherkunft konnte nicht bestätigt werden. Deine Eingaben bleiben erhalten. Bitte wähle die Rolle erneut aus dem aktuellen Katalog.';
+  return reason || 'Die Änderung konnte nicht bestätigt werden.';
+}
 export function instanceSettings(blueprint, core) {
   const defaults = {...core?.agents?.find(slot => slot.id === "buddha_chat")};
   delete defaults.model_fallbacks;
@@ -73,12 +96,15 @@ function initializeStudio() {
   const $ = id => document.getElementById(id);
   const initialParams = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
   const requestedTab = initialParams.get("tab") === "subscription-agents" ? "prompt-agents" : initialParams.get("tab");
-  const initialLibrary = ["templates", "custom", "prompt-agents", "teams"].includes(requestedTab)
+  const initialLibrary = ["templates", "custom", "roles", "prompt-agents", "teams"].includes(requestedTab)
     ? requestedTab
-    : (typeof location !== "undefined" && location.hash === "#prompt-agents" ? "prompt-agents" : "templates");
+    : (typeof location !== "undefined" && location.hash === "#ocean-role-socket-panel"
+      ? "roles"
+      : (typeof location !== "undefined" && location.hash === "#prompt-agents" ? "prompt-agents" : "templates"));
   const state = {colorSupported:false,blueprints:[], teams:[], skills:[], tools:[], contracts:[], governance:[], core:null,
     prompts:null, library:initialLibrary, edit:null, instance:null, instanceVersion:null, instanceConfig:null, promptVersion:null,
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
+  state.pendingModuleRoleOrigin=null;
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
   const icons = {agent:"🤖",role:"🎭",skill:"🧩",workflow:"⛓",service:"⚙",contractus:"📜"};
   const notify = (id,text,error=false) => { $(id).textContent=text; $(id).dataset.error=String(error); };
@@ -113,26 +139,40 @@ function initializeStudio() {
     target.innerHTML=items.map(item => '<label class="studio-option"><input type="checkbox" value="'+escapeHtml(item.id)+'" '+(selectedSet.has(item.id)?"checked":"")+' /><span>'+escapeHtml(item.name)+'<small>'+escapeHtml(item.description || "")+'</small></span></label>').join("");
   }
   function render() {
-    const custom=state.blueprints.filter(bp=>!bp.is_template), templates=state.blueprints.filter(bp=>bp.is_template);
-    $("count-custom").textContent=custom.length; $("count-templates").textContent=templates.length; $("count-teams").textContent=state.teams.length;
-    document.querySelectorAll("[data-library]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.library===state.library)));
-    const showTeams=state.library==="teams", showPromptAgents=state.library==="prompt-agents";
-    $("studio-grid").hidden=showTeams||showPromptAgents; $("studio-teams").hidden=!showTeams;
+    const custom=state.blueprints.filter(bp=>!bp.is_template&&bp.kind!=="role"), templates=state.blueprints.filter(bp=>bp.is_template&&bp.kind!=="role");
+    const roles=state.blueprints.filter(bp=>bp.kind==="role");
+    $("count-custom").textContent=custom.length; $("count-templates").textContent=templates.length; $("count-roles").textContent=roles.length; $("count-teams").textContent=state.teams.length;
+    const showTeams=state.library==="teams", showPromptAgents=state.library==="prompt-agents", showRoles=state.library==="roles";
+    document.querySelectorAll("[data-library]").forEach(button=>{
+      const selected=button.dataset.library===state.library;
+      button.setAttribute("aria-selected",String(selected));
+      button.tabIndex=selected?0:-1;
+    });
+    $("studio-library-panel").hidden=showTeams||showPromptAgents||showRoles;
+    $("studio-library-panel").setAttribute("aria-labelledby",state.library==="custom"?"tab-custom":"tab-templates");
+    $("studio-roles-panel").hidden=!showRoles;
+    $("studio-teams").hidden=!showTeams;
     if($("studio-prompt-agents"))$("studio-prompt-agents").hidden=!showPromptAgents;
-    if($("studio-toolbar"))$("studio-toolbar").hidden=showPromptAgents;
-    if($("ocean-role-socket-panel"))$("ocean-role-socket-panel").hidden=showPromptAgents;
+    if($("studio-toolbar"))$("studio-toolbar").hidden=showPromptAgents||showTeams;
+    $("studio-kind").closest("label").hidden=showRoles;
+    $("studio-new").textContent=showRoles?"Neue Rolle":"Neue Vorlage";
     if(showPromptAgents) return;
     if(showTeams) { renderTeams(); return; }
     const query=$("studio-search").value.toLocaleLowerCase("de"),kind=$("studio-kind").value;
-    const items=(state.library==="templates"?templates:custom).filter(bp=>(!kind||bp.kind===kind)&&
-      [bp.title,bp.name,bp.description,bp.persona_role,bp.module_id].join(" ").toLocaleLowerCase("de").includes(query));
-    $("studio-grid").innerHTML=items.map(bp=>{
+    const grid=showRoles?$("studio-role-grid"):$("studio-grid");
+    const items=(showRoles?roles:(state.library==="templates"?templates:custom)).filter(bp=>(showRoles||!kind||bp.kind===kind)&&
+      [bp.title,bp.name,bp.description,bp.persona_role,bp.module_id,bp.module_role_origin?.module_id,bp.module_role_origin?.role_id].join(" ").toLocaleLowerCase("de").includes(query));
+    if(showRoles)$("studio-role-blueprint-count").textContent=roles.length+" gespeichert";
+    grid.innerHTML=items.map(bp=>{
       const id=Number(bp.id), slot=bp.instance, canExecute=["agent","role"].includes(bp.kind);
       const image=canExecute?'<span data-portrait-blueprint="'+id+'"></span>':'<span data-symbol-blueprint="'+id+'"></span>';
       const model=slot?.model||bp.contractus?.execution?.model;
-      const roleSource = bp.role_source === "module_manifest_role" && typeof bp.module_id === "string" && bp.module_id
-        ? "Modulrolle: " + bp.module_id
-        : bp.role_source === "ocean_role_socket_catalog" ? "Ocean-Rollenkatalog" : "";
+      const moduleOrigin = bp.module_role_origin;
+      const roleSource = moduleOrigin?.source === "module_manifest_role" && typeof moduleOrigin.module_id === "string" && moduleOrigin.module_id
+        ? "Modulrolle: " + moduleOrigin.module_id
+        : bp.role_source === "module_manifest_role" && typeof bp.module_id === "string" && bp.module_id
+          ? "Modulrolle: " + bp.module_id
+        : bp.role_source === "ocean_role_socket_catalog" ? "mile201-Rollenkatalog" : "";
       return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top">'+image+'<span class="studio-state" data-running="'+String(slot?.running===true)+'">'+escapeHtml(blueprintState(bp))+'</span></div>'+
         '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3><p>'+escapeHtml(bp.description||bp.persona_role||labels[bp.kind])+'</p>'+
         (roleSource?'<p class="studio-note">'+escapeHtml(roleSource)+'</p>':"")+'</div>'+
@@ -143,16 +183,16 @@ function initializeStudio() {
         (slot?'<a class="btn" href="/tasks?assigned_slot='+encodeURIComponent(slot.id)+'">Aufgaben</a>':"")+
         (slot&&slot.runtime_verified===true&&slot.running===false&&slot.enabled!==false?'<button class="btn btn-primary" data-start="'+id+'">'+startLabel(slot)+'</button>':"")+
         (!bp.is_template&&!slot?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
-    }).join("") || '<div class="studio-empty">'+(query||kind?"Keine passenden Blueprints.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
-    for (const card of $("studio-grid").querySelectorAll("[data-color-blueprint]")) {
+    }).join("") || '<div class="studio-empty">'+(query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
+    for (const card of grid.querySelectorAll("[data-color-blueprint]")) {
       const bp = byId(card.dataset.colorBlueprint);
       applyAgentColor(card, bp.instance || {color:bp.color,color_source:"blueprint"});
     }
-    for(const target of $("studio-grid").querySelectorAll('[data-portrait-blueprint]')) {
+    for(const target of grid.querySelectorAll('[data-portrait-blueprint]')) {
       const bp=byId(target.dataset.portraitBlueprint),slot=bp.instance;
       target.replaceChildren(createAvatar(document,slot?.avatar||bp.contractus?.execution?.avatar,slot||bp,atlasUrl,'studio-card-avatar'));
     }
-    for(const target of $("studio-grid").querySelectorAll('[data-symbol-blueprint]')) {
+    for(const target of grid.querySelectorAll('[data-symbol-blueprint]')) {
       const bp=byId(target.dataset.symbolBlueprint);
       target.replaceChildren(createSymbol(document,bp.contractus?.execution?.symbol,symbolUrls,
         {skill:'wissen',workflow:'scripts',service:'server',contractus:'office'}[bp.kind]||'topics_ai'));
@@ -192,6 +232,7 @@ function initializeStudio() {
     return {name:$("bp-name").value.trim().toLowerCase(),title:$("bp-title").value.trim(),kind:$("bp-kind").value,
       description:$("bp-description").value,...(state.colorSupported?{color:$("bp-use-color").checked ? normalizeAgentColor($("bp-color").value) : null}:{}),persona_role:$("bp-role").value,persona_prompt:$("bp-persona").value,
       ...(state.copy?{derived_from:{blueprint_id:state.copy.id,version:state.copy.version,sha256:state.copy.content_sha256}}:{}),
+      ...(state.pendingModuleRoleOrigin?{module_role_origin:state.pendingModuleRoleOrigin}:{}),
        expected_version:state.edit?.version||0,is_template:0,skills:checked("bp-skills"),animus_type:["claude","codex"].includes(execution.backend)?"cli":"api",
       modus:$("bp-modus").value,contractus:{...(previous.contractus||{}),turns:Number($("bp-turns").value),execution},
       governance:{...(previous.governance||{}),profile:$("bp-governance").value,tool_whitelist:checked("bp-tools")}};
@@ -204,8 +245,10 @@ function initializeStudio() {
       throw new Error("Kopieren ist erst mit belegter Quellversion und passendem Backend verfügbar. Bitte aktualisieren.");
     state.copy=copy?blueprint:null;
     state.edit=blueprint&&!copy?blueprint:null;
+    state.pendingModuleRoleOrigin=null;
     const bp=blueprint||{}, config=executionSettings(bp,currentLocal());
     $("blueprint-form").reset();$("bp-name").readOnly=!!state.edit;
+    $("bp-persona").maxLength=rolePromptMaxLength(state.edit?.module_role_origin);
     $("bp-name").value=copy?(bp.name+"-kopie-"+crypto.randomUUID().slice(0,6)):bp.name||"";
     $("bp-title").value=copy?(bp.title||bp.name)+" · Kopie":bp.title||"";
     $("bp-description").value=bp.description||"";choose($("bp-kind"),bp.kind||"agent");
@@ -306,12 +349,13 @@ function initializeStudio() {
       if (!disabled && Number($(id).value) === 0) $(id).value = "1";
     }
   }
-  const handle = (id,event,fn,status="studio-status") => $(id).addEventListener(event,async e=>{try{await fn(e);}catch(error){notify(status,error.message,true);}});
+  const handle = (id,event,fn,status="studio-status") => $(id).addEventListener(event,async e=>{try{await fn(e);}catch(error){notify(status,blueprintEditorErrorMessage(error),true);}});
   $("bp-pause-basis").addEventListener("change",syncPauseFields);
   $("bp-use-color").addEventListener("change",()=>{$("bp-color").disabled=!$("bp-use-color").checked;});
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>close(button.dataset.close)));
-  document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
-    state.library=button.dataset.library;
+  const libraryTabs=[...document.querySelectorAll("[data-library]")];
+  const selectLibrary=(name)=>{
+    state.library=name;
     try {
       const url=new URL(location.href);
       if(state.library==="templates") url.searchParams.delete("tab");
@@ -319,15 +363,45 @@ function initializeStudio() {
       history.replaceState(null,"",url.pathname+url.search+url.hash);
     } catch {}
     render();
-  }));
-  handle("studio-refresh","click",loadData);handle("studio-new","click",()=>openEditor());
+  };
+  libraryTabs.forEach((button,index)=>{
+    button.addEventListener("click",()=>selectLibrary(button.dataset.library));
+    button.addEventListener("keydown",event=>{
+      const next=event.key==="ArrowRight"?(index+1)%libraryTabs.length:event.key==="ArrowLeft"?(index+libraryTabs.length-1)%libraryTabs.length:event.key==="Home"?0:event.key==="End"?libraryTabs.length-1:-1;
+      if(next<0)return;
+      event.preventDefault();
+      libraryTabs[next].focus();
+      selectLibrary(libraryTabs[next].dataset.library);
+    });
+  });
+  handle("studio-refresh","click",loadData);handle("studio-new","click",()=>{openEditor();if(state.library==="roles")$("bp-kind").value="role";});
+  document.addEventListener("ocean-module-role-select",event=>{
+    const role=event.detail;
+    if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
+    const editor=$("blueprint-editor");
+    if(editor.open&&!confirm("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?"))return;
+    if(editor.open)editor.close();
+    openEditor();
+    state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
+      module_id:role.module_id,role_id:role.role_id,source_revision:null};
+    $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
+    const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
+    $("bp-name").value=slug||"modulrollen-entwurf";
+    $("bp-title").value=role.label;
+    $("bp-kind").value="role";
+    $("bp-role").value="task_worker";
+    $("bp-persona").value=role.prompt_text;
+    notify("editor-status","Vorschlag aus Modulrolle "+role.module_id+" · Prompt bleibt editierbar. Speichern erstellt einen eigenen Entwurf.");
+  });
   handle("studio-search","input",render);handle("studio-kind","change",render);
-  handle("studio-grid","click",async event=>{
+  const handleBlueprintGridClick=async event=>{
     const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
     const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
     if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
     else if(confirm("Blueprint „"+(bp.title||bp.name)+"“ entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
-  });
+  };
+  handle("studio-grid","click",handleBlueprintGridClick);
+  handle("studio-role-grid","click",handleBlueprintGridClick);
   handle("bp-role","change",()=>{const prompt=state.prompts?.prompts?.["role_"+$("bp-role").value]?.effective;if(prompt)$("bp-persona").value=prompt;drawAvatar();},"editor-status");
   handle("bp-include-system","change",()=>{$("bp-system").disabled=!$("bp-include-system").checked;},"editor-status");
   handle("bp-backend","change",()=>loadModels("bp"),"editor-status");
@@ -342,9 +416,11 @@ function initializeStudio() {
   handle("bp-preview","click",async()=>{const data=await post("/api/agent-studio/synthesize-prompt",{blueprint:editorPayload()});$("bp-preview-text").textContent=data.start_prompt;$("bp-preview-text").hidden=false;},"editor-status");
   handle("blueprint-form","submit",async event=>{
     event.preventDefault();const payload=editorPayload();$("bp-save").disabled=true;
+    const expectedModuleOrigin=state.pendingModuleRoleOrigin||state.edit?.module_role_origin||null;
     try{
       const saved=await post("/api/agent-studio/blueprints",payload);await loadData();
       const readback=byId(saved.id);if(!readback||Number(readback.version)!==payload.expected_version+1||readback.persona_prompt!==payload.persona_prompt||!colorReadbackMatches(readback,payload.color))throw new Error("Gespeicherte Version nicht bestätigt. Entwurf bleibt geöffnet.");
+      if(!sameModuleRoleOrigin(readback.module_role_origin,expectedModuleOrigin))throw new Error("Modulherkunft des Entwurfs nicht bestätigt. Bitte aktualisieren.");
       if(!modelBindingMatches(readback.contractus?.execution,payload.contractus.execution))
         throw new Error("Gespeicherte Modellbindung nicht bestätigt. Entwurf bleibt geöffnet.");
       if(payload.derived_from&&(!readback.derived_from||
@@ -352,7 +428,7 @@ function initializeStudio() {
          readback.derived_from.version!==payload.derived_from.version||
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
-       close("blueprint-editor");state.library="custom";render();notify("studio-status","Blueprint gespeichert · Version "+readback.version);
+       close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status","Blueprint gespeichert · Version "+readback.version);
     }finally{$("bp-save").disabled=false;}
   },"editor-status");
   handle("instance-backend","change",()=>loadModels("instance"),"instance-status");
@@ -394,12 +470,13 @@ function initializeStudio() {
     if(!payload.leader_agent)throw new Error("Bitte mindestens ein Mitglied auswählen.");
     await post("/api/agenten/teams"+(state.team?"/"+state.team.id:""),payload);close("team-editor");await loadData();
   },"team-status");
-  if(state.library==="prompt-agents")render();
+  render();
   loadData().then(()=>{
     const params=new URLSearchParams(location.search),id=params.get("edit")||params.get("copy");
     const bp=id?byId(id):state.blueprints.find(item=>item.name===params.get("blueprint"));
     const tab=params.get("tab")==="subscription-agents"?"prompt-agents":params.get("tab");
-    if(["custom","templates","teams","prompt-agents"].includes(tab)){state.library=tab;render();}
+    if(["custom","templates","roles","teams","prompt-agents"].includes(tab)){state.library=tab;render();}
+    else if(bp?.kind==="role"&&!params.has("tab")){state.library="roles";render();}
     if(bp && state.library!=="prompt-agents")openEditor(bp,params.has("copy")||bp.is_template===1);else if(params.has("new"))openEditor();
     if(params.get("create")==="team")openTeam();
     if(params.get("restore")==="prompts")$("studio-prompts")?.click();

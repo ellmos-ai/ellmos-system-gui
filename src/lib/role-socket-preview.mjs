@@ -27,8 +27,38 @@ export function countModuleRoles(catalogue) {
   return templates.filter(isModuleRole).length;
 }
 
+function identityKey(template) {
+  if (typeof template?.module_id !== 'string' || !template.module_id.trim()
+      || typeof template?.role_id !== 'string' || !template.role_id.trim()) return null;
+  return JSON.stringify([template.module_id, template.role_id]);
+}
+
+function analyzeModuleRoles(templates) {
+  const roles = (Array.isArray(templates) ? templates : []).filter(isModuleRole);
+  const counts = new Map();
+  for (const role of roles) {
+    const key = identityKey(role);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  let ambiguous = 0, incomplete = 0;
+  const issues = new Map();
+  for (const role of roles) {
+    const key = identityKey(role);
+    const issue = key && counts.get(key) > 1 ? 'ambiguous'
+      : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
+        : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null;
+    if (issue) {
+      issues.set(role, issue);
+      if (issue === 'ambiguous') ambiguous++;
+      else incomplete++;
+    }
+  }
+  return {issues, ambiguous, incomplete};
+}
+
 export function renderRoleSocketPreview(document, container, catalogue, provider, {modulesOnly = false, query = '', limit = PAGE_SIZE} = {}) {
   const sockets = catalogue?.role_socket_catalog?.provider_sockets;
+  const moduleRoles = analyzeModuleRoles(catalogue?.templates);
   const normalizedQuery = typeof query === 'string' ? query.trim().toLocaleLowerCase('de') : '';
   const templates = (Array.isArray(catalogue?.templates) ? catalogue.templates : [])
     .filter(template => template && typeof template === 'object' && !Array.isArray(template))
@@ -50,23 +80,52 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const source = isModuleRole(template)
       ? (moduleId ? 'Modulrolle: ' + moduleId : 'Modulrolle')
       : template.source === 'ocean_role_socket_catalog'
-        ? 'Ocean-Rollenkatalog'
+        ? 'mile201-Rollenkatalog'
         : text(template.tier, 'Rolle');
     const badge = element(document, 'span', source);
     badge.className = 'studio-state';
     heading.append(title, badge);
 
     const route = detail(document);
-    route.append(text(template.semantic_route) ? 'Umbrella: ' : 'Prompt: ',
-      element(document, 'code', text(template.semantic_route, text(template.prompt, 'SKILL.md'))));
+    const promptReference = text(template.prompt);
+    if (isModuleRole(template)) {
+      route.append('Prompt-Datei: ', element(document, 'code', promptReference));
+      if (text(template.semantic_route)) {
+        route.append(' · Umbrella: ', element(document, 'code', template.semantic_route));
+      }
+    } else {
+      route.append(text(template.semantic_route) ? 'Umbrella: ' : 'Prompt: ',
+        element(document, 'code', text(template.semantic_route, promptReference || 'SKILL.md')));
+    }
     const binding = detail(document);
     binding.append('Modell-Profil ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, 'Keine Modellbindung')));
     card.append(heading, route, binding);
+    const roleIssue = moduleRoles.issues.get(template);
+    if (roleIssue) {
+      const notice = detail(document);
+      notice.textContent = roleIssue === 'ambiguous'
+        ? 'Nicht auswählbar: Diese Modulrolle ist im Katalog doppelt vorhanden.'
+        : roleIssue === 'prompt_unavailable'
+          ? 'Nicht auswählbar: Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer.'
+          : 'Nicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.';
+      card.append(notice);
+    } else if (isModuleRole(template)) {
+      const choose = element(document, 'button', 'Als Entwurf verwenden');
+      choose.type = 'button';
+      choose.className = 'btn';
+      choose.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
+          module_id: template.module_id, role_id: template.role_id,
+          label: text(template.label, template.role_id), prompt_text: template.prompt_text,
+        }}));
+      });
+      card.append(choose);
+    }
     cards.push(card);
   }
   if (!cards.length && normalizedQuery) {
-    const empty = element(document, 'p', 'Keine passenden Ocean-Rollen für diesen Suchbegriff.');
+    const empty = element(document, 'p', 'Keine passenden mile201-Rollen für diesen Suchbegriff.');
     Object.assign(empty.style, {color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0.25rem 0'});
     cards.push(empty);
   }
@@ -86,6 +145,7 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   let limit = PAGE_SIZE;
   const render = () => {
     if (!catalogue) return;
+    const moduleRoles = analyzeModuleRoles(catalogue.templates);
     const total = renderRoleSocketPreview(document, container, catalogue, select.value, {
       modulesOnly: source?.value === 'module',
       query: search?.value || '',
@@ -93,9 +153,13 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
     });
     if (status) {
       const shown = Math.min(total, limit);
-      status.textContent = total === 0
+      const shownText = total === 0
         ? '0 passende Rollen im Katalog.'
         : `${shown} von ${total} Rollen angezeigt`;
+      const issueText = moduleRoles.ambiguous || moduleRoles.incomplete
+        ? ` Nicht auswählbar im Gesamtkatalog: ${moduleRoles.ambiguous} doppelte und ${moduleRoles.incomplete} unvollständige Modulrollen.`
+        : '';
+      status.textContent = shownText + issueText;
     }
     if (more) more.hidden = total <= limit;
   };

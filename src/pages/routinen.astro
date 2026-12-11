@@ -7,7 +7,7 @@ import AgentTriggers from '../components/AgentTriggers.astro';
     <header class="routine-header">
       <div>
         <h1 id="routine-board-title">Routinen &amp; Jobs</h1>
-        <p class="routine-lead">Alles, was nach Zeitplan läuft, in einer Liste: Daemon-Jobs und wiederkehrende Aufgaben von BACH, Auslöser aus dem Ocean-Scheduler und deine persönlichen Life-Routinen. Jede Quelle wird bei jedem Laden neu geprüft; was nicht antwortet, steht mit Grund im Quellenstatus.</p>
+        <p class="routine-lead">Alles, was nach Zeitplan läuft, in einer Liste: Daemon-Jobs und wiederkehrende Aufgaben von mile200, Auslöser aus dem mile201-Scheduler und deine persönlichen Life-Routinen. Jede Quelle wird bei jedem Laden neu geprüft; was nicht antwortet, steht mit Grund im Quellenstatus.</p>
       </div>
       <div class="routine-header-actions">
         <a class="btn" href="/life?tab=routinen">Life-Routinen öffnen</a>
@@ -16,8 +16,8 @@ import AgentTriggers from '../components/AgentTriggers.astro';
     </header>
 
     <section class="routine-source-grid" aria-label="Quellenstatus">
-      <article class="source-card" data-source-card="bach"><strong>BACH</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
-      <article class="source-card" data-source-card="ocean"><strong>Ocean</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
+      <article class="source-card" data-source-card="bach"><strong>mile200</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
+      <article class="source-card" data-source-card="ocean"><strong>mile201</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
       <article class="source-card" data-source-card="module"><strong>Modul</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
       <article class="source-card" data-source-card="life"><strong>Life · persönlich</strong><span data-source-state>wird geprüft…</span><small data-source-note hidden></small></article>
     </section>
@@ -26,8 +26,8 @@ import AgentTriggers from '../components/AgentTriggers.astro';
       <label>Herkunft
         <select id="routine-source-filter">
           <option value="all">Alle Herkünfte</option>
-          <option value="bach">BACH</option>
-          <option value="ocean">Ocean</option>
+          <option value="bach">mile200</option>
+          <option value="ocean">mile201</option>
           <option value="module">Modul</option>
           <option value="life">Life · persönlich</option>
         </select>

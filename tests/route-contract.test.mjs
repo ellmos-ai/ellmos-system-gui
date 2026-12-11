@@ -10,6 +10,9 @@ import {scan} from '../scripts/page-reads-scan.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const snapshot = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/backend-routes.v1.json'), 'utf8'));
 const routes = new Set(snapshot.routes);
+// Optional task-scoped Ocean consumer route for reading confirmed BACH lease acquisitions.
+// Direct BACH uses the snapshot's /api/agent-history/tasks/{}/lease-events route.
+const OCEAN_ROUTES = new Set(['GET /api/tasks/{}/lease-events']);
 
 // Findings that predate PB-2: calls without a backend route (or composed paths the scanner cannot resolve).
 // Each one is a bug or an optional feature of its own; the list may only shrink (a fixed entry must be removed).
@@ -33,7 +36,8 @@ function calls() {
 }
 
 test('every API call in the pages exists in the backend route snapshot', () => {
-  const missing = [...calls()].filter(([key]) => !routes.has(key) && !KNOWN_MISSING.has(key)).map(([key, where]) => `${key} (${where})`);
+  const missing = [...calls()].filter(([key]) => !routes.has(key) && !OCEAN_ROUTES.has(key)
+    && !KNOWN_MISSING.has(key)).map(([key, where]) => `${key} (${where})`);
   assert.deepEqual(missing, []);
 });
 

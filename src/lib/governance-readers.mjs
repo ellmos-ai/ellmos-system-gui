@@ -1,6 +1,8 @@
 // Read-only governance views (#2014). Every field name comes from the BACH handlers
 // (unified_api.py:1044-1128, governance_registry.py:18-28, policy_registry_adapter.py:68-115).
 // Missing values stay null so the page can print "unbekannt"; nothing is simulated.
+import {capabilityProvider, nativeGuiFacts} from './gui-capabilities.mjs';
+
 export const TABS = ['status', 'locks', 'decisions', 'policies', 'registry', 'effective'];
 export const KINDS = ['policy', 'rule', 'decision', 'evidence', 'decision-candidate'];
 export const LIMITS = {scope: 256, consumer: 256, query: 512};
@@ -89,6 +91,9 @@ export function parseLocks(body) {
 // GET /api/governance/status (unified_api.py:1044-1063)
 export function parseStatus(body) {
   if (!isObject(body) || !text(body.availability) || !Array.isArray(body.active_locks)) fail('/status');
+  if (body.polaris !== undefined && body.polaris !== null && !isObject(body.polaris)) fail('/polaris');
+  if (body.star !== undefined && body.star !== null && !isObject(body.star)) fail('/polaris');
+  const polarisPayload = isObject(body.polaris) ? body.polaris : (isObject(body.star) ? body.star : null);
   return {
     kind: 'status', availability: body.availability, source: text(body.source), error: text(body.error),
     observedAt: text(body.timestamp), scannedAt: text(body.scanned_at), schema: null, version: null,
@@ -98,6 +103,7 @@ export function parseStatus(body) {
     policies: Array.isArray(body.policies) ? body.policies.map(registryEntry) : null,
     policiesAvailability: text(body.policies_availability), policiesReason: text(body.policies_reason),
     enforcementVerified: body.enforcement_verified === true,
+    polaris: polarisPayload ? parsePolarisStatus(polarisPayload) : null,
   };
 }
 
@@ -221,11 +227,16 @@ export function nextTabIndex(key, index, length) {
 
 // Kit file identity and provider runtime are independent observations.
 export function parseCapabilities(body) {
-  if (!isObject(body) || body.schema !== 'ellmos.gui.capabilities.v1' ||
-      !isObject(body.kit) || !isObject(body.modules)) fail('/capabilities');
+  const provider = capabilityProvider(body);
+  if (!provider || !isObject(body.kit) || !isObject(body.modules)) fail('/capabilities');
   const policy = body.modules['policy-registry'];
   if (policy !== undefined && !isObject(policy)) fail('policy-registry capability');
-  return {raw:body, observedAt:text(body.observed_at), kit:body.kit, policy:policy ?? null};
+  const nativePolicyReadDeclared = provider === 'mile201' && Array.isArray(body.endpoints)
+    ? body.endpoints.some(endpoint => endpoint?.method === 'GET'
+      && endpoint.path === '/api/governance/policy-registry' && endpoint.available === true)
+    : null;
+  return {raw:body, observedAt:text(body.observed_at), kit:body.kit, policy:policy ?? null,
+    nativeFacts:nativeGuiFacts(body), nativePolicyReadDeclared};
 }
 
 // GET /api/governance/hooks (governance_registry.py, hooks_and_guards): real existence check of the guard files.
@@ -276,35 +287,77 @@ export function parsePermissionMatrix(body) {
 }
 
 // Task #2134: Polaris star lease status for the decision panel (holder, fence, held, journal_open, last_rebaseline).
+// Accepts both direct Polaris status payloads and decision-clicker api.status() / star.describe() / Service.status() payloads.
+// Missing fields stay null ("unbekannt"): star.describe() without an active in-process Service omits `held`, and `worker`
+// names the locally configured worker ID (only the active holder when `held === true`). `journalState === null` means "not reported".
+export const PUBLIC_POLARIS_CONFLICT_CODES = new Set([
+  'no_star_held', 'polaris_star_required', 'fence_conflict',
+  'journal_open', 'journal_unmatched', 'journal_corrupt', 'journal_not_synced',
+  'stale_resource_version', 'rebaseline_unstable',
+]);
+
 export function parsePolarisStatus(body) {
   if (!isObject(body)) fail('/polaris');
-  const held = body.held === true;
-  const holder = text(body.holder);
-  const fence = Number.isInteger(body.fence) ? body.fence : text(body.fence);
-  const journalOpen = body.journal_open === true;
-  const lastRebaseline = text(body.last_rebaseline);
+  const raw = 'star' in body ? body.star : body;
+  if (!isObject(raw)) fail('/polaris');
+  const heldState = typeof raw.held === 'boolean' ? raw.held : null;
+  const held = heldState === true;
+  const configuredWorker = text(raw.worker);
+  const holder = text(raw.holder) || (held ? configuredWorker : null);
+  const fence = Number.isInteger(raw.fence) ? raw.fence : (text(raw.fence) ?? null);
+  const journalState = typeof raw.journal_open === 'boolean' ? raw.journal_open : null;
+  const journalOpen = journalState === true;
+  const lastRebaseline = text(raw.last_rebaseline);
+  const available = typeof raw.available === 'boolean' ? raw.available : null;
+  const error = text(raw.error);
+  const resource = text(raw.resource);
+  const kind = text(raw.kind);
+  // Note: `journalState === null` indicates `journal_open` was not reported (e.g. Service.status());
+  // the read-only UI uses `canCommitDecision` solely to select its passive status explanation.
+  const canCommitDecision = held && !journalOpen;
+  const badgeLabel = heldState === true
+    ? 'Polaris-Stern gehalten (' + (holder || 'lokal') + (fence !== null ? ', Fence ' + fence : '') + ')'
+    : heldState === false
+      ? 'Kein Polaris-Stern gehalten (nur Vorschau/Entwurf)'
+      : 'Polaris-Halterstatus unbekannt (kein aktiver Dienst-Readback)';
   return {
     raw: body,
+    available,
+    heldState,
     held,
     holder,
-    fence: fence ?? null,
+    configuredWorker,
+    fence,
     journalOpen,
+    journalState,
     lastRebaseline,
-    canCommitDecision: held && !journalOpen,
-    badgeLabel: held
-      ? 'Polaris-Stern gehalten (' + (holder || 'lokal') + (fence !== null && fence !== undefined ? ', Fence ' + fence : '') + ')'
-      : 'Kein Polaris-Stern gehalten (nur Vorschau/Entwurf)',
+    resource,
+    kind,
+    error,
+    canCommitDecision,
+    badgeLabel,
   };
 }
 
+const JOURNAL_CONFLICT_RE = /\b(?:journal_open|journal_unmatched|journal_corrupt|journal_not_synced)\b|journal\s+liegt\s+offen/i;
+const STAR_TEXT_CONFLICT_RE = /kein\s+polaris\s*star|polaris\s+star\s+(?:verloren|abgelaufen)|hält\s+den\s+polaris\s+star\s+gerade\s+nicht|kette\s+ist\s+nur\s+lesbar/i;
+
 export function describePolarisWriteConflict(status, body) {
-  const code = text(body?.code) || text(body?.detail) || text(body?.error);
-  if (status === 409 && (code === 'no_star_held' || code === 'polaris_star_required' || code === 'fence_conflict')) {
+  const candidate = text(body?.code) || text(body?.detail) || text(body?.error) || text(body?.message);
+  const publicCode = PUBLIC_POLARIS_CONFLICT_CODES.has(candidate) ? candidate : null;
+  const isJournalBlocked = publicCode === 'journal_open' || publicCode === 'journal_unmatched'
+    || publicCode === 'journal_corrupt' || publicCode === 'journal_not_synced'
+    || (typeof candidate === 'string' && JOURNAL_CONFLICT_RE.test(candidate));
+  const isStarConflict = publicCode !== null || isJournalBlocked
+    || (typeof candidate === 'string' && STAR_TEXT_CONFLICT_RE.test(candidate));
+  if (status === 409 && isStarConflict) {
     return {
       state: 'no_star',
       badge: '409 Kein Stern',
-      label: 'Schreibzugriff abgelehnt (409 Kein Stern): Vor dem Speichern zuerst den Polaris-Stern anfordern und Rebaseline ausführen.',
-      code,
+      label: isJournalBlocked
+        ? 'Schreibzugriff abgelehnt (409 Kein Stern): Offenes Polaris-Journal blockiert Rebaseline/Schreiben bis zur Operator-Auflösung.'
+        : 'Schreibzugriff abgelehnt (409 Kein Stern): Vor dem Speichern zuerst den Polaris-Stern anfordern (Rebaseline nur durch Server-Rolle bei stabiler Kette).',
+      code: publicCode ?? (isJournalBlocked ? 'journal_open' : 'no_star_held'),
     };
   }
   return describeFailure(status, body);

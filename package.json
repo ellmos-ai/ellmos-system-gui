@@ -1,7 +1,7 @@
 {
   "name": "ellmos-system-gui",
   "type": "module",
-  "version": "0.2.42",
+  "version": "0.2.44",
   "private": true,
   "scripts": {
     "dev": "astro dev --port 4321",
@@ -14,16 +14,20 @@
     "test:dist": "node --test tests/dist/*.test.mjs"
   },
   "dependencies": {
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "mermaid": "11.17.2"
   },
   "overrides": {
     "mermaid": {
       "katex": "0.18.7"
+    },
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
     }
   },
   "devDependencies": {
-    "sharp": "0.35.5",
-    "playwright-core": "1.64.1"
+    "playwright-core": "1.64.1",
+    "sharp": "0.35.5"
   }
 }

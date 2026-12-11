@@ -108,7 +108,7 @@ function lineIconSvg(id: string): string {
     <a href="/" class="logo">
       <span class="logo-icon" id="gui-brand-icon" aria-hidden="true">◆</span>
       <img id="gui-brand-image" alt="" hidden width="28" height="28" />
-      <span class="logo-text" id="gui-brand-label">System GUI</span>
+      <span class="logo-text" id="gui-brand-label">mile201</span>
     </a>
     <span id="backend-origin-badge" class="backend-origin-badge" data-tone="unknown" role="status" aria-live="polite">Backend unbekannt</span>
     <button
@@ -123,51 +123,74 @@ function lineIconSvg(id: string): string {
     </button>
   </div>
 
-  <!-- Animiertes Origami-Papierboot im freien Bereich auf der Trennlinie zum Body (Meeresoberfläche) -->
-  <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" title="OCEAN · Vom Rinnsal über den BACH bis ins Meer">
+  <!-- Animierte orange 201-Boje im freien Bereich auf der Trennlinie zum Body (Meeresoberfläche) -->
+  <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" data-layout-probe="ignore" title="mile201 · Vom Rinnsal bis ins Meer">
     <div class="header-waterline-surface" aria-hidden="true"></div>
     <div class="header-paper-boat-track" id="header-paper-boat-track">
       <button
         type="button"
         id="header-paper-boat-btn"
         class="header-paper-boat-hull"
-        aria-label="Origami-Papierboot auf der Wasserlinie (3× schnell klicken zum Versenken)"
-        title="Origami-Papierboot (3× innerhalb von 2 Sekunden klicken zum Versenken)"
+        aria-label="Orange 201-Boje auf der Wasserlinie (3× schnell klicken zum Versenken)"
+        title="Orange 201-Boje (3× innerhalb von 2 Sekunden klicken zum Versenken)"
       >
         <span class="header-boat-wake" aria-hidden="true"></span>
-        <svg class="header-paper-boat-svg" viewBox="0 0 84 44" width="54" height="29" focusable="false" aria-hidden="true">
+        <svg class="header-paper-boat-svg" viewBox="0 0 104 96" width="50" height="46" focusable="false" aria-hidden="true">
           <defs>
-            <linearGradient id="paper-boat-hull-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="65%" stop-color="#e0f2fe" />
-              <stop offset="100%" stop-color="#bae6fd" />
+            <linearGradient id="buoy-201-body" x1="12%" y1="15%" x2="88%" y2="85%">
+              <stop offset="0%" stop-color="#fdba74" />
+              <stop offset="22%" stop-color="#fb923c" />
+              <stop offset="56%" stop-color="#f97316" />
+              <stop offset="85%" stop-color="#ea580c" />
+              <stop offset="100%" stop-color="#c2410c" />
             </linearGradient>
-            <linearGradient id="paper-boat-sail-left" x1="20%" y1="0%" x2="90%" y2="100%">
-              <stop offset="0%" stop-color="#f8fafc" />
-              <stop offset="100%" stop-color="#cbd5e1" />
+            <linearGradient id="buoy-201-collar" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#fb923c" />
+              <stop offset="60%" stop-color="#ea580c" />
+              <stop offset="100%" stop-color="#9a3412" />
             </linearGradient>
-            <linearGradient id="paper-boat-sail-right" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="100%" stop-color="#93c5fd" />
-            </linearGradient>
-            <linearGradient id="paper-boat-shadow" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#64748b" stop-opacity="0.45" />
-              <stop offset="100%" stop-color="#1e293b" stop-opacity="0.7" />
+            <radialGradient id="buoy-201-lantern-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+              <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="buoy-201-gloss" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <!-- Origami Mittelspitze (Hauptsegel) -->
-          <polygon points="42,3 27,25 42,23" fill="url(#paper-boat-sail-left)" stroke="#475569" stroke-width="1.15" stroke-linejoin="round" />
-          <polygon points="42,3 57,25 42,23" fill="url(#paper-boat-sail-right)" stroke="#475569" stroke-width="1.15" stroke-linejoin="round" />
-          <!-- Innere Papierfalz-Schattierung -->
-          <polygon points="27,25 42,16 57,25 42,27" fill="url(#paper-boat-shadow)" />
-          <!-- Bug- und Heck-Papierflügel -->
-          <polygon points="4,20 42,25 18,35" fill="#e2e8f0" stroke="#475569" stroke-width="1.15" stroke-linejoin="round" />
-          <polygon points="80,20 42,25 66,35" fill="#f1f5f9" stroke="#475569" stroke-width="1.15" stroke-linejoin="round" />
-          <!-- Vorderer Origami-Rumpf direkt auf der Wasserlinie -->
-          <polygon points="4,20 80,20 66,35 18,35" fill="url(#paper-boat-hull-grad)" stroke="#334155" stroke-width="1.25" stroke-linejoin="round" />
-          <!-- Mittlere Faltkante & Wasserlinien-Glanz -->
-          <line x1="42" y1="3" x2="42" y2="35" stroke="#64748b" stroke-width="0.95" stroke-opacity="0.65" />
-          <line x1="16" y1="35.5" x2="68" y2="35.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Leuchtfeuer-Halo -->
+          <circle cx="52" cy="14" r="14" fill="url(#buoy-201-lantern-glow)" />
+          <!-- Laternenkorb & Spitze -->
+          <path d="M44.5 29 L47 17.5 H57 L59.5 29 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+          <line x1="52" y1="17.5" x2="52" y2="29" stroke="#94a3b8" stroke-width="1.5" />
+          <rect x="47" y="10.5" width="10" height="7.5" rx="3" fill="#fef08a" stroke="#9a3412" stroke-width="1.6" />
+          <circle cx="52" cy="14.2" r="2.1" fill="#ffffff" />
+          <path d="M45 11.2 Q52 5.2 59 11.2 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round" />
+          <!-- Oberer Bojenkragen -->
+          <path d="M32 36 C34 29, 41 26.5, 52 26.5 C63 26.5, 70 29, 72 36 Z" fill="url(#buoy-201-collar)" stroke="#7c2d12" stroke-width="2.1" stroke-linejoin="round" />
+          <!-- Oranger Schwimmkörper -->
+          <path d="M26 36 C17 49, 13 66, 14 80 C14.5 84.5, 18 87.5, 23.5 88 L80.5 88 C86 87.5, 89.5 84.5, 90 80 C91 66, 87 49, 78 36 Z" fill="url(#buoy-201-body)" stroke="#7c2d12" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M26 37.5 Q52 40.5 78 37.5" fill="none" stroke="#ffedd5" stroke-opacity="0.58" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M15.5 77 Q52 81 88.5 77" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
+          <!-- Lichtreflex links -->
+          <path d="M29 40.5 C22 51, 19.5 63, 20 74 L30 75 C29 63, 31.5 51, 37 41.5 Z" fill="url(#buoy-201-gloss)" />
+          <!-- Dunkler Ballastfuß auf der Wasserlinie -->
+          <path d="M19 86.5 L85 86.5 L81 92.5 L23 92.5 Z" fill="#7c2d12" stroke="#431407" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Kräftige weiße Lettern "201" -->
+          <text
+            x="52"
+            y="66.5"
+            text-anchor="middle"
+            font-family="'Segoe UI', 'Arial Black', system-ui, sans-serif"
+            font-weight="900"
+            font-size="27.5"
+            letter-spacing="-0.6"
+            fill="#ffffff"
+            stroke="#9a3412"
+            stroke-width="2.2"
+            paint-order="stroke fill"
+          >201</text>
         </svg>
         <span class="header-boat-reflection" aria-hidden="true"></span>
       </button>
@@ -176,9 +199,9 @@ function lineIconSvg(id: string): string {
       type="button"
       id="header-boat-restore-btn"
       class="header-boat-restore-btn"
-      title="Versunkenes Papierboot wieder an die Wasseroberfläche holen"
+      title="Versunkene 201-Boje wieder an die Wasseroberfläche holen"
       hidden
-    >Boot zurückholen</button>
+    >Boje zurückholen</button>
   </div>
 
   <div class="header-right">
@@ -206,12 +229,12 @@ function lineIconSvg(id: string): string {
         class="quick-action-btn talk-trigger-btn talk-handmic-img-btn"
         aria-expanded="false"
         aria-controls="header-talk-popover"
-        aria-label="ELLMOS Talk / Funkgerät-Sprechhandgerät öffnen"
-        title="ELLMOS Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk"
+        aria-label="mile201 Talk / Funkgerät-Sprechhandgerät öffnen"
+        title="mile201 Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk"
       >
         <img
           src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';"
-          alt="ELLMOS Talk Funkgerät-Sprechhandgerät"
+          alt="mile201 Talk Funkgerät-Sprechhandgerät"
           class="talk-handmic-thumb"
           width="36"
           height="36"
@@ -224,7 +247,7 @@ function lineIconSvg(id: string): string {
         id="header-talk-popover"
         class="talk-console-popover"
         role="dialog"
-        aria-label="ELLMOS Talk & Funkgerät Steuerung"
+        aria-label="mile201 Talk & Funkgerät Steuerung"
         hidden
       >
         <!-- 1. Instrument Console Top Bar -->
@@ -236,7 +259,7 @@ function lineIconSvg(id: string): string {
             </div>
             <div class="talk-console-titles">
               <div class="talk-console-title-row">
-                <strong>ELLMOS Talk</strong>
+                <strong>mile201 Talk</strong>
                 <span class="talk-console-freq">CH-01 · KLASSE 1</span>
                 <span id="header-talk-runtime-badge" class="talk-console-badge">Browser</span>
               </div>
@@ -378,7 +401,7 @@ function lineIconSvg(id: string): string {
             type="button"
             id="header-talk-popout-btn"
             class="talk-footer-link"
-            title="Öffnet ELLMOS Talk als eigenständiges, schwebendes Begleitfenster"
+            title="Öffnet mile201 Talk als eigenständiges, schwebendes Begleitfenster"
           >
             <UiIcon name="external" /> Begleitfenster
           </button>
@@ -418,7 +441,7 @@ function lineIconSvg(id: string): string {
     <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Farbschema">
       <button class="theme-btn" data-theme="dark" aria-label="Dunkler Modus" title="Dunkler Modus (Dark)" type="button"><span class="icon-glyph icon-glyph-line" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="icon-glyph icon-glyph-emoji" aria-hidden="true">🌙</span></button>
       <button class="theme-btn" data-theme="light" aria-label="Heller Modus" title="Heller Modus (Light)" type="button"><span class="icon-glyph icon-glyph-line" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span><span class="icon-glyph icon-glyph-emoji" aria-hidden="true">☀️</span></button>
-      <button class="theme-btn" data-theme="ocean" aria-label="Ozean Modus" title="Ozean Modus (Ocean)" type="button"><span class="icon-glyph icon-glyph-line" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span><span class="icon-glyph icon-glyph-emoji" aria-hidden="true">🌊</span></button>
+      <button class="theme-btn" data-theme="ocean" aria-label="Ozean Modus" title="Ozean Modus" type="button"><span class="icon-glyph icon-glyph-line" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span><span class="icon-glyph icon-glyph-emoji" aria-hidden="true">🌊</span></button>
       <button class="theme-btn" data-theme="warm" aria-label="Warmer Modus" title="Warmer Modus (Sepia/Warm)" type="button"><span class="icon-glyph icon-glyph-line" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3c1.5 2 2.5 3.5 2.5 5.2a2.5 2.5 0 1 1-5 0C9.5 6.5 10.5 5 12 3zM9 12h6v9H9zM6 21h12"/></svg></span><span class="icon-glyph icon-glyph-emoji" aria-hidden="true">🕯️</span></button>
     </div>
   </div>
@@ -513,6 +536,7 @@ function lineIconSvg(id: string): string {
   </div>
 </aside>
 
+<template id="ellmos-voice-mic-icon"><UiIcon name="mic" size={16} /></template>
 
 
 <script is:inline>
@@ -524,20 +548,30 @@ function lineIconSvg(id: string): string {
       if (state.schema !== 'ellmos-system-gui.brand.v1') return;
       if (typeof state.label !== 'string' || typeof state.product !== 'string'
           || typeof state.logo_text !== 'string') return;
-      const label = state.label.trim();
-      const product = state.product.trim();
+      const currentName = value => {
+        const name = value.trim();
+        if (/^bach\s*(?:\(legacy\)|legacy)$/i.test(name)) return 'mile200 (Legacy)';
+        return /^(?:bach(?:\s*\/\s*ocean\s+gui)?|ocean(?:\s*·\s*bach)?|open[ -]?ocean|ellmos(?: system gui)?|system gui)$/i.test(name)
+          ? 'mile201' : name;
+      };
+      const label = currentName(state.label);
+      const product = currentName(state.product);
       if (!label || !product || label.length > 48 || product.length > 48) return;
       document.getElementById('gui-brand-label').textContent = label;
       document.querySelectorAll('[data-gui-brand-label]').forEach(el => { el.textContent = label; });
       document.querySelectorAll('[data-gui-brand-product]').forEach(el => { el.textContent = product; });
-      document.title = document.title.replace(/ \| System GUI$/, '') + ' | ' + product;
+      document.title = document.title === 'mile201'
+        ? product : document.title.replace(/ \| mile201$/, '') + ' | ' + product;
       const icon = document.getElementById('gui-brand-icon');
-      icon.textContent = state.logo_text;
+      const logoText = currentName(state.logo_text);
       const img = document.getElementById('gui-brand-image');
-      if (typeof state.logo_path === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(state.logo_path)
-          && !state.logo_path.includes('..')) {
+      const renamed = label !== state.label.trim() || product !== state.product.trim() || logoText !== state.logo_text.trim();
+      icon.textContent = renamed ? '◆' : logoText;
+      const logoPath = renamed ? '/favicon.png' : state.logo_path;
+      if (renamed || (typeof logoPath === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(logoPath)
+          && !logoPath.includes('..'))) {
         img.onerror = () => { img.hidden = true; icon.hidden = false; };
-        img.src = state.logo_path;
+        img.src = logoPath;
         img.hidden = false;
         icon.hidden = true;
       }
@@ -966,14 +1000,16 @@ function lineIconSvg(id: string): string {
         try {
           new tauriWv('ellmos-talk-companion', {
             url: '/talk?companion=1',
-            title: 'ELLMOS Talk · Funkgerät & Begleiter',
+            title: 'mile201 Talk · Funkgerät & Begleiter',
             width: 430,
             height: 680,
             alwaysOnTop: true,
             resizable: true,
           });
           return;
-        } catch (_) {}
+        } catch (_) {
+          setMicButtonRecording(btn, false);
+        }
       }
       window.open('/talk?companion=1', 'ellmos-talk-companion', 'width=430,height=680,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
     }
@@ -1456,10 +1492,17 @@ function lineIconSvg(id: string): string {
       try { el.focus(); } catch (_) {}
     }
 
+    function setMicButtonRecording(btn, recording) {
+      if (!btn) return;
+      if (recording) btn.dataset.recording = "1";
+      else delete btn.dataset.recording;
+      btn.setAttribute("aria-pressed", String(recording));
+    }
+
     async function dictateViaBackendStt(el, btn, statusEl) {
       const lang = (document.documentElement.lang || "de") === "en" ? "en" : "de";
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function" || typeof window.MediaRecorder !== "function") {
-        if (statusEl) statusEl.textContent = "Kein Audio-Eingabegerät verfügbar — öffne ELLMOS Talk (/talk)…";
+        if (statusEl) statusEl.textContent = "Kein Audio-Eingabegerät verfügbar — öffne mile201 Talk (/talk)…";
         window.open("/talk?companion=1", "ellmos-talk-companion", "width=430,height=680");
         return;
       }
@@ -1467,23 +1510,14 @@ function lineIconSvg(id: string): string {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
         const recorder = new MediaRecorder(stream);
-        const origText = btn ? btn.textContent : "🎤";
-        if (btn) {
-          btn.dataset.recording = "1";
-          btn.textContent = "🔴 3s…";
-          btn.setAttribute("aria-pressed", "true");
-        }
-        if (statusEl) statusEl.textContent = "🎙️ Aufnahme läuft (lokales STT /api/voice/stt)…";
+        setMicButtonRecording(btn, true);
+        if (statusEl) statusEl.textContent = "Aufnahme läuft (lokales STT /api/voice/stt)…";
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
         };
         recorder.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
-          if (btn) {
-            delete btn.dataset.recording;
-            btn.textContent = "⏳";
-            btn.setAttribute("aria-pressed", "false");
-          }
+          setMicButtonRecording(btn, false);
           try {
             const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
             const b64 = await new Promise((resolve) => {
@@ -1509,8 +1543,6 @@ function lineIconSvg(id: string): string {
             }
           } catch (_) {
             if (statusEl) statusEl.textContent = "⚠️ STT-Übertragung fehlgeschlagen.";
-          } finally {
-            if (btn) btn.textContent = origText;
           }
         };
         recorder.start();
@@ -1518,10 +1550,7 @@ function lineIconSvg(id: string): string {
           if (recorder.state === "recording") recorder.stop();
         }, 3500);
       } catch (_) {
-        if (btn) {
-          delete btn.dataset.recording;
-          btn.setAttribute("aria-pressed", "false");
-        }
+        setMicButtonRecording(btn, false);
         if (statusEl) statusEl.textContent = "⚠️ Mikrofonzugriff verweigert oder nicht verfügbar.";
       }
     }
@@ -1535,13 +1564,8 @@ function lineIconSvg(id: string): string {
           rec.lang = (document.documentElement.lang || "de") === "en" ? "en-US" : "de-DE";
           rec.continuous = false;
           rec.interimResults = false;
-          const origText = btn ? btn.textContent : "🎤";
-          if (btn) {
-            btn.dataset.recording = "1";
-            btn.textContent = "🔴";
-            btn.setAttribute("aria-pressed", "true");
-          }
-          if (statusEl) statusEl.textContent = "🎙️ Höre zu (Diktat aktiv)…";
+          setMicButtonRecording(btn, true);
+          if (statusEl) statusEl.textContent = "Höre zu (Diktat aktiv)…";
           rec.onresult = (ev) => {
             const t = ev.results?.[0]?.[0]?.transcript || "";
             if (t) {
@@ -1549,19 +1573,9 @@ function lineIconSvg(id: string): string {
               if (statusEl) statusEl.textContent = "✅ Diktat übernommen.";
             }
           };
-          rec.onend = () => {
-            if (btn) {
-              delete btn.dataset.recording;
-              btn.textContent = origText;
-              btn.setAttribute("aria-pressed", "false");
-            }
-          };
+          rec.onend = () => setMicButtonRecording(btn, false);
           rec.onerror = () => {
-            if (btn) {
-              delete btn.dataset.recording;
-              btn.textContent = origText;
-              btn.setAttribute("aria-pressed", "false");
-            }
+            setMicButtonRecording(btn, false);
             dictateViaBackendStt(el, btn, statusEl);
           };
           rec.start();
@@ -1594,7 +1608,8 @@ function lineIconSvg(id: string): string {
         btn.setAttribute("aria-label", "Spracheingabe / Direkt-Diktat (/api/voice/stt)");
         btn.setAttribute("aria-pressed", "false");
         btn.title = "Direkt-Diktat per Mikrofon (/api/voice/stt · ellmos-voice-io)";
-        btn.textContent = "🎤";
+        const iconTemplate = document.getElementById("ellmos-voice-mic-icon");
+        if (iconTemplate instanceof HTMLTemplateElement) btn.append(iconTemplate.content.cloneNode(true));
         btn.style.cssText =
           "display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:32px;padding:0.2rem 0.5rem;margin:0;max-width:44px;border-radius:8px;cursor:pointer;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.78);color:#e2e8f0;font-size:0.82rem;line-height:1;vertical-align:middle;flex-shrink:0;";
         btn.addEventListener("click", (ev) => {
@@ -1680,6 +1695,11 @@ function lineIconSvg(id: string): string {
 
 <style>
   /* ── ELLMOS Talk / Funkgerät Instrument Console (evidence-interface-design) ── */
+  :global(.ellmos-voice-mic-btn[data-recording="1"]),
+  :global(.talk-page #micBtn[aria-pressed="true"]) {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgb(239 68 68 / 0.18);
+  }
   .header-talk-radio-wrap {
     position: relative;
     display: inline-flex;
@@ -1718,13 +1738,13 @@ function lineIconSvg(id: string): string {
   .header-ram-claim-pill[data-tone="error"] { --pill-tone: #ff8f8c; }
   .header-ram-claim-pill[data-tone="unknown"] { --pill-tone: #8aa3b8; }
 
-  /* ── Animiertes Origami-Papierboot auf der Header-Body-Trennlinie (Meeresoberfläche) ── */
+  /* ── Animierte orange 201-Boje auf der Header-Body-Trennlinie (Meeresoberfläche) ── */
   .header-ocean-waterline {
     position: absolute;
-    left: clamp(290px, 30vw, 460px);
+    left: clamp(330px, 34vw, 495px);
     right: clamp(275px, 27vw, 410px);
     bottom: -1px;
-    height: 34px;
+    height: 50px;
     pointer-events: none;
     z-index: 4;
     overflow: visible;
@@ -1735,19 +1755,27 @@ function lineIconSvg(id: string): string {
   .header-ocean-waterline[data-boat-mode="logo"] {
     left: 118px;
     right: auto;
-    width: 72px;
+    width: 64px;
   }
   .header-ocean-waterline[data-boat-mode="logo"] .header-waterline-surface {
     opacity: 0.55;
   }
   .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-track {
     animation: none !important;
-    left: 4px;
+    left: 6px;
+    width: 44px;
+    height: 41px;
     transform: none !important;
   }
   .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-hull {
     animation: none !important;
+    width: 44px;
+    height: 40px;
     transform: none !important;
+  }
+  .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-svg {
+    width: 44px;
+    height: 40px;
   }
   .header-ocean-waterline[data-boat-mode="logo"] .header-boat-wake {
     display: none;
@@ -1763,31 +1791,31 @@ function lineIconSvg(id: string): string {
   }
   .header-paper-boat-track {
     position: absolute;
-    left: 0;
-    bottom: -3px;
-    width: 58px;
-    height: 32px;
-    animation: paperBoatVoyage 32s ease-in-out infinite;
+    left: 46%;
+    bottom: -4px;
+    width: 52px;
+    height: 47px;
+    animation: paperBoatVoyage 14s ease-in-out infinite;
     pointer-events: auto;
   }
   .header-paper-boat-hull {
     position: relative;
-    width: 54px;
-    height: 29px;
+    width: 50px;
+    height: 46px;
     padding: 0;
     margin: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
     pointer-events: auto;
-    transform-origin: 50% 85%;
-    animation: paperBoatBobbing 3.2s ease-in-out infinite;
-    filter: drop-shadow(0 3px 6px rgba(2, 132, 199, 0.38));
+    transform-origin: 50% 88%;
+    animation: paperBoatBobbing 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 3px 7px rgba(249, 115, 22, 0.28));
   }
   .header-paper-boat-hull:focus-visible {
     outline: 2px solid var(--shell-accent, #38bdf8);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   .header-ocean-waterline[data-boat-sinking="true"] .header-paper-boat-hull {
     animation: paperBoatSink 0.65s ease-in forwards !important;
@@ -1826,56 +1854,42 @@ function lineIconSvg(id: string): string {
   }
   .header-paper-boat-svg {
     display: block;
-    width: 54px;
-    height: 29px;
+    width: 50px;
+    height: 46px;
   }
   .header-boat-wake {
     position: absolute;
-    left: -20px;
-    bottom: 3px;
-    width: 24px;
-    height: 3px;
+    left: -8px;
+    right: -8px;
+    bottom: 2px;
+    height: 4px;
     border-radius: 999px;
-    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.75));
-    opacity: 0.85;
+    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.68) 0%, rgba(56, 189, 248, 0.25) 55%, transparent 80%);
+    opacity: 0.9;
   }
   .header-boat-reflection {
     position: absolute;
-    left: 10px;
-    right: 10px;
+    left: 8px;
+    right: 8px;
     bottom: -4px;
     height: 4px;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.55) 0%, transparent 75%);
+    background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.42) 0%, rgba(56, 189, 248, 0.35) 55%, transparent 80%);
   }
   @keyframes paperBoatVoyage {
-    0% {
-      left: 2%;
-      transform: scaleX(1);
-    }
-    48% {
-      left: calc(96% - 56px);
-      transform: scaleX(1);
+    0%, 100% {
+      left: calc(48% - 26px);
     }
     50% {
-      left: calc(98% - 56px);
-      transform: scaleX(-1);
-    }
-    98% {
-      left: 2%;
-      transform: scaleX(-1);
-    }
-    100% {
-      left: 2%;
-      transform: scaleX(1);
+      left: calc(54% - 26px);
     }
   }
   @keyframes paperBoatBobbing {
     0%, 100% {
-      transform: translateY(0px) rotate(-1.6deg);
+      transform: translateY(0px) rotate(-2.2deg);
     }
     50% {
-      transform: translateY(-2.4px) rotate(1.8deg);
+      transform: translateY(-2.5px) rotate(2.2deg);
     }
   }
   @keyframes paperBoatSink {
@@ -1884,11 +1898,11 @@ function lineIconSvg(id: string): string {
       opacity: 1;
     }
     45% {
-      transform: translateY(6px) rotate(16deg);
+      transform: translateY(6px) rotate(14deg);
       opacity: 0.85;
     }
     100% {
-      transform: translateY(24px) rotate(32deg) scale(0.82);
+      transform: translateY(26px) rotate(26deg) scale(0.82);
       opacity: 0;
     }
   }

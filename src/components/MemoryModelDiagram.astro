@@ -1,0 +1,51 @@
+---
+const mermaidCode = `flowchart TD
+  A[Aufgabe und Nutzereingabe] --> B[Kontext und verfügbare Regeln]
+  B --> C{Autorisierte Aktion?}
+  C -->|allow| D[Aktion über den zuständigen Anschluss]
+  C -->|ask| E[Rückfrage an den Nutzer]
+  C -->|deny| F[Aktion bleibt gesperrt]
+  D --> G[Ergebnis prüfen]
+  G -. Soll-Modell .-> H[Fakten und Lessons im Langzeitgedächtnis]
+  H -. nächster Abruf .-> B`;
+---
+<details id="memory-process-map" style="margin:0.85rem 0;padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);">
+  <summary style="cursor:pointer;font-weight:700;">Prozessdiagramm öffnen (historisches Soll-Modell)</summary>
+  <p style="margin:.75rem 0;color:var(--text-muted);font-size:.84rem;line-height:1.5;">Das Diagramm zeigt eine konzeptionelle Folge von Kontext, Autorisierungsentscheidung und LTM-Abruf. Es belegt keine aktive Laufzeitintegration oder automatisierte Konsolidierung.</p>
+  <div id="memory-model-mermaid" role="img" aria-label="Konzeptionelles Prozessdiagramm des Langzeitgedächtnisses" style="min-width:0;max-width:100%;overflow-x:auto;padding:.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);">
+    <p class="text-muted">Diagramm wird geladen.</p>
+  </div>
+  <details style="margin-top:.75rem;">
+    <summary style="cursor:pointer;">Diagrammcode anzeigen</summary>
+    <pre id="memory-model-mermaid-code" style="white-space:pre-wrap;overflow-wrap:anywhere;">{mermaidCode}</pre>
+  </details>
+</details>
+<script>
+  import mermaid from 'mermaid';
+
+  const renderMemoryModel = async () => {
+    const target = document.getElementById('memory-model-mermaid');
+    const source = document.getElementById('memory-model-mermaid-code');
+    if (!target || !source) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const themeName = isLight ? 'default' : 'dark';
+    try {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: themeName,
+        securityLevel: 'strict',
+        flowchart: { curve: 'basis', htmlLabels: false },
+      });
+      const { svg } = await mermaid.render('memory-model-mermaid-svg', source.textContent || '');
+      target.innerHTML = svg;
+      target.dataset.renderState = 'rendered';
+    } catch {
+      target.textContent = 'Das Diagramm konnte nicht gerendert werden. Der beschreibende Text und der Diagrammcode bleiben verfügbar.';
+    }
+  };
+
+  const details = document.getElementById('memory-process-map');
+  details?.addEventListener('toggle', () => {
+    if (details.open) renderMemoryModel();
+  });
+</script>

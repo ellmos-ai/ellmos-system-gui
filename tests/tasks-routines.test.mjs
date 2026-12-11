@@ -24,7 +24,7 @@ test('task details use a responsive side-panel layout', () => {
 
 test('Routinen & Jobs presents one filtered list with explicit source boundaries', () => {
   const ui = read('src/lib/routines-ui.mjs'), lib = read('src/lib/routines.mjs');
-  for (const label of ['BACH', 'Ocean', 'Modul', 'Life · persönlich', 'Planung', 'Nächster Lauf', 'Letzter Lauf', 'Run-Schalter'])
+  for (const label of ['mile200', 'mile201', 'Modul', 'Life · persönlich', 'Planung', 'Nächster Lauf', 'Letzter Lauf', 'Run-Schalter'])
     assert.ok(routines.includes(label), label);
   assert.match(routines, /id="routine-source-filter"/);
   assert.match(routines, /id="routine-kind-filter"/);

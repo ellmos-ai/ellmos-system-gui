@@ -7,7 +7,7 @@ import test from "node:test";
 const projectRequire = createRequire(new URL("../package.json", import.meta.url));
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
-const memorySource = await readFile(new URL("../src/pages/memory.astro", import.meta.url), "utf8");
+const memorySource = await readFile(new URL("../src/components/MemoryModelDiagram.astro", import.meta.url), "utf8");
 const mermaidEntry = projectRequire.resolve("mermaid");
 const mermaidRequire = createRequire(mermaidEntry);
 const katexEntry = mermaidRequire.resolve("katex");

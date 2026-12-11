@@ -35,16 +35,18 @@ test('sidebar Bibliothek has no duplicate /skills link and every nav id has a li
   assert.match(headerPage, /bach-ui-nav-open-groups/);
 });
 
-test('memory and running pages cross-link cleanly and memory has no fabricated telemetry', () => {
+test('memory owns Long-Term Memory while operational Skill Keeper stays under Skills', () => {
+  const skillKeeper = readFileSync(new URL('../src/components/SkillKeeper.astro', import.meta.url), 'utf8');
+  const skillsPage = readFileSync(new URL('../src/pages/skills.astro', import.meta.url), 'utf8');
   assert.match(runningPage, /href="\/memory"/);
-  assert.match(memoryPage, /href="\/agenten\/running"/);
-  assert.match(memoryPage, /href="\/governance\/hooks"/);
-  assert.doesNotMatch(memoryPage, /href="\/governance#hooks-guards"/);
+  assert.match(memoryPage, /href="\/help\?tab=architecture#kognitives-system-memory"/);
+  assert.doesNotMatch(memoryPage, /href="\/agenten\/running"|href="\/governance\/hooks"/);
   assert.doesNotMatch(helpPage, /href="\/governance#hooks-guards"/);
   assert.doesNotMatch(memoryPage, /0\.71% Belegt|Messung: Nominal|0 Loops erkannt/);
-  assert.doesNotMatch(memoryPage, /Agenten-Fabrik:/);
+  assert.doesNotMatch(memoryPage, /Agenten-Fabrik:|hermes-status-badge|api\/memory\/(?:working|sessions)/);
   assert.match(memoryPage, /chip-sys-status/);
-  assert.match(memoryPage, /hermes-status-badge/);
+  assert.match(skillKeeper, /hermes-status-badge/);
+  assert.match(skillsPage, /<SkillKeeper \/>/);
 });
 
 test('role-socket-preview filters roles by query without HTML injection', () => {
@@ -76,7 +78,7 @@ test('role-socket-preview filters roles by query without HTML injection', () => 
   assert.equal(container.children.length, 1);
   assert.equal(renderRoleSocketPreview(doc, container, catalogue, 'ollama', { query: 'nicht-vorhanden' }), 0);
   assert.equal(container.children.length, 1);
-  assert.match(container.children[0].textContent, /Keine passenden Ocean-Rollen/);
+  assert.match(container.children[0].textContent, /Keine passenden mile201-Rollen/);
 });
 
 test('maintenance page wires live backend readers safely without unsafe HTML sinks', async () => {

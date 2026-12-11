@@ -5,13 +5,29 @@ import {catalogMatches, publicationLabel, safePublicationUrl} from './software-c
 import {plugCableElement} from './plugin-plug-ui.mjs';
 import {plugSummaryText} from './plugin-plug-state.mjs';
 
+const LEGACY_BACH_MCP_IDS = new Set([
+  'bach-codecommander',
+  'bach-filecommander',
+  'bach-servercommander',
+  'bach-homebase',
+]);
+
+export function isLegacyBachMcp(item) {
+  return [item?.id, item?.name].some(value =>
+    typeof value === 'string' && LEGACY_BACH_MCP_IDS.has(value.trim().toLowerCase()));
+}
+
+export function filterMcpStandardItems(items, requestedComponentId = '') {
+  return items.filter(item => !isLegacyBachMcp(item) || item?.id === requestedComponentId);
+}
+
 export function formatSkillOrigin(item) {
   const raw = String(item?.origin || item?.source_system || item?.system || item?.source || item?.path || '').toLowerCase();
   if (raw.includes('mac') || raw.includes('studio')) return 'Mac Studio';
-  if (raw.includes('bach')) return 'BACH';
-  if (raw.includes('ocean') || raw.includes('.skills') || raw.includes('topics')) return 'Ocean .SKILLS';
+  if (raw.includes('bach')) return 'mile200';
+  if (raw.includes('ocean') || raw.includes('.skills') || raw.includes('topics')) return 'mile201 .SKILLS';
   if (item?.origin) return String(item.origin);
-  return 'Ocean .SKILLS';
+  return 'mile201 .SKILLS';
 }
 
 const board = typeof document !== 'undefined' ? document.getElementById('capability-board') : null;
@@ -39,7 +55,8 @@ if (board) {
     const query = byId('board-search').value.trim().toLocaleLowerCase('de');
     const category = byId('board-category')?.value || '';
     const langFilter = byId('board-lang-filter')?.value || 'grouped';
-    let visible = items.filter(item => (!category || item.category === category)
+    const listItems = kind === 'mcp' ? filterMcpStandardItems(items, requestedComponentId) : items;
+    let visible = listItems.filter(item => (!category || item.category === category)
       && [item.name, item.id, item.description, item.consumer].some(value => typeof value === 'string' && value.toLocaleLowerCase('de').includes(query)));
     if (kind === 'skills' && langFilter === 'grouped') {
       const langVariantsByBase = new Map();
@@ -70,10 +87,10 @@ if (board) {
       });
     }
     byId('board-items').replaceChildren();
-    byId('board-count').textContent = visible.length + ' / ' + items.length + ' Einträge';
+    byId('board-count').textContent = visible.length + ' / ' + listItems.length + ' Einträge';
     for (const item of visible) {
       const isControlCenterMcp = kind === 'mcp' && /controlcenter/i.test(`${item.id || ''} ${item.name || ''}`);
-      const isDeprecatedBachMcp = kind === 'mcp' && /^bach-(codecommander|filecommander|servercommander|homebase)/i.test(String(item.id || item.name || ''));
+      const isDeprecatedBachMcp = kind === 'mcp' && isLegacyBachMcp(item);
       const card = node('article', null, 'capability-card' + (isControlCenterMcp ? ' mcp-primary-card' : ''));
       card.dataset.id = item.id;
       const headRow = node('div', null, 'card-head-row');
@@ -113,7 +130,7 @@ if (board) {
           plug = plugCableElement(item, fetchedAt);
         } else if (kind === 'mcp') {
           card.append(node('p', 'Im Client konfiguriert · ' + item.transport));
-          if (isDeprecatedBachMcp) card.append(node('p', 'Veralteter BACH-Servername — bitte auf den entsprechenden ellmos-*commander umstellen.', 'card-caption'));
+          if (isDeprecatedBachMcp) card.append(node('p', 'Veralteter mile200-Servername — bitte auf den entsprechenden ellmos-*commander umstellen.', 'card-caption'));
           if (item.command_name || item.hostname) card.append(node('p', item.command_name || item.hostname, 'card-caption'));
           card.append(node('p', flag(item.enabled_in_client), 'card-caption'));
         } else if (kind === 'software') {
@@ -171,7 +188,7 @@ if (board) {
       if (generation !== inventoryGeneration) return;
       if (!catalogMatches(kind, data)) throw new Error(kind === 'plugins'
         ? 'Die Antwort ist kein Plugin-Inventar (erwartet: Schema bach.capability-inventory.v1, Art plugins).'
-        : 'Der Anwendungskatalog und die Ocean-Quellen sind noch nicht getrennt angebunden.');
+        : 'Der Anwendungskatalog und die mile201-Quellen sind noch nicht getrennt angebunden.');
       const rows = kind === 'skills'
         ? (Array.isArray(data?.skills) ? data.skills : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [])
         : data.items;

@@ -55,7 +55,7 @@ export function resultSourceSummary(readback) {
       && typeof execution.execution_id === 'string' && execution.execution_id.length > 0
       && isSha256(execution.execution_revision);
     return {kind:'native', available,
-      label:available ? 'BACH-Modelllauf dokumentiert.' : 'BACH-Modelllauf · Beleg aktuell nicht verfügbar.',
+      label:available ? 'mile201-Modelllauf dokumentiert.' : 'mile201-Modelllauf · Beleg aktuell nicht verfügbar.',
       detail:'Ausführungsbeleg und Ergebnisabnahme werden getrennt ausgewiesen.'};
   }
   if (result.source_kind === 'unattested') {

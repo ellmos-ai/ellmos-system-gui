@@ -27,7 +27,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 
   <section aria-label="Wartungs-Kennzahlen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin-bottom:1.25rem;">
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">BACH-Daemon</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">mile201-Daemon</div>
       <strong id="maint-kpi-daemon" style="font-size:1.05rem;">Wird geprüft…</strong>
     </div>
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
@@ -50,7 +50,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
         <h2 style="margin:0;font-size:1.05rem;">🩺 1. System-Health &amp; Daemon</h2>
         <span class="badge" id="maint-health-badge">Wird geprüft…</span>
       </div>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüft Erreichbarkeit des BACH/Ocean-Backends, verifizierten Scheduler-Daemon und aktive Jobs.</p>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüft Erreichbarkeit des mile201-Backends, verifizierten Scheduler-Daemon und aktive Jobs.</p>
       <p id="maint-health-detail" style="margin:0;font-size:0.8rem;color:var(--text);">Live-Abfrage läuft…</p>
       <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Dienste &amp; Daemon öffnen →</a>
     </article>

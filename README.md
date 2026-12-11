@@ -1,8 +1,8 @@
-![ellmos System GUI – ship’s bridge, radar and radio](assets/readme-bridge-banner.png)
+![201miles universal gui banner: a ship's bridge with a digital chart table](assets/banner-201miles.png)
 
-# ellmos System GUI
+# 201miles universal gui
 
-One shared Astro 7 frontend for **BACH and Ocean**. Both consumers use the same versioned static build and supply their own API adapters and validated runtime branding through `GET /api/gui/brand`.
+The shared user interface of **mile201** for web, desktop and app. BACH and Ocean use the same versioned Astro 7 static build and supply their own API adapters and validated runtime branding through `GET /api/gui/brand`.
 
 The productive frontend at public BACH commit `8884fcd2277f5db89e1a267a81042b33358278b8` has been imported into the shared source, including its Blueprint editor, Living & Running controls, actual skill-source editor, five capability boards, portraits and Ticket-Master symbols. No BACH Git history, backend templates, database or device credentials were imported. [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json) records both the pinned source hashes and final imported hashes. Shared branding and release scripts are retained. Intentional adaptations and the comparison with separate, uncommitted frontend work are described in [the import review](docs/BACH_FRONTEND_IMPORT_2026-10-08.md).
 
@@ -10,7 +10,7 @@ This repository owns the shared frontend after the import. Consumer transition c
 
 ## Development and verification
 
-Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager and release tests also require Python 3.9 or newer. Astro is pinned to `7.4.14`; the lock includes `http-cache-semantics 4.3.0` and `sharp 0.35.5`. The previous Astro 5 lock reported security advisories. Text files use LF consistently so provenance hashes remain stable across Windows and Unix checkouts.
+Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager and release tests also require Python 3.9 or newer. Astro is pinned to `7.5.0`; the lock includes `http-cache-semantics 4.3.0` and `sharp 0.35.5`. The previous Astro 5 lock reported security advisories. Text files use LF consistently so provenance hashes remain stable across Windows and Unix checkouts.
 
 ```sh
 npm ci
@@ -36,7 +36,9 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-Current source metadata is **0.2.40**. On top of 0.2.37 (#131 `/routinen`, #129 PB-5b agent tile & talk view, #127 `/notizen` on `llm-note`, #133 scoped-CSS fixes), it unifies the primary action buttons on all agent tiles in `/agenten/running` to unambiguous action verbs (`Starten`, `Fortsetzen`, `Pausieren`, `Stoppen`) instead of `An`/`Aus` state labels that conflated current state with button function. **v0.2.34 is published but defective; do not use it.** The release archive is built from the clean merge commit of the version change and its SHA-256 is recorded in the GitHub release and in the consumer pin, not in this file (a hash inside the source cannot name the commit that contains it). See the [release evidence for 0.2.40](RELEASE_GATE.md#release-evidence-0238--2026-11-08). Version descriptions below are dated delivery scopes, not proof of current installation or release.
+Current source metadata is **0.2.44**. On top of 0.2.43 (#175–#205) it carries the five merges #207–#214: clearly fictitious address test fixtures (#207), dual-address desktop updater lookup prioritizing `open201miles/201miles-universal-gui` with `ellmos-ai/ellmos-system-gui` fallback (#208), loopback-origin gating and fragment cleanup for Lock-Master governance views (#211), the new 201miles bridge banner (#212), and the visible product branding rename to **mile201** while keeping `ai.ellmos.system-gui.desktop` (#214). **v0.2.34 is published but defective; do not use it.** The release archive is built from the clean merge commit of the version change and its SHA-256 is recorded in the GitHub release and in the consumer pin, not in this file (a hash inside the source cannot name the commit that contains it). See the [release evidence for 0.2.44](RELEASE_GATE.md#release-evidence-0244--2026-12-06). Version descriptions below are dated delivery scopes, not proof of current installation or release.
+
+Version 0.2.43 delivered the 32 merges #175–#205 on top of 0.2.42 (#173): the A12 navigation and layout rework (#196, #202–#205), the joint Ocean A9–A12 GUI candidate (`/agenten/running`, roles tab, Ocean module list with `description_i18n`; #186, #195, #197, #198, #201), live views replacing the seven legacy fallback pages (#176, #177, #189, #190), governance with the Polaris status panel (#191, #193), life health tab, wishlist and calendar silos (#181–#184, #192), the shared trigger CSRF protection (#187), Markdown download of verified task results (#185), the local-model `num_ctx` tuning UI (#179) and pinned Chromium browser tests (#199); see [release evidence for 0.2.43](RELEASE_GATE.md#release-evidence-0243--2026-12-05).
 
 Version 0.2.29 delivers the shared GUI shell from the 25 October walkthrough: two switchable navigation styles (Standard bewährt and Ocean-BACH-Klassik, stored only in the browser), the agent library with Living & Running as the runtime view and preserved links from the former factory, a combined tasks and routines view, visible fallback pages for 13 legacy routes guarded at build time, the Förderplaner link to the existing anonymisation tab, mobile reflow fixes found by the walkthrough, only the selected navigation style visible and a single main landmark per page. Missing backend adapters stay unavailable, and consumers that still serve their own pages for these routes keep doing so. Source review, release packaging, consumer pins, installation and visible functional acceptance are recorded separately.
 

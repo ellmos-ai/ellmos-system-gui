@@ -30,14 +30,15 @@ test('Cargo.toml version matches package.json and Cargo.lock is synced', () => {
   assert.match(cargoLock, new RegExp(`name = "ellmos-system-gui-desktop"\\r?\\nversion = "${pkg.version}"`));
 });
 
-test('Tauri product name reflects OpenOcean and window title reflects Ocean (BACH)', () => {
+test('Tauri product and window titles use mile201 without changing the app identifier', () => {
   const tauri = readJson('src-tauri/tauri.conf.json');
-  assert.equal(tauri.productName, 'OpenOcean');
-  assert.match(tauri.bundle.shortDescription, /OpenOcean \(BACH\)/);
+  assert.equal(tauri.productName, 'mile201');
+  assert.equal(tauri.identifier, 'ai.ellmos.system-gui.desktop');
+  assert.match(tauri.bundle.shortDescription, /mile201 \(mile200\)/);
 
   const mainRs = readText('src-tauri/src/main.rs');
-  assert.match(mainRs, /"Ocean \(BACH\)"/);
-  assert.match(mainRs, /"Ocean \(BACH\) verbinden"/);
+  assert.equal((mainRs.match(/\.title\("mile201"\)/g) || []).length, 2);
+  assert.match(readText('desktop/index.html'), /<title>mile201<\/title>/);
 });
 
 test('Tauri updater configuration structure is valid', () => {

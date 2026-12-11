@@ -25,7 +25,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
   <!-- Suche: Werkzeug finden -->
   <section class="card" style="padding:1.1rem 1.25rem;margin-bottom:1.25rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
     <label style="flex:1;min-width:240px;display:grid;gap:0.3rem;font-size:0.82rem;color:var(--text-muted);">
-      🔎 Werkzeug finden (über Modulkarten &amp; BACH-Kern filtern)
+      🔎 Werkzeug finden (über Modulkarten &amp; mile201-Kern filtern)
       <input id="tool-finder-input" type="search" placeholder="Werkzeug, Skript oder Modul suchen (z. B. json_R, encoding_fixer, ocr, markdown, anonymizer) …" style="width:100%;padding:0.55rem 0.75rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);font-size:0.9rem;" />
     </label>
     <span class="badge" id="tool-finder-count">Alle Modulgruppen</span>
@@ -35,7 +35,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
   <div id="tool-module-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;">
     <article class="card tool-module-card" data-keywords="bach kern core json_r encoding_fixer markdown_service umlaut_fixer lock_status" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">⚙️ BACH-Kern (Basis-Werkzeuge)</h2>
+        <h2 style="margin:0;font-size:1.05rem;">⚙️ mile201-Kern (Basis-Werkzeuge)</h2>
         <span class="badge">Verbleibt im Kern</span>
       </div>
       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Kleine deterministische Reparatur- und Formatwerkzeuge direkt für Agenten und Systemläufe.</p>
@@ -78,10 +78,10 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
 
     <article class="card tool-module-card" data-keywords="doc-services media-studio clip-storyboard-director steuer foerderplaner extraktion" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">📦 Eigenständige Ocean-Fachmodule</h2>
+        <h2 style="margin:0;font-size:1.05rem;">📦 Eigenständige mile201-Fachmodule</h2>
         <a href="/domains" class="btn btn-secondary btn-sm">Domänen öffnen ↗</a>
       </div>
-      <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Aus dem früheren BACH-Sammelbestand in eigene Apps und Module überführte Werkzeuge.</p>
+      <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Aus dem früheren mile200-Sammelbestand in eigene Apps und Module überführte Werkzeuge.</p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
         <span class="badge">doc-services</span>
         <span class="badge">ai-media-editor</span>

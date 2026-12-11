@@ -133,7 +133,21 @@
     "method": "GET",
     "path": "/api/chat-control/readiness",
     "required": false,
-    "query": "chat_id,agent_id"
+    "query": "chat_id,agent_id,model"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
    }
   ],
   "/connectors": [],
@@ -677,38 +691,9 @@
    },
    {
     "method": "GET",
-    "path": "/api/memory/working",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/memory/sessions",
-    "required": false,
-    "query": "limit=20"
-   },
-   {
-    "method": "GET",
     "path": "/api/memory/search",
     "required": false,
     "query": "q"
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/stats",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/candidates",
-    "required": false,
-    "query": "status,limit"
-   },
-   {
-    "method": "GET",
-    "path": "/api/learning/hermes/candidates/{id}",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#viewCandidateModal"
    },
    {
     "method": "POST",
@@ -740,25 +725,6 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/pages/memory.astro#deleteLesson"
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/distill",
-    "required": false
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/candidates/{id}/approve",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#approveCandidate"
-   },
-   {
-    "method": "POST",
-    "path": "/api/learning/hermes/candidates/{id}/reject",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/pages/memory.astro#rejectCandidate"
    }
   ],
   "/domains": [
@@ -1220,6 +1186,20 @@
     "method": "GET",
     "path": "/api/system/openrouter/models",
     "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#fetchResourceReserve"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#saveResourceReserve"
    }
   ],
   "/agenten/blueprints": [
@@ -1302,7 +1282,7 @@
     "path": "/api/agent-studio/blueprints/{id}",
     "required": false,
     "dynamic": true,
-    "found_in": "src/scripts/blueprint-studio.mjs#initializeStudio"
+    "found_in": "src/scripts/blueprint-studio.mjs#handleBlueprintGridClick"
    },
    {
     "method": "POST",
@@ -1451,6 +1431,20 @@
    },
    {
     "method": "GET",
+    "path": "/api/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
+   },
+   {
+    "method": "GET",
     "path": "/api/system/cluster-cockpit",
     "required": false
    },
@@ -1467,6 +1461,11 @@
    {
     "method": "GET",
     "path": "/api/system/workers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/worker-queue",
     "required": false
    },
    {
@@ -1500,6 +1499,27 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/pages/agenten/running.astro#editWorkerConfiguration"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#prepareTaskPinFromQuery"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
    },
    {
     "method": "GET",
@@ -1786,6 +1806,43 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/stats",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates",
+    "required": false,
+    "query": "status,limit"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#viewCandidateModal"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/distill",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/approve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#approveCandidate"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/reject",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#rejectCandidate"
    },
    {
     "method": "GET",

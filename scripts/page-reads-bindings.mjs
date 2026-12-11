@@ -3,6 +3,9 @@
 // explicit "METHOD path" alternatives it may produce. Every alternative needs a dynamic manifest entry whose found_in is
 // "file#function". A new unresolved call site, a changed alternative or a stale binding fails scripts/page-reads-check.mjs.
 export const BINDINGS = {
+  // requestResourceReserve(url, ...) in model-resource-reserve.mjs: url carries the ?model= query of the selected model
+  'src/lib/model-resource-reserve.mjs#fetchResourceReserve@1': ['GET /api/system/models/resource-reserve'],
+  'src/lib/model-resource-reserve.mjs#saveResourceReserve@1': ['PUT /api/system/models/resource-reserve'],
   'src/lib/agent-triggers.mjs#get@1': ['GET /api/agent-triggers/{id}'],
   'src/lib/agent-triggers.mjs#write@1': ['POST /api/agent-triggers', 'PUT /api/agent-triggers/{id}', 'DELETE /api/agent-triggers/{id}'],
   // Runtime-whitelisted read-only transport shared by the Governance views.
@@ -42,6 +45,8 @@ export const BINDINGS = {
   'src/lib/prompt-library.mjs#createPromptClient@1': ['GET /api/prompt-library/{id}'],
   'src/lib/prompt-library.mjs#createPromptClient@2': ['PUT /api/prompt-library/{id}'],
   'src/lib/prompt-library.mjs#createPromptClient@3': ['DELETE /api/prompt-library/{id}'],
+  // Chat's cache-disabled transport uses only the prompt client's list and detail methods.
+  'src/scripts/chat-page.mjs#initialize@1': ['GET /api/prompt-library', 'GET /api/prompt-library/{id}'],
   // INVENTORY_SOURCES[i].route in installation-updates-model.mjs
   'src/scripts/installation-updates.mjs#loadSource@1': [
     'GET /api/capabilities/skills/library', 'GET /api/capabilities/plugins/inventory', 'GET /api/capabilities/mcp/connections',

@@ -104,6 +104,8 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       </div>
     </div>
     <p id="task-detail-error" role="alert" hidden></p>
+    <p id="task-running-readonly-notice" class="muted" hidden>Read-only Task-Ansicht: Verlauf, Ergebnis und aktueller Status-/Lease-Readback sind sichtbar. Eine Task-spezifische Vorbereitung öffnet das bestehende Workerformular mit dieser Task-ID; Speichern und Starten sind getrennte Schritte. Die tatsächliche Übernahme entscheidet weiterhin der native Worker mit seiner aktuellen Auswahl- und Lease-Prüfung.</p>
+    <p id="task-running-next-step" hidden><a class="btn" id="task-running-prepare-worker" href="/agenten/running">Worker-Ansicht öffnen</a></p>
     <div id="task-detail-view" class="task-detail-columns">
       <div class="task-thread-main">
 
@@ -132,7 +134,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
           <p class="muted">Jeder Schritt zeigt den aktuellen nativen Readback. Eine Worker-Meldung ist kein unabhängiger Nachweis; offene Ergebnisprüfung und nächste Aufgabenübernahme sind getrennte Zustände.</p>
           <ol id="task-result-gate-list"></ol>
         </section>
-        <details>
+        <details id="task-result-key-details">
           <summary>Persönliche Freigabe einrichten</summary>
           <p>Mit deiner Bestätigung erklärst du den Auftrag fachlich für erfüllt. Weitere erforderliche Prüfungen bleiben verbindlich. Der Schlüssel gilt in diesem Browser bis zum Schließen des Tabs.</p>
           <label>Freigabeschlüssel<input id="task-result-operator-key" type="password" autocomplete="off" /></label>
@@ -308,6 +310,9 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
     :global(#tasks-table-container table) {min-width:42rem;font-size:.82rem !important;}
     :global(#tasks-table-container tbody tr:hover) {background:var(--bg-panel);}
     .task-detail :global(button:focus-visible),.task-detail :global(input:focus-visible),.task-detail :global(select:focus-visible),.task-detail :global(textarea:focus-visible),.task-detail :global(summary:focus-visible),.task-overview-technical>summary:focus-visible {outline:2px solid var(--accent-blue-text);outline-offset:3px;}
+    html.running-task-readonly #modal-new-task,html.running-task-readonly .task-filter-bar,html.running-task-readonly .task-overview-technical,html.running-task-readonly .task-returns-overview,html.running-task-readonly .task-board-layout>.task-table-scroll,html.running-task-readonly .task-board-layout>.task-split-resizer,html.running-task-readonly #task-detail-edit,html.running-task-readonly #task-result-key-details,html.running-task-readonly #task-result-accept,html.running-task-readonly #task-result-correction,html.running-task-readonly .task-technical-details,html.running-task-readonly #task-edit-form {display:none!important;}
+    html.running-task-readonly .task-board-layout {display:block;}
+    html.running-task-readonly .task-detail {margin-top:0;}
     @media(max-width:1100px) {.task-board-layout.is-open {grid-template-columns:minmax(16rem,1fr) 10px minmax(18rem,var(--task-detail-width,26rem));}}
     @media(max-width:900px) {.task-board-layout.is-open {grid-template-columns:minmax(0,1fr);} .task-board-layout.is-open .task-split-resizer {display:none;} .task-board-layout.is-open .task-detail {position:static;max-height:none;overflow:visible;} .task-detail-columns {grid-template-columns:minmax(0,1fr);} .task-context {border-top:1px solid var(--border);padding-top:1rem;}}
     @media(max-width:620px) {.task-detail {padding:.85rem;} .task-filter-bar {padding:.75rem;} .task-context .task-detail-grid>div {grid-template-columns:minmax(0,1fr);gap:.1rem;}}
@@ -327,6 +332,10 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       resultMaxCharsEditChange,
       resultOperatorCapabilities, resultSourceSummary, supportsTaskResultMaxChars, taskResultMaxCharsReadback,
       taskResultGateSummary, transitionCorrectionAttempt, validateResultHistoryPage} from '../lib/task-result-contract.mjs';
+    const runningTaskReadOnly = new URLSearchParams(location.search).get('from') === 'running';
+    const runningTaskWorkerId = new URLSearchParams(location.search).get('worker') || '';
+    const safeRunningWorkerId = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(runningTaskWorkerId) ? runningTaskWorkerId : '';
+    if (runningTaskReadOnly) document.documentElement.classList.add('running-task-readonly');
     let allTasks = [];
     let currentFilters = readTaskFilters(location.search);
     let filteredTotal = null;
@@ -589,6 +598,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
     const taskResultHistoryPageSize = 20;
     const resultOperatorStorage = 'bach_task_result_operator';
     function operatorKey() {
+      if (runningTaskReadOnly) return '';
       try { return sessionStorage.getItem(resultOperatorStorage) || ''; } catch (_) { return ''; }
     }
     function resultKeyStatus() {
@@ -1028,6 +1038,15 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
 
     async function openTask(id, {releaseCorrectionGate = true} = {}) {
       if (!Number.isSafeInteger(id) || id <= 0) return;
+      document.getElementById('task-running-readonly-notice').hidden = !runningTaskReadOnly;
+      const nextStep = document.getElementById('task-running-next-step');
+      const prepareLink = document.getElementById('task-running-prepare-worker');
+      nextStep.hidden = !runningTaskReadOnly || !safeRunningWorkerId || id > 2147483647;
+      if (runningTaskReadOnly && safeRunningWorkerId) {
+        prepareLink.href = `/agenten/running?prepare=task&task=${encodeURIComponent(String(id))}&worker=${encodeURIComponent(safeRunningWorkerId)}`;
+        prepareLink.textContent = `Task #${id} für Worker ${safeRunningWorkerId} vorbereiten`;
+      }
+      if (runningTaskReadOnly) document.getElementById('task-detail-close').textContent = 'Zurück zu Running';
       const mayReleaseCorrectionGate = releaseCorrectionGate && correctionGateTaskId === id && !correctionPostInFlight;
       const revision = ++taskDetailRevision;
       resetGitHubReviewContext(id);
@@ -1152,6 +1171,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       detailError('');
     });
     document.getElementById('task-detail-close').addEventListener('click', () => {
+      if (runningTaskReadOnly) { location.assign('/agenten/running'); return; }
       ++taskDetailRevision; selectedResult = null;
       resetTaskResultHistory();
       selectedTask = null; document.getElementById('task-detail').hidden = true;

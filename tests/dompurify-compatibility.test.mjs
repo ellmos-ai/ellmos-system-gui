@@ -30,7 +30,7 @@ test('the patched sanitizer has an exact registry tarball and integrity pin', ()
 });
 
 test('the application retains strict string/SVG rendering and theme behavior', () => {
-  const source = read('src/pages/memory.astro');
+  const source = read('src/components/MemoryModelDiagram.astro');
   assert.match(source, /securityLevel: 'strict'/);
   assert.match(source, /const themeName = isLight \? 'default' : 'dark'/);
   assert.match(source, /theme: themeName/);

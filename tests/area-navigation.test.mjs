@@ -156,7 +156,7 @@ test('pages with extra query parameters or deeper paths keep their area marked',
   const cases = [
     ['/chat?slot_id=42', 'chat'], ['/tasks?create=1&assign_slot=3', 'tasks'], ['/tasks?assigned_to=user', 'tasks'],
     ['/agenten/blueprints', 'agent-library'], ['/agenten/blueprints?tab=teams', 'agent-library'],
-    ['/skills/mcp?component_id=7', 'mcp'], ['/governance/funk', 'overview'], ['/governance/regeln?tab=registry', 'rules-decisions'],
+    ['/skills/mcp?component_id=7', 'mcp'], ['/governance/funk', 'agentenfunk'], ['/governance/regeln?tab=registry', 'rules-decisions'],
     ['/governance/sperren', 'locks'], ['/governance/usecases', 'quality'], ['/system/ocean', 'systems'],
     ['/settings?tab=appearance', 'settings'], ['/settings?tab=core', 'models-resources'], ['/daemon?tab=chains', 'services'],
   ];
@@ -231,8 +231,9 @@ test('PB-25 (6): Prompt-Agenten is part of Agenten-Bibliothek, not a separate me
   assert.equal(nav.redirects['/agenten/subscription-agents'], '/agenten/blueprints?tab=prompt-agents');
 
   const blueprints = pages.find((entry) => entry.route === '/agenten/blueprints').source;
-  assert.match(blueprints, /<button role="tab" type="button" aria-selected="true" data-library="templates">/);
-  assert.match(blueprints, /<button role="tab" type="button" aria-selected="false" data-library="prompt-agents">Prompt-Agenten<\/button>/);
+  assert.match(blueprints, /<button id="tab-templates" role="tab" type="button" aria-selected="true" aria-controls="studio-library-panel" data-library="templates">/);
+  assert.match(blueprints, /<button id="tab-roles" role="tab" type="button" aria-selected="false" aria-controls="studio-roles-panel" data-library="roles">Rollen/);
+  assert.match(blueprints, /<button id="tab-prompt-agents" role="tab" type="button" aria-selected="false" aria-controls="studio-prompt-agents" data-library="prompt-agents">Prompt-Agenten<\/button>/);
   assert.match(blueprints, /id="studio-prompt-agents"/);
   assert.ok(
     blueprints.indexOf('id="studio-grid"') < blueprints.indexOf('id="ocean-role-socket-panel"'),
@@ -254,4 +255,31 @@ test('PB-25 (7): Deine Agenten in standard preset has Living & Running and Memor
   );
   assert.equal(active('standard', '/agenten/running'), 'living-running');
   assert.equal(active('standard', '/memory'), 'memory');
+});
+
+test('every area navigation entry is also reachable from the standard sidebar (one navigation, no entry that exists only in the bar)', () => {
+  const flat = items => items.flatMap(item => item.href ? [item.href] : flat(item.children || []));
+  const sidebar = new Set(nav.presets.standard.sections.flatMap(section => flat(section.items)));
+  for (const area of nav.area_navs) {
+    const missing = area.entries.map(entry => entry.href).filter(href => !sidebar.has(href));
+    assert.deepEqual(missing, [], `${area.id}: entries only in the area bar`);
+  }
+});
+
+test('one navigation (A12 N2/N3): the area bar is not drawn beside a permanent sidebar, except in a style whose sidebar lacks area entries', () => {
+  const css = readFileSync(join(root, 'src', 'styles', 'main.css'), 'utf8');
+  const drawer = css.match(/@media \(max-width: (\d+)px\) \{\s*:root \{\s*--shell-header-height: 104px;/);
+  assert.ok(drawer, 'the narrow layout turns the sidebar into a drawer');
+  const rule = css.match(new RegExp(`@media \\(min-width: ${Number(drawer[1]) + 1}px\\) \\{\\s*html((?::not\\(\\[data-ui-preset="[a-z-]+"\\]\\))*) \\.area-nav \\{\\s*display: none;`));
+  assert.ok(rule, 'the area bar is hidden exactly where the sidebar is permanent (one pixel above the drawer breakpoint)');
+  const kept = [...rule[1].matchAll(/data-ui-preset="([a-z-]+)"/g)].map((m) => m[1]).sort();
+  const flat = (items) => items.flatMap((item) => (item.href ? [item.href] : flat(item.children || [])));
+  const lacking = Object.entries(nav.presets)
+    .filter(([, preset]) => {
+      const hrefs = new Set([preset.home.href, ...preset.sections.flatMap((section) => flat(section.items))]);
+      return nav.area_navs.some((area) => area.entries.some((entry) => !hrefs.has(entry.href)));
+    })
+    .map(([id]) => id)
+    .sort();
+  assert.deepEqual(kept, lacking, 'exactly the styles whose sidebar lacks an area entry keep the bar (else an entry becomes unreachable)');
 });

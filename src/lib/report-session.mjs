@@ -5,7 +5,7 @@ export const PRIVACY_REASONS = Object.freeze({
   ner_unavailable: {
     title: 'Namenserkennung fehlt',
     text: 'Auf diesem Rechner fehlen spaCy oder die Sprachmodelle de_core_news_lg und en_core_web_lg. Ohne sie blieben Namen anderer Personen, Straßen und Orte im Text stehen. Es wurde nichts gesendet.',
-    next: 'spaCy samt beiden Modellen in der BACH-Umgebung installieren oder den Bericht im Modus lokal erstellen (Pipeline mit lokalem Modell).',
+    next: 'spaCy samt beiden Modellen in der mile201-Umgebung installieren oder den Bericht im Modus lokal erstellen (Pipeline mit lokalem Modell).',
   },
   document_scan_missing: {
     title: 'Akte nicht durchsucht',
@@ -98,8 +98,8 @@ async function call(url, options) {
 const JSON_HEADERS = {'Content-Type': 'application/json'};
 
 const READINESS_UNKNOWN = {blocked: true, code: 'readiness_unknown', title: 'Bereitschaft nicht prüfbar',
-  text: 'BACH hat nicht bestätigt, dass die Namenserkennung bereit ist. Der Cloud-Weg bleibt deshalb gesperrt. Es wurde nichts gesendet.',
-  next: 'BACH-Verbindung und Version prüfen (Route /api/report/readiness) oder den Modus lokal nutzen.', detail: ''};
+  text: 'mile201 hat nicht bestätigt, dass die Namenserkennung bereit ist. Der Cloud-Weg bleibt deshalb gesperrt. Es wurde nichts gesendet.',
+  next: 'mile201-Verbindung und Version prüfen (Route /api/report/readiness) oder den Modus lokal nutzen.', detail: ''};
 
 // Cloud nur, wenn BACH es ausdrücklich erlaubt; jede andere Antwort gilt als nicht bereit (fail-closed).
 export async function loadReadiness({signal} = {}) {

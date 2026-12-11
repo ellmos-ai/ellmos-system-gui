@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/pages/memory.astro',import.meta.url),'utf8');
-const helpers=source.slice(source.indexOf('  function escapeHtml('),source.indexOf('  function toggleAddLessonForm('));
-const candidates=source.slice(source.indexOf('  async function loadHermesCandidates('),source.indexOf('  async function submitHermesDistill('));
-const modal=source.slice(source.indexOf('  async function viewCandidateModal('),source.indexOf('  function closeCandidateModal('));
+const source=readFileSync(new URL('../src/components/SkillKeeper.astro',import.meta.url),'utf8');
+const script=source.slice(source.indexOf('<script is:inline>')+'<script is:inline>'.length,source.indexOf('</script>'));
+const helpers=script.slice(script.indexOf('  function escapeHtml('),script.indexOf('  async function loadHermesStats('));
+const candidates=script.slice(script.indexOf('  async function loadHermesCandidates('),script.indexOf('  async function submitHermesDistill('));
+const modal=script.slice(script.indexOf('  async function viewCandidateModal('),script.indexOf('  function closeCandidateModal('));
 
 function contextFor(fetch,elements={}){
   const document={

@@ -13,7 +13,7 @@ interface Props {
 
 const { title, currentPath = "/" } = Astro.props;
 const area = areaForPath(navConfig.area_navs, currentPath);
-const pageTitle = title ? `${title} | System GUI` : "System GUI";
+const pageTitle = title ? `${title} | mile201` : "mile201";
 ---
 
 <!DOCTYPE html>
@@ -22,6 +22,8 @@ const pageTitle = title ? `${title} | System GUI` : "System GUI";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate icon" href="/favicon.ico" />
 
     <!-- Pre-load Theme before body render to avoid FOUC -->
     <script is:inline>
@@ -67,7 +69,7 @@ const pageTitle = title ? `${title} | System GUI` : "System GUI";
 
     <footer style="margin-top:auto;border-top:1px solid var(--border);padding:1.25rem 1rem;text-align:center;font-size:0.75rem;color:var(--text-muted);background:var(--bg-panel);">
       <div style="display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto;">
-        <span><strong data-gui-brand-product>System GUI</strong> · <span data-gui-brand-label>unverbunden</span></span>
+        <span><strong data-gui-brand-product>mile201</strong> · <span data-gui-brand-label>unverbunden</span></span>
         <span>Modulare Oberfläche · Backendstatus nach Live-Prüfung</span>
       </div>
     </footer>

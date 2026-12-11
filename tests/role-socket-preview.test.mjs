@@ -28,21 +28,26 @@ class Element {
   addEventListener(name, callback) { this.events.set(name, callback); }
   change(value) { this.value = value; this.events.get('change')?.(); }
   click() { this.events.get('click')?.(); }
+  input(value) { if (value !== undefined) this.value = value; this.events.get('input')?.(); }
   focus() { this.focused = true; }
 }
 function fixture() {
   const container = new Element('div'), select = new Element('select');
   const source = new Element('select'), more = new Element('button');
+  const search = new Element('input'), status = new Element('p');
   select.value = 'claude';
   more.hidden = true;
   const document = {createElement: tag => new Element(tag),
+    events: new Map(), addEventListener(name, callback) { this.events.set(name, callback); },
+    dispatchEvent(event) { this.events.get(event.type)?.(event); },
     getElementById: id => ({'ocean-role-socket-list': container, 'ocean-socket-provider-select': select,
-      'ocean-role-source-select': source, 'ocean-role-show-more': more})[id]};
-  return {document, container, select, source, more};
+      'ocean-role-source-select': source, 'ocean-role-search': search, 'ocean-role-socket-status': status,
+      'ocean-role-show-more': more})[id]};
+  return {document, container, select, source, more, search, status};
 }
 function catalogue(template = {}) {
   return {templates: [{label:'Entwicklung', role_id:'developer', module_id:'example',
-    source:'module_manifest_role', prompt:'roles/developer.md', socket_id:'specialist', ...template}],
+    source:'module_manifest_role', prompt:'roles/developer.md', prompt_text:'Lies den aktuellen Auftrag und prüfe ihn sorgfältig.', socket_id:'specialist', ...template}],
   role_socket_catalog: {provider_sockets: {specialist: {providers: {claude:'opus', codex:'gpt'}}}}};
 }
 function nodes(root) {
@@ -50,10 +55,11 @@ function nodes(root) {
 }
 function assertStaticElements(root) {
   for (const node of nodes(root).filter(node => node.nodeType === 1)) {
-    assert.ok(['div','strong','span','code'].includes(node.tagName), node.tagName);
+    assert.ok(['div','strong','span','code','button'].includes(node.tagName), node.tagName);
     assert.deepEqual(node.attributes, {});
-    assert.equal(node.events.size, 0);
-    assert.ok(node.className === undefined || node.className === 'studio-state');
+    assert.equal(node.events.size, node.tagName === 'button' ? 1 : 0);
+    if (node.tagName === 'button') assert.ok(node.events.has('click'));
+    assert.ok(node.className === undefined || ['studio-state','btn'].includes(node.className));
     for (const value of Object.values(node.style)) assert.doesNotMatch(value, /javascript:|onerror|<|>/i);
   }
 }
@@ -62,10 +68,52 @@ test('normal preview preserves module badge, prompt, socket and selected provide
   const f = fixture();
   renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
   assert.equal(f.container.children.length, 1);
-  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt: roles/developer.mdModell-Profil specialist → opus');
+  assert.equal(f.container.textContent, 'EntwicklungModulrolle: examplePrompt-Datei: roles/developer.mdModell-Profil specialist → opusAls Entwurf verwenden');
   const codes = nodes(f.container).filter(node => node.tagName === 'code');
   assert.deepEqual(codes.map(node => node.textContent), ['roles/developer.md','specialist']);
   assertStaticElements(f.container);
+});
+
+test('module-role selection keeps the declaration visible and sends resolved text to the editable proposal', () => {
+  const f = fixture(), emitted = [];
+  f.document.addEventListener('ocean-module-role-select', event => emitted.push(event.detail));
+  renderRoleSocketPreview(f.document, f.container, catalogue(), 'claude');
+  const button = nodes(f.container).find(node => node.tagName === 'button');
+  assert.equal(button.textContent, 'Als Entwurf verwenden');
+  button.click();
+  assert.deepEqual(emitted, [{module_id:'example', role_id:'developer', label:'Entwicklung', prompt_text:'Lies den aktuellen Auftrag und prüfe ihn sorgfältig.'}]);
+});
+
+test('missing or empty resolved module prompt is unavailable and cannot be selected', () => {
+  for (const prompt_text of [undefined, '']) {
+    const f = fixture(), data = catalogue({prompt_text});
+    renderRoleSocketPreview(f.document, f.container, data, 'claude');
+    assert.match(f.container.textContent, /Prompt-Datei: roles\/developer\.md/);
+    assert.match(f.container.textContent, /Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer/);
+    assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  }
+});
+
+test('duplicate identities are unavailable across the full catalog even when filtering shows one row', async () => {
+  const f = fixture(), data = catalogue();
+  data.templates = [
+    {...data.templates[0], label:'Visible reviewer'},
+    {...data.templates[0], label:'Hidden duplicate'},
+    {source:'module_manifest_role', label:'Missing prompt', module_id:'other-module', role_id:'writer', prompt:''},
+  ];
+  f.source.value = 'module';
+  f.search.value = 'Visible reviewer';
+  await mountRoleSocketPreview(f.document, async () => ({ok:true, json:async () => data}));
+  assert.equal(f.container.children.length, 1);
+  assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  assert.match(f.container.textContent, /doppelt vorhanden/);
+  assert.match(f.status.textContent, /2 doppelte und 1 unvollständige Modulrollen/);
+
+  f.search.input('Missing prompt');
+  assert.equal(f.container.children.length, 1);
+  assert.equal(nodes(f.container).some(node => node.tagName === 'button'), false);
+  assert.match(f.container.textContent, /Modulkennung, Rollenkennung oder Prompt-Referenz/);
+  assert.match(f.status.textContent, /2 doppelte und 1 unvollständige Modulrollen/);
 });
 
 const payloads = [
@@ -97,17 +145,17 @@ test('semantic routes, role badges and the first twelve cards are rendered by de
   data.templates = Array.from({length:15}, (_, index) => ({...data.templates[0], label:'Role ' + index}));
   renderRoleSocketPreview(f.document, f.container, data, 'missing-provider');
   assert.equal(f.container.children.length, 12);
-  assert.match(f.container.children[0].textContent, /Role 0Ocean-RollenkatalogUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
+  assert.match(f.container.children[0].textContent, /Role 0mile201-RollenkatalogUmbrella: research-umbrellaModell-Profil specialist → Keine Modellbindung/);
   assertStaticElements(f.container);
 });
 
 test('provider changes repaint cached text without fetching again or keeping stale cards', async () => {
   const f = fixture(), calls = [];
   await mountRoleSocketPreview(f.document, async path => { calls.push(path); return {ok:true, json:async()=>catalogue()}; });
-  assert.match(f.container.textContent, /→ opus$/);
+  assert.match(f.container.textContent, /→ opus(?:Als Entwurf verwenden)?$/);
   const firstCard = f.container.children[0];
   f.select.change('codex');
-  assert.match(f.container.textContent, /→ gpt$/);
+  assert.match(f.container.textContent, /→ gpt(?:Als Entwurf verwenden)?$/);
   assert.equal(f.container.children.length, 1);
   assert.notEqual(f.container.children[0], firstCard);
   assert.deepEqual(calls, ['/api/agenten/library']);
@@ -121,7 +169,7 @@ test('a provider selected before the response uses that latest selection', async
   f.select.change('codex');
   resolve({ok:true, json:async()=>catalogue()});
   await loading;
-  assert.match(f.container.textContent, /→ gpt$/);
+  assert.match(f.container.textContent, /→ gpt(?:Als Entwurf verwenden)?$/);
 });
 
 test('missing elements or unavailable catalogue do not create previews or execution requests', async () => {
@@ -140,7 +188,7 @@ test('malformed metadata cannot supply conversion hooks, tags or provider attrib
   const f = fixture(), data = catalogue({label:{toString(){throw Error('must not coerce');}},
     role_id:'fallback role', prompt:[], socket_id:{}, module_id:null});
   renderRoleSocketPreview(f.document, f.container, data, 'claude');
-  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt: SKILL.mdModell-Profil domain_specialist → Keine Modellbindung');
+  assert.equal(f.container.textContent, 'fallback roleModulrollePrompt-Datei: Modell-Profil domain_specialist → Keine ModellbindungNicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.');
   assertStaticElements(f.container);
 });
 
@@ -191,7 +239,7 @@ test('module roles behind builtin roles can be shown without losing the provider
   const moduleRole = data.templates[0];
   data.templates = [
     ...Array.from({length: 13}, (_, i) => ({...moduleRole, source: 'builtin', label: 'Ocean ' + i})),
-    ...Array.from({length: 19}, (_, i) => ({...moduleRole, label: 'Modul ' + i})),
+    ...Array.from({length: 19}, (_, i) => ({...moduleRole, role_id:'role-' + i, label: 'Modul ' + i})),
   ];
   await mountRoleSocketPreview(f.document, async () => ({ok:true, json:async () => data}));
   assert.equal(f.container.children.length, 12);
@@ -206,13 +254,13 @@ test('module roles behind builtin roles can be shown without losing the provider
   assert.equal(f.more.hidden, true);
   f.select.change('codex');
   assert.equal(f.container.children.length, 19);
-  assert.match(f.container.children[18].textContent, /Modul 18.*→ gpt/);
+  assert.match(f.container.children[18].textContent, /Modul 18.*→ gptAls Entwurf verwenden/);
 });
 
 test('a provider excluded by the role or missing from the socket has no model binding', () => {
   const f = fixture(), data = catalogue({providers:['claude']});
   for (const provider of ['codex', 'unbekannt', '__proto__']) {
     renderRoleSocketPreview(f.document, f.container, data, provider);
-    assert.match(f.container.textContent, /→ Keine Modellbindung$/);
+    assert.match(f.container.textContent, /→ Keine Modellbindung(?:Als Entwurf verwenden)?$/);
   }
 });

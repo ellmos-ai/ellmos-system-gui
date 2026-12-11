@@ -1,5 +1,9 @@
 ---
 import BachLayout from '../layouts/BachLayout.astro';
 import CapabilityBoard from '../components/CapabilityBoard.astro';
+import SkillKeeper from '../components/SkillKeeper.astro';
 ---
-<BachLayout title="Skill-Zentrale" currentPath="/skills"><CapabilityBoard board="skills" /></BachLayout>
+<BachLayout title="Skill-Zentrale" currentPath="/skills">
+  <CapabilityBoard board="skills" />
+  <SkillKeeper />
+</BachLayout>

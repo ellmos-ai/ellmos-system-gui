@@ -80,7 +80,7 @@ export function rememberOpenStates(document) {
 
 function renderSnapshot(document, container, snapshot) {
   const {policy, backend, model, pinnedTask, version} = snapshot;
-  const source = element(document, 'p', 'Quelle: native BACH-Worker-Konfiguration · ');
+  const source = element(document, 'p', 'Quelle: native mile201-Worker-Konfiguration · ');
   source.append(document.createTextNode('GET /api/system/workers/{id}/configuration · '),
     element(document, 'code', policy.schema));
   container.append(source);
@@ -114,7 +114,7 @@ function renderSnapshot(document, container, snapshot) {
   appendRule(requirements, 'Zuständigkeit für nicht zugewiesene Tasks:',
     policy.unrouted_ownership === 'explicit_pickup_filter'
       ? 'der aktive Pickup-Filter entscheidet; explizite Zuweisungen werden zusätzlich geprüft.'
-      : 'BACH oder die eigene Worker-Rolle; explizite Zuweisungen werden zusätzlich geprüft.');
+      : 'mile201 oder die eigene Worker-Rolle; explizite Zuweisungen werden zusätzlich geprüft.');
   container.append(element(document, 'small', 'Explizite externe Anbieter- oder Profilrouten werden zusätzlich geprüft. Eine ausgeschaltete allgemeine Modellbarriere hebt diese Routenbindung nicht auf.'));
   container.append(element(document, 'p', 'Regeln aus der nativen Auswahlpolicy'));
   container.append(requirements);

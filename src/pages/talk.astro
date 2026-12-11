@@ -6,18 +6,18 @@ import UiIcon from "../components/UiIcon.astro";
 import BackButton from "../components/BackButton.astro";
 ---
 
-<BachLayout title="ELLMOS Talk · Funkgerät & Live-Sprachstudio" currentPath="/chat">
+<BachLayout title="mile201 Talk · Funkgerät & Live-Sprachstudio" currentPath="/chat">
   <div class="talk-page">
     <BackButton fallback="/" />
     <header class="card-header talk-studio-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.85rem;">
       <div style="display:flex;align-items:center;gap:0.9rem;">
         <img
           src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';"
-          alt="ELLMOS Talk Funkgerät-Sprechhandgerät"
+          alt="mile201 Talk Funkgerät-Sprechhandgerät"
           style="width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid rgba(56,189,248,0.55);box-shadow:0 4px 16px rgba(0,0,0,0.4);"
         />
         <div>
-          <h1 style="margin:0.3rem 0 0.15rem;font-size:1.5rem;">ELLMOS Talk — Funkgerät &amp; Live-Sprachstudio</h1>
+          <h1 style="margin:0.3rem 0 0.15rem;font-size:1.5rem;">mile201 Talk — Funkgerät &amp; Live-Sprachstudio</h1>
           <p style="margin:0;color:var(--text-muted);font-size:0.88rem;">
             Echtzeit-Funkspruch (PTT) &amp; Freisprechen (Duplex) über FastReflexLoop + DeepCortexLoop (Buddha / Claude / Gemini / Codex) mit lokalem STT (<code>/api/voice/stt</code>) &amp; TTS (<code>/api/voice/tts</code>).
           </p>
@@ -49,7 +49,7 @@ import BackButton from "../components/BackButton.astro";
         </div>
 
         <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;width:100%;">
-          <button type="button" class="btn btn-primary" id="micBtn" title="Spracheingabe über Browser-SR oder lokales faster-whisper (/api/voice/stt)">Push-to-Talk (Sprechen)</button>
+          <button type="button" class="btn btn-primary" id="micBtn" title="Spracheingabe über Browser-SR oder lokales faster-whisper (/api/voice/stt)" aria-pressed="false"><UiIcon name="mic" size={18} /><span data-talk-mic-label>Push-to-Talk (Sprechen)</span></button>
           <button type="button" class="btn btn-secondary" id="talk-toggle-btn">Live-Duplex starten</button>
           <button type="button" class="btn btn-secondary" id="talk-emotion-cycle-btn"><UiIcon name="sparkles" /> Emotion und Muster testen</button>
         </div>
@@ -154,6 +154,11 @@ import BackButton from "../components/BackButton.astro";
       const toggleBtn = document.getElementById("talk-toggle-btn");
       const cycleBtn = document.getElementById("talk-emotion-cycle-btn");
       const micBtn = document.getElementById("micBtn");
+      const micLabel = micBtn?.querySelector("[data-talk-mic-label]");
+      function setMicState(label, recording = false) {
+        if (micLabel) micLabel.textContent = label;
+        if (micBtn) micBtn.setAttribute("aria-pressed", String(recording));
+      }
       const form = document.getElementById("talk-studio-form");
       const utteranceInput = document.getElementById("utteranceInput");
       const transcriptLog = document.getElementById("talk-transcript-log");
@@ -434,7 +439,7 @@ import BackButton from "../components/BackButton.astro";
         if (stateTitle) {
           stateTitle.textContent = active
             ? "Modus: Live-Duplex aktiv (Mikrofon-Stream verbunden)"
-            : "Modus: Bereit (Wake-Word: „Hey Buddha“ / „Hey Ocean“)";
+            : "Modus: Bereit";
         }
         toggleBtn.textContent = active ? "Live-Duplex beenden" : "Live-Duplex starten";
         if (window.bachUpdateTalkConfig) {
@@ -448,13 +453,13 @@ import BackButton from "../components/BackButton.astro";
         if (SR) {
           const rec = new SR();
           rec.lang = lang === "en" ? "en-US" : "de-DE";
-          micBtn.textContent = "Sprich jetzt …";
+          setMicState("Sprich jetzt …", true);
           rec.onresult = (ev) => {
             const t = ev.results?.[0]?.[0]?.transcript || "";
             if (t) sendStudioTurn(t);
           };
-          rec.onend = () => { micBtn.textContent = "Push-to-Talk (Sprechen)"; };
-          rec.onerror = () => { micBtn.textContent = "Push-to-Talk (Sprechen)"; };
+          rec.onend = () => { setMicState("Push-to-Talk (Sprechen)"); };
+          rec.onerror = () => { setMicState("Push-to-Talk (Sprechen)"); };
           rec.start();
           return;
         }
@@ -463,11 +468,11 @@ import BackButton from "../components/BackButton.astro";
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             const chunks = [];
             const recorder = new MediaRecorder(stream);
-            micBtn.textContent = "Lokales STT (3,5 s) …";
+            setMicState("Lokales STT (3,5 s) …", true);
             recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             recorder.onstop = async () => {
               stream.getTracks().forEach((t) => t.stop());
-              micBtn.textContent = "Push-to-Talk (Sprechen)";
+              setMicState("Push-to-Talk (Sprechen)");
               const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
               const b64 = await new Promise((resolve) => {
                 const reader = new FileReader();
@@ -488,7 +493,7 @@ import BackButton from "../components/BackButton.astro";
             recorder.start();
             setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, 3500);
           } catch (_) {
-            micBtn.textContent = "Push-to-Talk (Sprechen)";
+            setMicState("Push-to-Talk (Sprechen)");
           }
         }
       });
@@ -523,7 +528,10 @@ import BackButton from "../components/BackButton.astro";
       });
 
       fetch("/api/talk/state")
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => {
+          if (!r.ok) throw new Error("Talk-Status nicht verfügbar (HTTP " + r.status + ")");
+          return r.json();
+        })
         .then((data) => {
           if (data) {
             applyVisualState(data);
@@ -532,7 +540,9 @@ import BackButton from "../components/BackButton.astro";
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (apiStatus) apiStatus.textContent = "Talk-Status derzeit nicht verfügbar. Bitte prüfe die Verbindung.";
+        });
 
       fetch("/api/voice/status")
         .then((r) => (r.ok ? r.json() : null))
@@ -557,7 +567,7 @@ import BackButton from "../components/BackButton.astro";
           }
           if (stateTitle && !active) {
             stateTitle.textContent = wakeAvail
-              ? `Modus: Bereit (Wake-Word: „${wakewordInput?.value || "Hey Buddha"}“)`
+              ? "Modus: Bereit · Aktivierungswort verfügbar"
               : "Modus: Bereit (Push-to-Talk · Wake-Word nicht installiert)";
           }
         })

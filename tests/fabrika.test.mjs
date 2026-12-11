@@ -14,6 +14,7 @@ test("legacy blueprint and team links keep their destination", () => {
   assert.equal(libraryRedirectTarget("?blueprint=entwickler"), "/agenten/blueprints?blueprint=entwickler");
   assert.equal(libraryRedirectTarget("?tab=teambuilding"), "/agenten/blueprints?tab=teams");
   assert.equal(libraryRedirectTarget("?tab=teams"), "/agenten/blueprints?tab=teams");
+  assert.equal(libraryRedirectTarget("?tab=roles"), "/agenten/blueprints?tab=roles");
 });
 test("legacy links cannot redirect to external sites", () => {
   assert.equal(libraryRedirectTarget("?load=https://external.example"), "/agenten/blueprints?blueprint=https%3A%2F%2Fexternal.example");

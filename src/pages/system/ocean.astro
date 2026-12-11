@@ -2,8 +2,13 @@
 import BachLayout from '../../layouts/BachLayout.astro';
 import OceanSystem from '../../components/OceanSystem.astro';
 ---
+<script is:inline>
+  if (new URLSearchParams(location.search).get('view') === 'modulliste') {
+    document.documentElement.classList.add('ocean-module-list-focus');
+  }
+</script>
 <BachLayout title="Betrieb › Systeme & Sync-Netzbild" currentPath="/system/ocean">
-  <section style="margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);">
+  <section id="ocean-host-overview" style="margin-bottom:1.5rem;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
       <div>
         <p style="margin:0 0 0.25rem;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Systeme · Multi-Host &amp; Sync (#2485)</p>
@@ -23,7 +28,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
           <strong>🍎 Mac Studio (Leader)</strong>
           <span class="badge" id="ocean-host-mac-badge">24/7 Server &amp; Compute</span>
         </div>
-        <p id="ocean-host-mac-summary" style="margin:0;font-size:0.81rem;color:var(--text-muted);">Zentraler BACH/Ocean-Server &amp; lokaler Compute-Host (<code>bach.db</code> Hauptinstanz via Tailscale/SSH). Live-Modellstatus wird geladen …</p>
+        <p id="ocean-host-mac-summary" style="margin:0;font-size:0.81rem;color:var(--text-muted);">Zentraler mile201-Server &amp; lokaler Compute-Host (<code>bach.db</code> Hauptinstanz via Tailscale/SSH). Live-Modellstatus wird geladen …</p>
       </article>
 
       <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
@@ -101,7 +106,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
           fetch('/api/system/cluster-cockpit').catch(() => null),
           fetch('/api/system/models/tuning').catch(() => null),
         ]);
-        const parts = ['Zentraler BACH/Ocean-Server (bach.db via Tailscale/SSH)'];
+        const parts = ['Zentraler mile201-Server (bach.db via Tailscale/SSH)'];
         if (tuningRes && tuningRes.ok) {
           const td = await tuningRes.json();
           const ram = Number(td?.host_ram_gib || 0);
@@ -121,7 +126,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
         }
         summary.textContent = parts.join(' · ');
       } catch (_) {
-        summary.textContent = 'Zentraler BACH/Ocean-Server (bach.db via Tailscale/SSH) · Live-Modellstatus derzeit nicht erreichbar.';
+        summary.textContent = 'Zentraler mile201-Server (bach.db via Tailscale/SSH) · Live-Modellstatus derzeit nicht erreichbar.';
       }
     })();
 
@@ -193,7 +198,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
           meta.style.cssText = 'font-size:0.75rem;color:var(--text-muted);';
           meta.textContent = `${mod.id || ''}${mod.category ? ' · ' + mod.category : ''}`;
           const sourceLabel = mod.surface_source === 'module_manifest' ? 'Modulmanifest'
-            : mod.surface_source === 'ocean_matrix' ? 'Ocean-Matrix' : '';
+            : mod.surface_source === 'ocean_matrix' ? 'Kompositionsmatrix' : '';
           if (sourceLabel) meta.append(document.createTextNode(' / ' + sourceLabel));
           card.append(meta);
 
@@ -279,3 +284,23 @@ import OceanSystem from '../../components/OceanSystem.astro';
     })();
   </script>
 </BachLayout>
+<style is:global>
+  html.ocean-module-list-focus #ocean-host-overview,
+  html.ocean-module-list-focus #ocean-module-surfaces-section {display:none !important}
+  html.ocean-module-list-focus #ocean-system .os-eyebrow,
+  html.ocean-module-list-focus #ocean-system .os-head > div > .os-muted {display:none !important}
+  #ocean-system .os-title-module-list {display:none}
+  html.ocean-module-list-focus #ocean-system .os-title-architecture {display:none}
+  html.ocean-module-list-focus #ocean-system .os-title-module-list {display:inline}
+  @media (min-width:375px) and (max-width:640px) {
+    html.ocean-module-list-focus #ocean-system .os-head {flex-wrap:nowrap;align-items:center;gap:.5rem;margin-bottom:.55rem}
+    html.ocean-module-list-focus #ocean-system .os-head > div {flex:1 1 auto;min-width:0}
+    html.ocean-module-list-focus #ocean-system .os-head h1 {font-size:1.35rem}
+    html.ocean-module-list-focus #ocean-system [data-part="refresh"] {flex:0 0 auto;min-height:44px}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:end;column-gap:.5rem;row-gap:.3rem;margin:.45rem 0 .4rem}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar > label {width:auto;min-width:0}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar .os-kpi {grid-column:1 / -1;margin:0}
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar input[type="search"],
+    html.ocean-module-list-focus #ocean-system .os-module-list-toolbar select {width:100%;min-height:44px;box-sizing:border-box}
+  }
+</style>

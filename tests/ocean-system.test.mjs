@@ -44,7 +44,7 @@ test('an unavailable architecture leaves every module unassigned and wires nothi
 });
 
 test('the view comes from ?view= and falls back to the Schaltplan', () => {
-  assert.deepEqual(VIEWS.map(v => v.id), ['schaltplan', 'gesamtschaltplan', 'satelliten']);
+  assert.deepEqual(VIEWS.map(v => v.id), ['schaltplan', 'modulliste', 'gesamtschaltplan', 'satelliten']);
   assert.equal(viewFromSearch('?tab=ocean&view=satelliten'), 'satelliten');
   assert.equal(viewFromSearch('?tab=ocean&view=zzz'), 'schaltplan');
   assert.equal(viewFromSearch(''), 'schaltplan');

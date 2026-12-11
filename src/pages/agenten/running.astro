@@ -102,12 +102,15 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         <button class="btn btn-sm" type="button" onclick="openPickupWerkstattModal()"><UiIcon name="package" /> Vorlage auswählen</button>
         <button class="btn btn-sm" type="button" onclick="openCoreEditor()"><UiIcon name="plus" /> Systemprofil</button>
       </div>
-      <button class="btn btn-sm" type="button" onclick="loadBackgroundWorkers(); loadCoreSlots();"><UiIcon name="refresh" /> Neu prüfen</button>
+      <button class="btn btn-sm" type="button" onclick="loadBackgroundWorkers(); loadCoreSlots(); refreshWorkerTaskInventory();"><UiIcon name="refresh" /> Neu prüfen</button>
     </div>
     <section class="local-agent-ready" aria-labelledby="local-agent-ready-title" style="margin-top:0.5rem;">
       <h3 id="local-agent-ready-title">🤖 Deine Agenten</h3>
       <p class="section-description">Konfigurierte Agentenprofile in Ruhestellung. Die Modellbindung steht direkt beim Agentenprofil.</p>
       <p id="worker-status-summary" role="status" aria-live="polite" style="font-size:0.78rem;color:var(--text-muted);margin:0.25rem 0 0.65rem 0;">Workerstatus wird geprüft…</p>
+      <div id="worker-task-inventory" class="worker-task-inventory text-muted" role="status" aria-live="polite" data-state="loading">
+        <p class="worker-task-inventory-loading">Aufgabenübersicht wird geprüft…</p>
+      </div>
       <p id="worker-action-feedback" role="status"></p>
       <div id="local-core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;margin-bottom:0.85rem;"></div>
       <div id="ready-agents-grid" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
@@ -139,7 +142,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <button class="btn btn-sm" type="button" onclick="loadTeamsBeseelen(); loadStaffelnBeseelen();"><UiIcon name="refresh" /> Aktualisieren</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1.5rem;margin-top:1rem;align-items:start;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr));gap:1.5rem;margin-top:1rem;align-items:start;">
       <!-- TEAMS BESEELEN -->
       <div class="card" id="teams" style="background:var(--bg-dark);border:1px solid var(--border);">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
@@ -180,7 +183,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <details class="card collapsible-section talk-slot-section" id="talk-slot" aria-labelledby="talk-slot-title" open>
     <summary class="card-header">
       <span>
-        <span class="card-title" id="talk-slot-title"><UiIcon name="radio" /> ELLMOS Talk und Funkgerät</span>
+        <span class="card-title" id="talk-slot-title"><UiIcon name="radio" /> mile201 Talk und Funkgerät</span>
         <span class="section-description">Legt fest, welches Modell am Funkgerät in der Kopfzeile, im Begleitfenster und im Tray antwortet.</span>
       </span>
     </summary>
@@ -347,7 +350,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       </div>
 
       <div style="padding:1.25rem;overflow-y:auto;flex:1;">
-        <p id="worker-blueprint-description" class="worker-control-note">Vorlage wird aus der BACH-Rollendefinition geladen…</p>
+        <p id="worker-blueprint-description" class="worker-control-note">Vorlage wird aus der mile201-Rollendefinition geladen…</p>
         <form id="worker-blueprint-form" class="worker-blueprint-form">
           <details><summary>Bild & Symbol</summary>
             <input id="worker-avatar" type="hidden" /><input id="worker-symbol" type="hidden" />
@@ -357,7 +360,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             <p id="worker-skill-state" role="status"></p>
             <button type="button" class="btn btn-sm" id="worker-refresh-skills" disabled onclick="refreshWorkerSkills()">Gebundene Skills auf aktuelle Fassung setzen</button>
           </details>
-          <label>Anzeigename<input id="worker-blueprint-name" type="text" maxlength="120" value="BACH Hintergrundworker" required></label>
+          <label>Anzeigename<input id="worker-blueprint-name" type="text" maxlength="120" value="mile201 Hintergrundworker" required></label>
           <label>Worker-Modus<select id="worker-blueprint-sub-mode" required disabled><option value="">Modi werden geladen…</option></select></label>
           <label>Ausführung<select id="worker-blueprint-run-mode"><option value="continuous">Fortlaufend bis Stopp</option><option value="once">Einzellauf</option></select></label>
           <label>Task-ID (optional)<input id="worker-blueprint-task-id" type="number" min="1" max="2147483647" inputmode="numeric" placeholder="Für einen gezielten Auftrag"></label>
@@ -394,8 +397,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             <label>Maximale Unter-Experten<input id="worker-blueprint-max-experts" type="number" min="1" max="10" value="3" required></label>
             <label>Modellzuordnung je Experte (JSON, optional)<textarea id="worker-blueprint-expert-models" rows="2" maxlength="2000" placeholder='{"entwickler":"Modell-ID aus dem Katalog"}'></textarea></label>
           </div>
-          <label class="worker-blueprint-prompt">Zusatzauftrag (optional)<textarea id="worker-blueprint-task-prompt" rows="3" maxlength="20000" placeholder="Leer lassen: Der Worker sucht nach dem Start eine offene BACH-Aufgabe."></textarea></label>
-          <label class="worker-blueprint-check"><input id="worker-blueprint-system-prompt" type="checkbox" checked> BACH-Systemprompt einbinden</label>
+          <label class="worker-blueprint-prompt">Zusatzauftrag (optional)<textarea id="worker-blueprint-task-prompt" rows="3" maxlength="20000" placeholder="Leer lassen: Der Worker sucht nach dem Start eine offene mile201-Aufgabe."></textarea></label>
+          <label class="worker-blueprint-check"><input id="worker-blueprint-system-prompt" type="checkbox" checked> mile201-Systemprompt einbinden</label>
           <label class="worker-blueprint-check"><input id="worker-blueprint-allow-tools" type="checkbox" checked> Werkzeuge erlauben</label>
           <div class="worker-blueprint-submit">
             <small id="worker-blueprint-model-status" role="status" aria-live="polite">Modellquelle wird geprüft…</small>
@@ -474,6 +477,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   </dialog>
 
   <style>
+    :global(.task-lease-events) { margin-top:.4rem; overflow-wrap:anywhere; }
+    :global(.task-lease-events summary) { cursor:pointer; font-size:.875rem; }
+    :global(.task-lease-events p), :global(.task-lease-events ul) { margin:.35rem 0; }
+    :global(.task-lease-events ul) { padding-inline-start:1rem; }
     :global(.worker-queue-details) {font-size:.8rem;line-height:1.45;margin:.5rem 0;color:var(--text);overflow-wrap:anywhere}
     :global(details.worker-queue-details summary) {cursor:pointer;font-weight:600}
     :global(.worker-queue-details p), :global(.worker-queue-details li) {margin:.3rem 0}
@@ -484,6 +491,8 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     :global(.worker-selection-policy p), :global(.worker-selection-policy li) {margin:.3rem 0}
     :global(.worker-selection-policy ul), :global(.worker-selection-policy ol) {padding-left:1.25rem}
     :global(.worker-selection-policy small) {display:block;color:var(--text-muted);margin-top:.4rem}
+    :global(.worker-task-inventory) {font-size:.78rem;line-height:1.45;margin:0 0 .65rem;overflow-wrap:anywhere}
+    :global(.worker-task-inventory p), :global(.worker-task-inventory small) {display:block;margin:.2rem 0}
     .talk-slot-section {margin-bottom:1.25rem}
     .talk-groups {display:grid;gap:1.15rem;padding:.9rem 0 .25rem}
     .talk-group {min-width:0;margin:0;padding:0;border:0}
@@ -642,7 +651,17 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     :global(.agent-session-form-actions) { display:flex; align-items:center; justify-content:flex-end; gap:.5rem; flex-wrap:wrap; }
   </style>
 
-  <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
+  <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import {providerFailureSummary} from '../../lib/provider-failure.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachProviderFailureSummary=providerFailureSummary;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
+  <script>
+    import {installWorkerTaskInventoryBrowser} from '../../lib/worker-task-inventory.mjs';
+    import {loadTaskLeaseEvents, taskTimelineView} from '../../lib/task-timeline.mjs';
+    import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
+    installWorkerTaskInventoryBrowser();
+    window.BachTaskTimelineView = taskTimelineView;
+    window.BachLoadTaskLeaseEvents = loadTaskLeaseEvents;
+    window.BachInspectTaskContinuation = inspectTaskContinuation;
+    window.BachParseTaskId = parseTaskId;
+  </script>
   <script is:inline>
     function escapeHtml(t) {
       if (t == null) return '';
@@ -657,6 +676,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     let editingWorker = null;
     let workerModelRequest = 0;
     let workerEditRequest = 0;
+    let taskPinPreparationAttempted = false;
     let _allBlueprintsList = [];
 
     // ── MODEL RESOURCES & HARDWARE EVIDENCE ──
@@ -690,16 +710,16 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const owned = owner.state === 'owned_by_this_system' && owner.holder_is_this_system === true && owner.flame === true && freshOwner;
         const flame = document.getElementById('hardware-flame');
         flame.classList.toggle('is-owned', owned);
-        document.getElementById('torch-svg-title').textContent = owned ? 'RAM-Zuteilung: BACH rechnet ohne gemeldete Compute-Konkurrenz' : 'RAM-Zuteilung ohne bestätigte eigene Belegung';
+        document.getElementById('torch-svg-title').textContent = owned ? 'RAM-Zuteilung: mile201 rechnet ohne gemeldete Compute-Konkurrenz' : 'RAM-Zuteilung ohne bestätigte eigene Belegung';
         document.getElementById('fackel-holder').textContent = owned ? String(owner.holder || 'Eigenes System') :
           owner.state === 'foreign' && freshOwner ? String(owner.holder || 'Fremdes System') :
           owner.state === 'competing_compute_reported' && freshOwner ? 'Rechenjobs melden Konkurrenz' :
-          owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler BACH-Lauf' :
+          owner.state === 'idle' && freshOwner ? 'Derzeit kein lokaler mile201-Lauf' :
           owner.state === 'stale' ? 'Status veraltet' : 'Nicht geprüft';
         document.getElementById('fackel-owner-reason').textContent = owned ? 'Frischer Belegungsnachweis für dieses System.' :
           owner.state === 'foreign' && freshOwner ? 'Ein anderes System hält aktuell die RAM-Zuteilung.' :
-          owner.state === 'competing_compute_reported' && freshOwner ? 'Ein lokaler Compute-Lock meldet konkurrierende Rechenjobs; BACH-Belegung wird deshalb nicht behauptet.' :
-          owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass BACH gerade keine Inferenz ausführt.' :
+          owner.state === 'competing_compute_reported' && freshOwner ? 'Ein lokaler Compute-Lock meldet konkurrierende Rechenjobs; mile201-Belegung wird deshalb nicht behauptet.' :
+          owner.state === 'idle' && freshOwner ? 'Der lokale Control-Dienst bestätigt, dass mile201 gerade keine Inferenz ausführt.' :
           owner.state === 'stale' ? 'Der letzte Belegungsnachweis ist zu alt.' : 'Der Ressourcen-Adapter fehlt oder liefert keinen Beleg.';
         currentPriority = ['compute', 'ollama'].includes(f.priority?.value) ? f.priority.value : null;
         document.getElementById('fackel-priority').textContent = currentPriority === 'compute' ? 'Compute' :
@@ -799,6 +819,9 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       if (agent.enabled !== true) return 'Deaktiviert';
       if (agent.pause_info?.is_paused || agent.status === 'paused') return 'Pausiert';
       if (!String(agent.backend || '').trim() || !String(agent.model || '').trim()) return 'Modell oder Anbieter fehlt';
+      const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
+      if (workerSlot && agent.worker_active === false) return 'Aktiviert · Start nicht bestätigt';
+      if (workerSlot && agent.worker_active !== true) return 'Status unbekannt';
       return ['idle', 'ready', 'completed'].includes(agent.status) ? 'Ready · Living' : 'Status unbekannt';
     }
 
@@ -829,10 +852,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       buddha_chat: 'System-Agent · Chat: Persönlicher Assistent (Koordination & Aufgaben-Routing)',
       buddha_always_on: 'System-Agent · Always-On: Hintergrund-Wächter',
       buddha_connector: 'System-Agent · Connectoren: Telegram / WhatsApp / Signal (Koordination & Routing)',
-      buddha_talk: 'System-Agent · ELLMOS-Talk: Live-Funkgerät (Koordination & Sprache)',
+      buddha_talk: 'System-Agent · mile201 Talk: Live-Funkgerät (Koordination & Sprache)',
       interface_sensation: 'System-Agent · Sensation & Open-Compute (Hardwareschnittstelle)',
       interface_homecontrol: 'System-Agent · SmartHome / HomeControl (Hardwareschnittstelle)',
-      interface_robotics: 'System-Agent · ELLMOS Robotics (Hardwareschnittstelle)',
+      interface_robotics: 'System-Agent · mile201 Robotics (Hardwareschnittstelle)',
     };
 
     function isCanonicalSystemRole(agent) {
@@ -861,6 +884,17 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // the worker waits for, and the return shield of the task it holds. PB-5b: these go into the tile's error slot.
     function abortNodes(agent, source) {
       const nodes = [];
+      const currentActivity = source === 'worker' ? String(agent.current_activity || '') : '';
+      const providerFailure = window.BachProviderFailureSummary?.(agent, {
+        includeLabel: !currentActivity.includes('Ollama lieferte eine leere Antwort'),
+      });
+      if (providerFailure) {
+        const line = document.createElement('p');
+        line.className = 'provider-failure-diagnostic';
+        line.setAttribute('aria-label', 'Diagnose der Providerantwort');
+        line.textContent = providerFailure;
+        nodes.push(line);
+      }
       if (source !== 'worker') return nodes;
       const providerStatus = window.BachProviderRequestStatus?.(agent) || '';
       if (providerStatus) {
@@ -1028,7 +1062,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         extraNodes.push(coreElement('small', 'Zerlegung: ' + receipt.state +
           (receipt.state === 'confirmed' ? ' · ' + receipt.created_ids.map(id => '#' + id).join(', ') : '')));
       }
-      const tone = source === 'core' && agent.enabled === false ? 'idle' : tileTools.tileStatusTone(agent);
+      const workerSlot = agent.execution_kind === 'worker' || agent.id === 'buddha_always_on';
+      const startNotConfirmed = source === 'core' && ctx.statusLabel === 'Aktiviert · Start nicht bestätigt';
+      const tone = source === 'core' && (agent.enabled === false || startNotConfirmed)
+        ? 'idle' : tileTools.tileStatusTone(agent);
       const card = tileTools.createAgentTile(document, {
         kind, name: agent.name || agent.id,
         kindLabel: sysRole ? (SYSTEM_ROLE_DESCRIPTIONS[agent.id] || 'System-Agent (Hardwareschnittstelle)')
@@ -1412,7 +1449,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const talkActive = (talkOpModeEl?.value || 'ptt') !== 'off';
         const talkModel = (talkModelEl?.value || 'buddha-default').trim();
         const talkPersona = (talkPersonaEl?.value || 'buddha').trim();
-        const talkAgent = {id: 'buddha_talk', name: 'ELLMOS-Talk · Funkgerät', enabled: talkActive, status: talkActive ? 'ready' : 'paused'};
+        const talkAgent = {id: 'buddha_talk', name: 'mile201 Talk · Funkgerät', enabled: talkActive, status: talkActive ? 'ready' : 'paused'};
         const talkCard = renderAgentTile(talkAgent, 'talk', {
           statusLabel: talkActive ? 'Ready · Living' : 'Pausiert', tone: talkActive ? 'ok' : 'idle',
           modelLines: [talkActive ? `Modellbindung: ${talkModel} (${talkPersona})` : 'Keine Modellbindung · Schnittstelle inaktiv'],
@@ -1647,7 +1684,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         renderCoreAgents(data);
         feedback.textContent = enabled ? 'Start angefordert; Live-Status wird geprüft.' :
           'Agent pausiert. Laufende Arbeit wird beendet; Status neu prüfen.';
-      } catch (error) {feedback.textContent = 'Schalter nicht bestätigt: ' + error.message; await loadCoreSlots();}
+      } catch (error) {feedback.textContent = error.message; await loadCoreSlots();}
     }
 
     // ── OPENROUTER CATALOG ──
@@ -1688,6 +1725,12 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     // ── BACKGROUND WORKERS (EINSATZBEREIT vs. RUNNING) ──
     let workerQueueSnapshots = new Map();
     let workerQueueAvailable = false;
+    function refreshWorkerTaskInventory() {
+      const refresh = window.BachWorkerTaskInventory?.refresh;
+      if (typeof refresh === 'function') return refresh();
+      window.BachWorkerTaskInventoryPending = true;
+      return Promise.resolve(false);
+    }
 
     function renderWorkerSelectionPolicies() {
       if (!window.BachWorkerSelectionPolicy) return;
@@ -1820,6 +1863,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         applyAgentOverviewControls();
         restoreTileDetailsState(document);
         window.BachWorkerLeaseCountdown?.update(runningWorkers);
+        if (!taskPinPreparationAttempted) {
+          taskPinPreparationAttempted = true;
+          void prepareTaskPinFromQuery(workers);
+        }
       } catch (error) {
         if (epoch !== workerRefreshEpoch) return;
         summary.textContent = 'Workerstatus konnte nicht geladen werden.';
@@ -2005,31 +2052,111 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     }
 
     // ── LIVE-AKTIVITÄT & TIMELINE ──
+    const leaseEventTime = new Intl.DateTimeFormat('de-DE', {dateStyle:'short', timeStyle:'medium'});
+    const leaseEventMessages = {
+      device_required: 'Geräteanmeldung erforderlich.',
+      task_missing: 'Aufgabe nicht gefunden.',
+      source_missing: 'Lease-Quelle fehlt.',
+      unavailable: 'Lease-Quelle derzeit nicht verfügbar.',
+    };
+
+    function taskLeaseDetails(taskId) {
+      const details = coreElement('details', '', 'task-lease-events');
+      const summary = coreElement('summary', 'Lease-Verlauf');
+      summary.setAttribute('aria-label', 'Lease-Verlauf für Aufgabe #' + taskId);
+      const status = coreElement('p', '', 'text-muted');
+      status.setAttribute('role', 'status');
+      const events = document.createElement('ul');
+      events.hidden = true;
+      details.append(summary, status, events);
+      let loading = false;
+      details.addEventListener('toggle', async () => {
+        if (!details.open || loading) return;
+        loading = true;
+        events.hidden = true;
+        events.replaceChildren();
+        status.textContent = 'Lease-Verlauf wird geladen …';
+        const result = await window.BachLoadTaskLeaseEvents(taskId);
+        loading = false;
+        if (!details.isConnected) return;
+        if (result.state !== 'available') {
+          status.textContent = leaseEventMessages[result.state];
+        } else if (!result.events.length) {
+          status.textContent = 'Keine bestätigten Lease-Erwerbe für diese Aufgabe.';
+        } else {
+          status.textContent = result.hasMore ? 'Die 50 jüngsten Lease-Erwerbe' :
+            (result.events.length === 1 ? 'Ein Lease-Erwerb' : result.events.length + ' Lease-Erwerbe');
+          for (const event of result.events) {
+            const time = coreElement('time', leaseEventTime.format(new Date(event.occurredAt)));
+            time.dateTime = event.occurredAt;
+            const item = coreElement('li', 'Lease erworben · ');
+            item.append(time, ' · Aufgabenhistorie');
+            events.append(item);
+          }
+          events.hidden = false;
+        }
+      });
+      return details;
+    }
+
+    let activityRequest = 0;
     async function refreshActivity() {
       const tbody = document.getElementById('activity-tbody');
+      const request = ++activityRequest;
       try {
         const response = await fetch('/api/system/core-agents/timeline');
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
+        if (request !== activityRequest) return;
         if (data.schema !== 'bach.agent-timeline.v1' || !Array.isArray(data.events)) throw new Error('Timeline-Antwort ungültig');
         document.getElementById('activity-count').textContent = data.events.length + ' jüngste Ereignisse';
-        tbody.replaceChildren();
         if (!data.events.length) {
           const row = document.createElement('tr');
           const cell = coreElement('td', 'Noch keine Session- oder Task-Ereignisse.');
-          cell.colSpan = 5; row.append(cell); tbody.append(row);
+          cell.colSpan = 5; row.append(cell); tbody.replaceChildren(row);
+          return;
         }
-        for (const event of data.events) {
+        const keys = data.events.map(event => JSON.stringify(event));
+        const incoming = new Set(keys);
+        const previous = new Map();
+        for (const row of Array.from(tbody.rows)) {
+          if (!incoming.has(row.timelineKey) || previous.has(row.timelineKey)) row.remove();
+          else previous.set(row.timelineKey, row);
+        }
+        let next = tbody.firstElementChild;
+        for (const [index, event] of data.events.entries()) {
+          const key = keys[index];
+          const existing = previous.get(key);
+          if (existing) {
+            previous.delete(key);
+            if (existing !== next) tbody.insertBefore(existing, next);
+            next = existing.nextElementSibling;
+            continue;
+          }
           const row = document.createElement('tr');
+          row.timelineKey = key;
           const stamp = Date.parse(event.timestamp || '');
           const time = Number.isFinite(stamp) ? new Date(stamp).toLocaleString('de-DE') : 'Zeit unbekannt';
-          const description = event.task_id ? 'Task #' + event.task_id + ' · ' + (event.task_title || event.activity || event.event || '') :
-            (event.activity || event.event || 'Session') + (event.session_id ? ' · ' + event.session_id : '');
-          for (const value of [time, event.slot_id || event.source || 'System', description,
-            event.model_id || event.backend_id || '—', event.status || 'unknown']) row.append(coreElement('td', value));
-          tbody.append(row);
+            const view = window.BachTaskTimelineView?.(event);
+            const descriptionCell = document.createElement('td');
+            if (view?.href) {
+              const link = document.createElement('a');
+              link.href = view.href;
+              link.textContent = view.description;
+              descriptionCell.append(link);
+              if (view.taskId <= 2_147_483_647) descriptionCell.append(taskLeaseDetails(view.taskId));
+            } else {
+              descriptionCell.textContent = view?.description || (event.status === 'error'
+                ? 'Workerfehler · Grund nicht klassifiziert'
+                : (event.activity || event.event || 'Session') + (event.session_id ? ' · ' + event.session_id : ''));
+            }
+            row.append(coreElement('td', time), coreElement('td', event.slot_id || event.source || 'System'),
+              descriptionCell, coreElement('td', event.model_id || event.backend_id || '—'),
+              coreElement('td', event.status || 'unknown'));
+          tbody.insertBefore(row, next);
         }
       } catch (_error) {
+        if (request !== activityRequest) return;
         const row = document.createElement('tr');
         const cell = coreElement('td', 'Timeline derzeit nicht verfügbar.');
         cell.colSpan = 5; row.append(cell); tbody.replaceChildren(row);
@@ -2080,7 +2207,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
         const roleSelect = document.getElementById('worker-blueprint-role');
         roleSelect.replaceChildren(...data.expert_roles.map(item => new Option(item.label, item.id)));
         roleSelect.disabled = false;
-        document.getElementById('worker-blueprint-name').value = data.name || 'BACH Hintergrundworker';
+        document.getElementById('worker-blueprint-name').value = data.name || 'mile201 Hintergrundworker';
         document.getElementById('worker-blueprint-turns').value = data.defaults.max_tool_rounds ?? 25;
         document.getElementById('worker-blueprint-mode').value = data.defaults.mode === 'safe' ? 'safe' : 'full';
         document.getElementById('worker-blueprint-think').value = data.defaults.think === true ? 'true' : 'false';
@@ -2240,6 +2367,60 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       }
     }
 
+    async function prepareTaskPinFromQuery(workers) {
+      const params = new URLSearchParams(location.search);
+      if (params.get('prepare') !== 'task') return;
+      const taskText = params.get('task') || '';
+      const workerId = params.get('worker') || '';
+      const taskId = window.BachParseTaskId(taskText);
+      const feedback = document.getElementById('worker-action-feedback');
+      const report = message => { if (feedback) feedback.textContent = message; };
+      if (taskId === null || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(workerId)) {
+        report('Task-Vorbereitung nicht verfügbar: ungültige Task- oder Worker-ID.');
+        return;
+      }
+      const worker = workers.find(item => item && item.id === workerId && item.system !== true);
+      if (!worker) { report('Task-Vorbereitung nicht verfügbar: Workerprofil wurde nicht bestätigt.'); return; }
+      const state = workerReadiness(worker);
+      if (!state.canEdit || !['idle', 'paused', 'completed', 'error'].includes(worker.status)) {
+        report('Task-Vorbereitung blockiert: Workerprofil ist nicht in einem editierbaren Zustand.'); return;
+      }
+      try {
+        const eligibility = await window.BachInspectTaskContinuation(taskId, workerId);
+        if (eligibility.state !== 'ready_for_native_worker_claim') {
+          const reasons = {
+            task_not_pending:'Task ist nicht mehr offen.', dependency_blocked:'Task hat noch offene Abhängigkeiten.',
+            assigned_to_another_worker:'Task ist einem anderen Worker zugeordnet.', lease_held:'Task-Lease ist belegt.',
+            task_or_lease_unavailable:'Aktueller Task- oder Lease-Readback fehlt.',
+          };
+          report('Task-Vorbereitung blockiert: ' + (reasons[eligibility.reason] || 'Eligibility konnte nicht bestätigt werden.'));
+          return;
+        }
+        const configResponse = await fetch(`/api/system/workers/${encodeURIComponent(workerId)}/configuration`, {cache:'no-store', redirect:'error'});
+        const configData = await configResponse.json();
+        if (!configResponse.ok || configData.ok !== true || !configData.configuration
+            || typeof configData.configuration_version !== 'string') throw new Error('Workerkonfiguration nicht bestätigt');
+        if (configData.persistent_opt_in === true) {
+          report('Task-Vorbereitung blockiert: Dieses Profil hat eine persistente Opt-in-Bindung.');
+          return;
+        }
+        if (configData.persistent_opt_in !== false) throw new Error('Dauerfreigabezustand fehlt');
+        await editWorkerConfiguration(workerId);
+        if (!editingWorker || editingWorker.id !== workerId || editingWorker.version !== configData.configuration_version) {
+          report('Task-Vorbereitung abgebrochen: Workerprofil wurde zwischenzeitlich geändert.');
+          return;
+        }
+        const taskInput = document.getElementById('worker-blueprint-task-id');
+        if (!taskInput) { report('Task-Vorbereitung nicht verfügbar: Task-ID-Feld fehlt.'); return; }
+        taskInput.value = String(taskId);
+        document.getElementById('worker-blueprint-model-status').textContent =
+          `Task #${taskId} ist aktuell offen und ohne Lease beobachtet (Version ${eligibility.taskVersion.slice(0, 12)}…).`;
+        report(`Task #${taskId} wurde im Formular für ${workerId} vorbefüllt. Speichern nutzt die Konfigurationsversion; Start bleibt ein eigener Schritt. Die native Auswahl kann die Task beim tatsächlichen Claim erneut ablehnen.`);
+      } catch {
+        report('Task-Vorbereitung nicht verfügbar: frischer Worker- oder Task-Readback ist fehlgeschlagen.');
+      }
+    }
+
     function updateWorkerPauseFields() {
       const disabled = document.getElementById('worker-blueprint-pause-basis').value === 'none';
       for (const suffix of ['pause-after', 'pause-minutes']) {
@@ -2307,6 +2488,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       await Promise.all([
 
         loadClusterCockpit(),
+        refreshWorkerTaskInventory(),
         loadBackgroundWorkers(),
         loadTeamsBeseelen(),
         loadStaffelnBeseelen(),
