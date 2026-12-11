@@ -14,9 +14,9 @@ test('PB-25 Punkt (1): Skills-Bibliothek bereinigt - keine "BACH vanilla" Dummie
   assert.equal(skillsAstro.includes('BACH vanilla'), false);
   assert.equal(helpAstro.includes('BACH vanilla'), false);
 
-  // Ehrliche Meldung bei leerer/offline Quelle
-  assert.match(capabilityBoardUiMjs, /Skill-Bibliothek nicht geladen \(\/api\/capabilities bzw\. \/api\/skills offline\)/);
-  assert.match(capabilityBoardUiMjs, /Keine Skills verfügbar\. Die Skill-Bibliothek \(\/api\/capabilities bzw\. \/api\/skills\) ist offline/);
+  assert.match(capabilityBoardUiMjs, /Skill-Bibliothek konnte nicht geladen werden\./);
+  assert.match(capabilityBoardUiMjs, /Die Skill-Bibliothek enthält keine Einträge\./);
+  assert.match(capabilityBoardUiMjs, /Bestand unbekannt/);
 });
 
 test('Skills verwenden die vom Katalog gemeldete Herkunft', () => {

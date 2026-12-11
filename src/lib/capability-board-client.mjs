@@ -31,6 +31,14 @@ export async function requestJson(url, options = {}, fetcher = globalThis.fetch)
   return data;
 }
 
+export function parseSkillInventory(data) {
+  if (data?.schema !== 'bach.skill-library.v1' || !Array.isArray(data.skills)
+      || data.skills.some(skill => typeof skill?.id !== 'string' || !SKILL_ID.test(skill.id))) {
+    throw new Error('Die Antwort enthält keine gültige Skill-Bibliothek.');
+  }
+  return data.skills;
+}
+
 // Fehleranzeige für Inventare: 401, 403, 503 und sonstige Statuscodes bleiben unterscheidbar.
 export function describeSourceError(error) {
   const status = Number.isInteger(error?.status) ? error.status : null;

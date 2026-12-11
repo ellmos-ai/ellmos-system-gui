@@ -253,8 +253,8 @@
     "src/lib/agent-history.mjs": "959884f2e66b5d4a230aef12805cb4e62f94c311d323cf6197959047f7710389",
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
-    "src/lib/capability-board-client.mjs": "7a80423bc472ade80f05065c57ef9b732493b40cd2900f0705b2c3af8f72d831",
-    "src/lib/capability-board-ui.mjs": "805086b08e5b1376ffc7add78b1106481b24df4f64e99c48dc6a7ad3436f234e",
+    "src/lib/capability-board-client.mjs": "40c87c24dee808f38e0126d9f009cb23d0b095d004dea4148b46c6602e110c2b",
+    "src/lib/capability-board-ui.mjs": "7fa035700af2551c7085b01468c1e74044331843709c9aba4749286823d9f593",
     "src/lib/consumer-api-auth.mjs": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
     "src/lib/domain-pins.mjs": "e6c4fd1700f0cfc0995c17c0ec3cb66d3ac12f7457eff13b96421d314999a813",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -428,7 +428,7 @@
     "tests/ocean-module-list.browser.test.mjs": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
-    "tests/pb25-items-1-4-10-12.test.mjs": "a89038ee55cf8af795fbab426620200fe3126e88120c913f94e45b04fdcf89ae",
+    "tests/pb25-items-1-4-10-12.test.mjs": "0be24e02d67c5922e79b3a00e140c995d9141a808ae9db66e432b0db413cd2eb",
     "tests/agent-roles-tab.browser.test.mjs": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
@@ -1781,6 +1781,33 @@
           "path": "tests/pb25-items-1-4-10-12.test.mjs",
           "previous_sha256": "389a2c63a77d95675daf2de1ddf5d32e86ec2dcc5c83ade80e593e9a0038b9c3",
           "sha256": "a89038ee55cf8af795fbab426620200fe3126e88120c913f94e45b04fdcf89ae"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Validate the native Skills inventory and distinguish a confirmed empty list from a read failure",
+      "source_base_commit": "5ea8df2d32947f69821acb56e5012620ad8c6cfa",
+      "files": [
+        {
+          "path": "src/lib/capability-board-client.mjs",
+          "previous_sha256": "7a80423bc472ade80f05065c57ef9b732493b40cd2900f0705b2c3af8f72d831",
+          "sha256": "40c87c24dee808f38e0126d9f009cb23d0b095d004dea4148b46c6602e110c2b"
+        },
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "805086b08e5b1376ffc7add78b1106481b24df4f64e99c48dc6a7ad3436f234e",
+          "sha256": "7fa035700af2551c7085b01468c1e74044331843709c9aba4749286823d9f593"
+        },
+        {
+          "path": "tests/capability-board-errors.test.mjs",
+          "previous_sha256": "ecabfbba773fbaea7ef58408e931976d149ef5dd837a996529940402d3423548",
+          "sha256": "965640f91af33f06dc8da2c660bc507769fbcb60a4251ad353c362f9708213a5"
+        },
+        {
+          "path": "tests/pb25-items-1-4-10-12.test.mjs",
+          "previous_sha256": "a89038ee55cf8af795fbab426620200fe3126e88120c913f94e45b04fdcf89ae",
+          "sha256": "0be24e02d67c5922e79b3a00e140c995d9141a808ae9db66e432b0db413cd2eb"
         }
       ]
     }

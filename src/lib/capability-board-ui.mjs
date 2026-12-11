@@ -1,4 +1,4 @@
-import {INVENTORIES, SKILL_ID, loadSkill, saveSkill, requestJson, confirmSkillReplacement, describeSourceError} from './capability-board-client.mjs';
+import {INVENTORIES, SKILL_ID, loadSkill, saveSkill, requestJson, parseSkillInventory, confirmSkillReplacement, describeSourceError} from './capability-board-client.mjs';
 import {createSymbol,mountSymbolPicker,withSkillSymbol} from './ticket-symbol.mjs';
 
 import {catalogMatches, publicationLabel, safePublicationUrl} from './software-catalog.mjs';
@@ -72,8 +72,14 @@ if (board) {
   const badge = text => node('span', text, 'badge');
   const flag = value => value === true ? 'Aktivierung eingestellt' : value === false ? 'Deaktivierung eingestellt' : 'Aktivierung nicht erfasst';
   let items = [], inventoryGeneration = 0, fetchedAt = new Date();
+  let skillsLoaded = false;
 
   function renderItems() {
+    if (kind === 'skills' && !skillsLoaded) {
+      byId('board-items').replaceChildren();
+      byId('board-count').textContent = 'Bestand unbekannt';
+      return;
+    }
     const query = byId('board-search').value.trim().toLocaleLowerCase('de');
     const category = byId('board-category')?.value || '';
     const langFilter = byId('board-lang-filter')?.value || 'grouped';
@@ -178,7 +184,7 @@ if (board) {
     }
     if (!visible.length) {
       const emptyMsg = kind === 'skills'
-        ? (query || category ? 'Keine passenden Einträge.' : 'Keine Skills verfügbar. Die Skill-Bibliothek (/api/capabilities bzw. /api/skills) ist offline oder liefert keine Einträge. (Keine Dummy-Skills)')
+        ? (listItems.length ? 'Keine passenden Einträge.' : 'Die Skill-Bibliothek enthält keine Einträge.')
         : (query || category ? 'Keine passenden Einträge.' : 'In den erreichbaren Quellen sind keine Einträge vorhanden.');
       byId('board-items').append(node('p', emptyMsg));
     }
@@ -211,13 +217,12 @@ if (board) {
       if (!catalogMatches(kind, data)) throw new Error(kind === 'plugins'
         ? 'Die Antwort ist kein Plugin-Inventar (erwartet: Schema bach.capability-inventory.v1, Art plugins).'
         : 'Der Anwendungskatalog und die mile201-Quellen sind noch nicht getrennt angebunden.');
-      const rows = kind === 'skills'
-        ? (Array.isArray(data?.skills) ? data.skills : Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [])
-        : data.items;
+      const rows = kind === 'skills' ? parseSkillInventory(data) : data.items;
       if (!Array.isArray(rows)) throw new Error('Die Quelle liefert keinen Eintragskatalog.');
       items = rows;
       fetchedAt = new Date();
       if (kind === 'skills') {
+        skillsLoaded = true;
         const select = byId('board-category'), previous = select.value;
         select.replaceChildren(new Option('Alle Kategorien', ''));
         for (const category of [...new Set(items.map(item => item.category).filter(Boolean))].sort()) select.add(new Option(category, category));
@@ -242,9 +247,10 @@ if (board) {
       focusRequestedComponent();
     } catch (error) {
       if (generation !== inventoryGeneration) return;
+      if (kind === 'skills') skillsLoaded = false;
       items = []; renderItems();
       const statusPrefix = kind === 'skills'
-        ? 'Skill-Bibliothek nicht geladen (/api/capabilities bzw. /api/skills offline): '
+        ? 'Skill-Bibliothek konnte nicht geladen werden. '
         : 'Quelle nicht geladen: ';
       byId('board-status').textContent = statusPrefix + describeSourceError(error);
     } finally { if (generation === inventoryGeneration) byId('board-refresh').disabled = false; }
