@@ -45,18 +45,24 @@ async function post(url, body, signal) {
   return data ?? {};
 }
 
-export async function sendChatMessage(prompt, chatId, {signal, agentId, onReadiness} = {}) {
+export async function loadChatReadiness(chatId, {signal, agentId, model} = {}) {
+  const params = new URLSearchParams({chat_id: chatId});
+  if (agentId !== undefined) params.set('agent_id', String(agentId));
+  if (model !== undefined) params.set('model', model);
+  const response = await fetch('/api/chat-control/readiness?' + params, {signal});
+  return response.ok ? response.json() : null;
+}
+
+export async function sendChatMessage(prompt, chatId, {signal, agentId, model, onReadiness} = {}) {
   const profile = /^agent:([1-9][0-9]*):/.exec(chatId);
   const boundAgentId = agentId ?? (profile ? Number(profile[1]) : undefined);
   const body = {prompt, chat_id: chatId};
   if (boundAgentId !== undefined) body.agent_id = boundAgentId;
+  if (model !== undefined) body.model = model;
   if (typeof onReadiness === 'function') {
-    const params = new URLSearchParams({chat_id: chatId});
-    if (boundAgentId !== undefined) params.set('agent_id', String(boundAgentId));
     try {
-      const response = await fetch('/api/chat-control/readiness?' + params, {signal});
-      const readiness = await response.json();
-      if (response.ok && readiness && typeof readiness === 'object') onReadiness(readiness);
+      const readiness = await loadChatReadiness(chatId, {signal, agentId: boundAgentId, model});
+      if (readiness && typeof readiness === 'object') onReadiness(readiness);
     } catch { /* The optional observation never replaces the authoritative POST gate. */ }
   }
   const data = await post('/api/chat-control/chat', body, signal);

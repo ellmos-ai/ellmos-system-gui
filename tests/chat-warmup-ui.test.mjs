@@ -49,7 +49,7 @@ function pageHarness({fail = false, changeDraft = false} = {}) {
   const input = {value: 'Mein Auftrag', disabled: false, addEventListener() {}};
   const state = {chatId: 'slot:buddha_chat:' + 'b'.repeat(32), slot: 'buddha_chat'};
   const scope = {
-    state, input, sendBtn: {disabled: false}, log: {querySelector() {}},
+    state, input, sessionRead: null, sendBtn: {disabled: false}, log: {querySelector() {}, contains() {return true;}},
     form: {addEventListener(event, fn) {handlers[event] = fn;}},
     setStatus: text => statuses.push(text), refreshList() {},
     node: () => ({addEventListener() {}}),

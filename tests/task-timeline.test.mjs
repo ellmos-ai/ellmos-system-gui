@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {taskTimelineView} from '../src/lib/task-timeline.mjs';
+import {loadTaskLeaseEvents, taskTimelineView} from '../src/lib/task-timeline.mjs';
 
 test('canonical task events lead to the read-only Running detail view', () => {
   assert.deepEqual(taskTimelineView({task_id:17, task_title:'Wartung', status:'review'}), {
@@ -34,5 +34,59 @@ test('legacy errors without task IDs remain readable and never gain a synthetic 
 test('malformed task IDs do not become links', () => {
   for (const task_id of [0, -1, '17', 1.5, Number.MAX_SAFE_INTEGER + 1]) {
     assert.equal(taskTimelineView({task_id, status:'review'}).href, null);
+  }
+});
+
+const leaseEvent = {
+  id: 21, task_id: 17, action: 'lease_acquire', occurred_at: '2026-12-10T12:15:40.123456Z',
+  source: 'task_history',
+};
+const leaseResponse = events => ({schema:'bach.task-lease-events.v1', task_id:17, events, has_more:false});
+
+test('lease read uses one fixed task path and projects only the public fields', async () => {
+  const result = await loadTaskLeaseEvents(17, async (url, options) => {
+    assert.equal(url, '/api/tasks/17/lease-events');
+    assert.deepEqual(options, {cache:'no-store'});
+    return Response.json(leaseResponse([{...leaseEvent, raw_audit:'must stay out of the view'}]));
+  });
+  assert.deepEqual(result, {state:'available', events:[{id:21, occurredAt:leaseEvent.occurred_at}], hasMore:false});
+});
+
+test('lease read distinguishes empty, missing task, missing source and unavailable', async () => {
+  assert.deepEqual(await loadTaskLeaseEvents(17, async () => Response.json(leaseResponse([]))),
+    {state:'available', events:[], hasMore:false});
+  for (const [status, payload, state] of [
+    [404, {detail:'task_not_found'}, 'task_missing'],
+    [404, {detail:'Not Found'}, 'source_missing'],
+    [401, {}, 'device_required'],
+    [403, {}, 'device_required'],
+    [503, {}, 'unavailable'],
+    [200, leaseResponse([{...leaseEvent, task_id:18}]), 'unavailable'],
+    [200, leaseResponse([{...leaseEvent, source:'arbitrary'}]), 'unavailable'],
+    [200, leaseResponse([{...leaseEvent, occurred_at:'not a date'}]), 'unavailable'],
+  ]) {
+    assert.deepEqual(await loadTaskLeaseEvents(17, async () => Response.json(payload, {status})), {state});
+  }
+  assert.deepEqual(await loadTaskLeaseEvents(17, async () => { throw new Error('offline'); }), {state:'unavailable'});
+  assert.deepEqual(await loadTaskLeaseEvents(2_147_483_648, () => assert.fail('Out-of-range task fetched')),
+    {state:'task_missing'});
+});
+
+test('only a missing Ocean route resolves through the BACH origin for the same task', async () => {
+  const requested = [];
+  const result = await loadTaskLeaseEvents(17, async url => {
+    requested.push(url);
+    if (requested.length === 1) return Response.json({detail:'Not Found'}, {status:404});
+    return Response.json(leaseResponse([leaseEvent]));
+  });
+  assert.deepEqual(requested, ['/api/tasks/17/lease-events', '/api/agent-history/tasks/17/lease-events']);
+  assert.equal(result.state, 'available');
+  for (const [status, payload] of [[401, {}], [403, {}], [404, {detail:'task_not_found'}], [503, {}]]) {
+    let requests = 0;
+    await loadTaskLeaseEvents(17, async () => {
+      requests++;
+      return Response.json(payload, {status});
+    });
+    assert.equal(requests, 1);
   }
 });

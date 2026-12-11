@@ -220,6 +220,10 @@ body {
     .nav-item { flex-shrink: 0; }
 }
 
+@media (max-width: 380px) {
+    .main-header .header-right { flex-wrap: wrap; }
+}
+
 /* ── Dropdown Navigation ── */
 
 .nav-dropdown {

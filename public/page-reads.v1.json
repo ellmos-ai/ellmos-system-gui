@@ -133,7 +133,21 @@
     "method": "GET",
     "path": "/api/chat-control/readiness",
     "required": false,
-    "query": "chat_id,agent_id"
+    "query": "chat_id,agent_id,model"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
    }
   ],
   "/connectors": [],
@@ -1414,6 +1428,20 @@
     "method": "GET",
     "path": "/api/system/core-agents/timeline",
     "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
    },
    {
     "method": "GET",
