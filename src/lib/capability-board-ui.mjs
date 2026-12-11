@@ -21,13 +21,35 @@ export function filterMcpStandardItems(items, requestedComponentId = '') {
   return items.filter(item => !isLegacyBachMcp(item) || item?.id === requestedComponentId);
 }
 
+const SKILL_SOURCE_LABELS = new Map([
+  ['factory', 'Skill-Katalog'],
+  ['local_override', 'Lokale Skill-Fassung'],
+  ['ocean_workspace', 'mile201-Arbeitsbereich'],
+]);
+
+const LEGACY_SKILL_SOURCE_LABELS = new Map([
+  ['bach', 'mile200'],
+  ['bach-core', 'mile200'],
+  ['ocean', 'mile201 .SKILLS'],
+]);
+const LEGACY_CATALOG_SOURCE = /^(?:studio|mac[ -]studio(?:\/skills)?)$/;
+const SHARED_SKILLS_PATH = /(?:^|\/)onedrive\/\.topics\/\.ai\/\.skills(?:\/|$)/i;
+
 export function formatSkillOrigin(item) {
-  const raw = String(item?.origin || item?.source_system || item?.system || item?.source || item?.path || '').toLowerCase();
-  if (raw.includes('mac') || raw.includes('studio')) return 'Mac Studio';
-  if (raw.includes('bach')) return 'mile200';
-  if (raw.includes('ocean') || raw.includes('.skills') || raw.includes('topics')) return 'mile201 .SKILLS';
-  if (item?.origin) return String(item.origin);
-  return 'mile201 .SKILLS';
+  const reported = SKILL_SOURCE_LABELS.get(item?.source_kind);
+  if (reported) return reported;
+
+  for (const value of [item?.origin, item?.source_system, item?.system, item?.source]) {
+    if (typeof value !== 'string') continue;
+    const source = value.trim().toLowerCase();
+    const label = LEGACY_SKILL_SOURCE_LABELS.get(source);
+    if (label) return label;
+    if (LEGACY_CATALOG_SOURCE.test(source)) return 'Skill-Katalog';
+  }
+
+  const path = typeof item?.path === 'string' ? item.path.replaceAll('\\', '/').trim() : '';
+  if (!path.split('/').includes('..') && SHARED_SKILLS_PATH.test(path)) return 'mile201 .SKILLS';
+  return 'Herkunft unbekannt';
 }
 
 const board = typeof document !== 'undefined' ? document.getElementById('capability-board') : null;

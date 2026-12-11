@@ -254,7 +254,7 @@
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
     "src/lib/capability-board-client.mjs": "7a80423bc472ade80f05065c57ef9b732493b40cd2900f0705b2c3af8f72d831",
-    "src/lib/capability-board-ui.mjs": "a126ca0e80827bd27a1d9ea2708bdce8fee9348eecc703ec22bf5d2a5e4ede25",
+    "src/lib/capability-board-ui.mjs": "805086b08e5b1376ffc7add78b1106481b24df4f64e99c48dc6a7ad3436f234e",
     "src/lib/consumer-api-auth.mjs": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
     "src/lib/domain-pins.mjs": "e6c4fd1700f0cfc0995c17c0ec3cb66d3ac12f7457eff13b96421d314999a813",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -428,7 +428,7 @@
     "tests/ocean-module-list.browser.test.mjs": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
-    "tests/pb25-items-1-4-10-12.test.mjs": "389a2c63a77d95675daf2de1ddf5d32e86ec2dcc5c83ade80e593e9a0038b9c3",
+    "tests/pb25-items-1-4-10-12.test.mjs": "a89038ee55cf8af795fbab426620200fe3126e88120c913f94e45b04fdcf89ae",
     "tests/agent-roles-tab.browser.test.mjs": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
@@ -1762,6 +1762,23 @@
           "path": "src-tauri/tauri.conf.json",
           "previous_sha256": "94c760a5af6b1e5d82b6e7453478e76ea0160c284e6c4b8cf0977300572e51eb",
           "sha256": "7d08dab4a62ff6864fd494e1be966e2ae35e11b4b62c221c2d6db45724ab52cd"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Use observed skill catalog provenance and retain bounded source aliases",
+      "source_base_commit": "e4a8b0e36ff9b48ccff7ebb276f1dc5edea9000f",
+      "files": [
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "a126ca0e80827bd27a1d9ea2708bdce8fee9348eecc703ec22bf5d2a5e4ede25",
+          "sha256": "805086b08e5b1376ffc7add78b1106481b24df4f64e99c48dc6a7ad3436f234e"
+        },
+        {
+          "path": "tests/pb25-items-1-4-10-12.test.mjs",
+          "previous_sha256": "389a2c63a77d95675daf2de1ddf5d32e86ec2dcc5c83ade80e593e9a0038b9c3",
+          "sha256": "a89038ee55cf8af795fbab426620200fe3126e88120c913f94e45b04fdcf89ae"
         }
       ]
     }
