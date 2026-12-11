@@ -1,6 +1,8 @@
 // Read-only governance views (#2014). Every field name comes from the BACH handlers
 // (unified_api.py:1044-1128, governance_registry.py:18-28, policy_registry_adapter.py:68-115).
 // Missing values stay null so the page can print "unbekannt"; nothing is simulated.
+import {capabilityProvider, nativeGuiFacts} from './gui-capabilities.mjs';
+
 export const TABS = ['status', 'locks', 'decisions', 'policies', 'registry', 'effective'];
 export const KINDS = ['policy', 'rule', 'decision', 'evidence', 'decision-candidate'];
 export const LIMITS = {scope: 256, consumer: 256, query: 512};
@@ -225,11 +227,16 @@ export function nextTabIndex(key, index, length) {
 
 // Kit file identity and provider runtime are independent observations.
 export function parseCapabilities(body) {
-  if (!isObject(body) || body.schema !== 'ellmos.gui.capabilities.v1' ||
-      !isObject(body.kit) || !isObject(body.modules)) fail('/capabilities');
+  const provider = capabilityProvider(body);
+  if (!provider || !isObject(body.kit) || !isObject(body.modules)) fail('/capabilities');
   const policy = body.modules['policy-registry'];
   if (policy !== undefined && !isObject(policy)) fail('policy-registry capability');
-  return {raw:body, observedAt:text(body.observed_at), kit:body.kit, policy:policy ?? null};
+  const nativePolicyReadDeclared = provider === 'mile201' && Array.isArray(body.endpoints)
+    ? body.endpoints.some(endpoint => endpoint?.method === 'GET'
+      && endpoint.path === '/api/governance/policy-registry' && endpoint.available === true)
+    : null;
+  return {raw:body, observedAt:text(body.observed_at), kit:body.kit, policy:policy ?? null,
+    nativeFacts:nativeGuiFacts(body), nativePolicyReadDeclared};
 }
 
 // GET /api/governance/hooks (governance_registry.py, hooks_and_guards): real existence check of the guard files.

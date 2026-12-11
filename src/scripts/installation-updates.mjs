@@ -8,6 +8,7 @@ import {
   normalizeInventory,
   stateLabel,
 } from '../lib/installation-updates-model.mjs';
+import {capabilityProvider, nativeGuiFacts} from '../lib/gui-capabilities.mjs';
 
 const root = document.querySelector('[data-installation-updates]');
 if (root) {
@@ -172,7 +173,8 @@ if (root) {
   }
 
   function setLifecycle(capabilities) {
-    onboardingAvailable = hasAdvertisedReadRoute(capabilities, '/api/installer/onboarding/preview');
+    const previewCapabilities = capabilityProvider(capabilities) === 'bach' ? capabilities : null;
+    onboardingAvailable = hasAdvertisedReadRoute(previewCapabilities, '/api/installer/onboarding/preview');
     onboardingControls.disabled = !onboardingAvailable || onboardingLoading;
     if (!onboardingAvailable) {
       onboardingStages.replaceChildren();
@@ -180,7 +182,7 @@ if (root) {
     } else if (!onboardingLoading) {
       setText(onboardingStatus, 'Wähle eine Edition und die Stufen für die Vorschau.');
     }
-    previewAvailable = hasAdvertisedReadRoute(capabilities, '/api/installer/profiles/{profile_id}/preview');
+    previewAvailable = hasAdvertisedReadRoute(previewCapabilities, '/api/installer/profiles/{profile_id}/preview');
     profileInput.disabled = !previewAvailable || previewInFlight;
     previewButton.disabled = !previewAvailable || previewInFlight;
     if (!previewInFlight) {
@@ -326,7 +328,8 @@ if (root) {
       setText(elements.observedAt, formatObservedAt(capabilities?.observed_at));
       setLifecycle(capabilities);
       const backendMode = typeof backend?.mode === 'string' ? safeText(backend.mode, 'unbekannt') : 'unbekannt';
-      setText(elements.backendDetail, `Verbindung: ${backendMode}`);
+      const backendFacts = nativeGuiFacts(capabilities, {includeSourceCommit: false}).map(([label, value]) => `${label}: ${value}`);
+      setText(elements.backendDetail, [`Verbindung: ${backendMode}`, ...backendFacts].join(' · '));
       viewSources = await Promise.all(INVENTORY_SOURCES.map((source) => loadSource(source, capabilities)));
       const loaded = viewSources.filter((source) => source.loaded).length;
       const records = viewSources.reduce((sum, source) => sum + source.items.length, 0);
