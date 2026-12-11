@@ -89,7 +89,7 @@ export async function refreshMaintenanceStatus(doc = document, fetcher = globalT
   if (memConfirmed) {
     okCount += 1;
     setText(doc, 'maint-db-detail', memParts.join(' · '));
-    setBadge(doc, 'maint-db-badge', 'bach.db erreichbar', 'ok');
+    setBadge(doc, 'maint-db-badge', 'Gedächtnisquelle erreichbar', 'ok');
   } else if (memData && (memAvail === 'unavailable' || memData.error)) {
     const reason = memData.error || memAvail || 'unbekannt';
     setBadge(doc, 'maint-db-badge', 'Nicht verfügbar', 'err');

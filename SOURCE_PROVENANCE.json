@@ -303,11 +303,11 @@
     "src/pages/inbox.astro": "bbf7ea46658020ff9c3a876a7d5cef373f5f74e602de6c05b35900047bb76d06",
     "src/pages/index.astro": "b407bfcb253059d48199dc61c7a093193f57fd5f787c7e2470eb91914d22352c",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
-    "src/pages/life.astro": "af3a9247f0102fb5578d4f561c320e36ad733e3f85bfd305de701f7641612e22",
-    "src/pages/maintenance.astro": "def361593caa729dc4d4e279c3b29af44f08b7ac98b6ed85f32e0bd3a781c8c5",
-    "src/pages/memory.astro": "e9e1c137cc9caabec2d78f20b690a95063dcaf16c5a4e6389a565b9822be7fab",
+    "src/pages/life.astro": "d4b54f07d456e0a181e1256a44f93eac8f79ae501e437c99d0befeb306c3d78e",
+    "src/pages/maintenance.astro": "e0ce6259b9a295afccb903dd67d13f18d4911fbd5ca09b2b375e03d5389ea09b",
+    "src/pages/memory.astro": "6ebbef6e70dd714351ab636055af590c541d945090622ff1e5a703bcce2fc042",
     "src/pages/modules.astro": "07474ec4f13448a8bcaceff051aed6d6537ffeecbd21eb227b4237078d5d1f2c",
-    "src/pages/notizen.astro": "55f9b57e345d574794d67a458184128d6f675dfbe4b212b1d2770d4ff4cd7865",
+    "src/pages/notizen.astro": "10fd6fc915b2d73daf43b37a57f7bbc29bc2b7c6989f5d6f0399204650843b5c",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "a343379822ade53f435860927dba3ce5bcf83ee8a32750bf627363af5dd66174",
@@ -421,7 +421,7 @@
     "src/lib/ui-icons.mjs": "0c4c6e8d95c6aa2fe810b5404603c0f83afbc0ea6639e982f186163de64a41f7",
     "tests/capability-board-mcp-list.browser.test.mjs": "cc62ff2cc1e56196e1c811a155f95eb639dea7bd8f89d6631b80ad845b694f18",
     "tests/capability-board-mcp-list.test.mjs": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
-    "tests/gui-nav-memory-domains-maintenance.test.mjs": "a7067fd4fc8a9fd4a8fd9ee5859f82a38d298eb1570b18375bd907545995335a",
+    "tests/gui-nav-memory-domains-maintenance.test.mjs": "8510069c2b54718c1df315d5139dbf25780e0fb8b361ea369fb9062e121b1140",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "7c82fe5187991f4ec13473c40ad608e4fa814c991ddeae83d005f72044f21624",
     "tests/memory-map-default.test.mjs": "99462ecf5e51621cece5cec84616eaed303e36ec86575936a460d3b53aabc054",
@@ -8514,6 +8514,53 @@
           "path": "tests/ocean-system.test.mjs",
           "previous_sha256": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
           "sha256": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Use mile201 export names and backend-neutral storage labels in Life, Maintenance, Memory, and Notes.",
+      "source_base_commit": "e4a8b0e36ff9b48ccff7ebb276f1dc5edea9000f",
+      "files": [
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "af3a9247f0102fb5578d4f561c320e36ad733e3f85bfd305de701f7641612e22",
+          "sha256": "d4b54f07d456e0a181e1256a44f93eac8f79ae501e437c99d0befeb306c3d78e"
+        },
+        {
+          "path": "src/pages/maintenance.astro",
+          "previous_sha256": "def361593caa729dc4d4e279c3b29af44f08b7ac98b6ed85f32e0bd3a781c8c5",
+          "sha256": "e0ce6259b9a295afccb903dd67d13f18d4911fbd5ca09b2b375e03d5389ea09b"
+        },
+        {
+          "path": "src/pages/memory.astro",
+          "previous_sha256": "e9e1c137cc9caabec2d78f20b690a95063dcaf16c5a4e6389a565b9822be7fab",
+          "sha256": "6ebbef6e70dd714351ab636055af590c541d945090622ff1e5a703bcce2fc042"
+        },
+        {
+          "path": "src/pages/notizen.astro",
+          "previous_sha256": "55f9b57e345d574794d67a458184128d6f675dfbe4b212b1d2770d4ff4cd7865",
+          "sha256": "10fd6fc915b2d73daf43b37a57f7bbc29bc2b7c6989f5d6f0399204650843b5c"
+        },
+        {
+          "path": "src/scripts/maintenance-page.mjs",
+          "previous_sha256": "ad95fb6986a9c3562792315215376632c65e415db2dddba744eb7f8cb4188307",
+          "sha256": "0d041c185680ecd770a1e6c71840fcaa0b3b67c4cd5c972cb95e5434ed2550ef"
+        },
+        {
+          "path": "tests/gui-nav-memory-domains-maintenance.test.mjs",
+          "previous_sha256": "a7067fd4fc8a9fd4a8fd9ee5859f82a38d298eb1570b18375bd907545995335a",
+          "sha256": "8510069c2b54718c1df315d5139dbf25780e0fb8b361ea369fb9062e121b1140"
+        },
+        {
+          "path": "tests/life-agenda-calendar.test.mjs",
+          "previous_sha256": "f73e6c73e31de32252184a1af74cc11b174fa9332e404577b2ce9831ed8fab9e",
+          "sha256": "b0def234a3f9f11454e9630cad03f66b08141b41139cdca5096c8f765bf554f9"
+        },
+        {
+          "path": "tests/life-health-and-wishlist.test.mjs",
+          "previous_sha256": "31dce4534221e87e2b0958e42f2d51fde293b8e76815220ed64bf536426aa236",
+          "sha256": "9d11e6952877debfc373e6dab1c3bba57c351b1e000aabc28ccc7fbbc2141a80"
         }
       ]
     }

@@ -107,6 +107,7 @@ test('maintenance page wires live backend readers safely without unsafe HTML sin
   assert.equal(get('maint-kpi-backup').textContent, '2 Backups');
   assert.equal(get('maint-kpi-locks').textContent, '0 aktiv');
   assert.match(get('maint-db-detail').textContent, /42 Fakten/);
+  assert.equal(get('maint-db-badge').textContent, 'Gedächtnisquelle erreichbar');
   assert.equal(get('maint-kpi-sources').textContent, '4 / 4 erreichbar');
 });
 
@@ -139,7 +140,7 @@ test('maintenance page does not count unavailable DB or lock payloads as confirm
     const res = await refreshMaintenanceStatus(doc, fetcher);
     assert.equal(res.okCount, 2);
     assert.equal(get('maint-db-badge').dataset.tone, 'err');
-    assert.notEqual(get('maint-db-badge').textContent, 'bach.db erreichbar');
+    assert.equal(get('maint-db-badge').textContent, 'Nicht verfügbar');
     assert.equal(get('maint-locks-badge').dataset.tone, 'warn');
     assert.equal(get('maint-kpi-locks').textContent, 'Unbekannt');
     assert.equal(get('maint-kpi-sources').textContent, '2 / 4 erreichbar');

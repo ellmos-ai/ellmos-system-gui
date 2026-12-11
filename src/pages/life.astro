@@ -200,7 +200,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           </div>
         </div>
         <div id="user-tasks-container">
-          <p class="loading-state">Lade persönliche Aufgaben aus bach.db...</p>
+          <p class="loading-state">Persönliche Aufgaben werden geladen …</p>
         </div>
       </div>
     </div>
@@ -1070,7 +1070,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         } else {
           const a = document.createElement('a');
           a.href = objUrl;
-          a.download = `ocean-kalender-${_calView}-${dateStr}.${format}`;
+          a.download = `mile201-kalender-${_calView}-${dateStr}.${format}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -1288,7 +1288,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         } else {
           const a = document.createElement('a');
           a.href = objUrl;
-          a.download = `ocean-agenda-${horizon}.${fmt}`;
+          a.download = `mile201-agenda-${horizon}.${fmt}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2254,7 +2254,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
         if (sourceState === 'empty_configured') {
           statusEl.textContent =
-            'Noch keine lokale Datenbank unter ~/.ellmos/health/store.db (MEDIZIN_STORE) angelegt. '
+            'Der lokale Gesundheitsspeicher wurde noch nicht eingerichtet. '
             + 'Klartext-Befunde und Diagnosen werden aus Datenschutzgründen dauerhaft nur lokal über /medizin-daten (CLI) verwaltet.';
         } else {
           statusEl.textContent =

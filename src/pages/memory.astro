@@ -19,7 +19,7 @@ import BachLayout from "../layouts/BachLayout.astro";
       </p>
 
       <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;">
-        <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Datenbank-Bestände (bach.db)</h4>
+        <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);">Bestände des Langzeitgedächtnisses</h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:0.5rem;text-align:center;">
           <div style="padding:0.5rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
             <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="stat-facts">Nicht geprüft</div>
@@ -42,11 +42,11 @@ import BachLayout from "../layouts/BachLayout.astro";
           <div id="memory-search-results" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.5rem;"></div>
         </div>
 
-        <!-- Interaktiver Tabellen-Inspektor & Editor fuer bach.db -->
+        <!-- Tabelleninspektor und Bearbeitung -->
         <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <h4 style="margin:0;font-size:1.05rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-              <span>🔍</span> Fakten und Lessons in bach.db
+              <span>🔍</span> Fakten und Lessons bearbeiten
             </h4>
             <div style="display:flex;gap:0.35rem;">
               <button class="db-tab-btn active" data-dbtab="facts" onclick="switchDbTab('facts')">Fakten</button>

@@ -85,7 +85,8 @@ test('loadHealthSummary renders empty_configured, measured, and cloud_path_forbi
 
   await loadHealthSummary();
   assert.equal(elements['health-energy-summary'].dataset.source, 'empty_configured');
-  assert.match(elements['health-provider-status'].textContent, /~\/\.ellmos\/health\/store\.db/);
+  assert.match(elements['health-provider-status'].textContent, /Der lokale Gesundheitsspeicher wurde noch nicht eingerichtet\./);
+  assert.doesNotMatch(elements['health-provider-status'].textContent, /store\.db|MEDIZIN_STORE/);
   assert.match(elements['health-provider-status'].textContent, /\/medizin-daten/);
 
   const measuredHarness = createDomHarness([

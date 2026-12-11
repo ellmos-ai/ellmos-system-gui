@@ -12,7 +12,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
       <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Wartung (#2485, #2488)</p>
       <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;">🛠️ Wartung, System-Health &amp; Datenbankpflege</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
-        Live-Wartungsansicht: System-Health, SQLite-Datenbankpflege (<code>bach.db</code>), Backups, Lock-Hygiene und Qualitäts-Checkups.
+        Live-Status für das System, Datenbankbestände, Backups, Sperren und Qualitätsprüfungen.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
@@ -57,7 +57,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">🗄️ 2. Datenbankpflege &amp; Backups (bach.db)</h2>
+        <h2 style="margin:0;font-size:1.05rem;">🗄️ 2. Datenbankpflege &amp; Backups</h2>
         <span class="badge" id="maint-db-badge">Wird geprüft…</span>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Tabellenbestände (<code>memory_facts</code>, <code>memory_lessons</code>, <code>memory_working</code>) und Backup-Stand.</p>
@@ -79,7 +79,6 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
         <h2 style="margin:0;font-size:1.05rem;">✅ 4. Qualität, Tests &amp; Use Cases</h2>
-        <span class="badge">ellmos-tests</span>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Vertrags- und Oberflächentests sowie Use-Case-Prüfungen unter Betrieb › Qualität &amp; Tests.</p>
       <a href="/governance/usecases" class="btn btn-secondary btn-sm" style="justify-self:start;">Qualität &amp; Tests öffnen →</a>
