@@ -303,7 +303,7 @@
     "src/pages/inbox.astro": "bbf7ea46658020ff9c3a876a7d5cef373f5f74e602de6c05b35900047bb76d06",
     "src/pages/index.astro": "b407bfcb253059d48199dc61c7a093193f57fd5f787c7e2470eb91914d22352c",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
-    "src/pages/life.astro": "d4b54f07d456e0a181e1256a44f93eac8f79ae501e437c99d0befeb306c3d78e",
+    "src/pages/life.astro": "de3d90267a0967c93a33ab60c5ab53e44e0b919210f50cfbefb2aa5bae454a72",
     "src/pages/maintenance.astro": "e0ce6259b9a295afccb903dd67d13f18d4911fbd5ca09b2b375e03d5389ea09b",
     "src/pages/memory.astro": "6ebbef6e70dd714351ab636055af590c541d945090622ff1e5a703bcce2fc042",
     "src/pages/modules.astro": "07474ec4f13448a8bcaceff051aed6d6537ffeecbd21eb227b4237078d5d1f2c",
@@ -8642,6 +8642,23 @@
           "path": "scripts/page-reads-helpers.mjs",
           "previous_sha256": "8bd25aee381faeb6be469d2e0012fac9ee70a8f804ecc84c22599048bd993691",
           "sha256": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Distinguish unreported Life health counts from explicit zeros while preserving the confirmed empty-store state.",
+      "source_base_commit": "a80e66f13cb62ca6374f94535f6d71ca3ddaf184",
+      "files": [
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "d4b54f07d456e0a181e1256a44f93eac8f79ae501e437c99d0befeb306c3d78e",
+          "sha256": "de3d90267a0967c93a33ab60c5ab53e44e0b919210f50cfbefb2aa5bae454a72"
+        },
+        {
+          "path": "tests/life-health-and-wishlist.test.mjs",
+          "previous_sha256": "9d11e6952877debfc373e6dab1c3bba57c351b1e000aabc28ccc7fbbc2141a80",
+          "sha256": "c15bc9d7561777a83eee2240fa17bd39bcd034294203dfeabe76620835d78263"
         }
       ]
     }

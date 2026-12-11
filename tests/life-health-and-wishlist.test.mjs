@@ -85,6 +85,9 @@ test('loadHealthSummary renders empty_configured, measured, and cloud_path_forbi
 
   await loadHealthSummary();
   assert.equal(elements['health-energy-summary'].dataset.source, 'empty_configured');
+  const emptyMetrics = elements['health-energy-summary'].children[0].children;
+  assert.equal(emptyMetrics[1].children[1].textContent, '0');
+  assert.equal(emptyMetrics[2].children[1].textContent, '0');
   assert.match(elements['health-provider-status'].textContent, /Der lokale Gesundheitsspeicher wurde noch nicht eingerichtet\./);
   assert.doesNotMatch(elements['health-provider-status'].textContent, /store\.db|MEDIZIN_STORE/);
   assert.match(elements['health-provider-status'].textContent, /\/medizin-daten/);
@@ -129,6 +132,26 @@ test('loadHealthSummary renders empty_configured, measured, and cloud_path_forbi
   await cloudHarness.loadHealthSummary();
   assert.equal(cloudHarness.elements['health-energy-summary'].dataset.source, 'unavailable');
   assert.match(cloudHarness.elements['health-provider-status'].textContent, /Cloud-Sync-Pfad/);
+});
+
+test('measured health counts distinguish unreported values from explicit zeroes', async () => {
+  for (const [counts, expected] of [
+    [{}, ['–', '–']],
+    [{upcoming_exams_30d: null, active_entries_count: null}, ['–', '–']],
+    [{upcoming_exams_30d: 0, active_entries_count: null}, ['0', '–']],
+    [{upcoming_exams_30d: null, active_entries_count: 0}, ['–', '0']],
+    [{upcoming_exams_30d: '0', active_entries_count: -1}, ['–', '–']],
+  ]) {
+    const {elements, loadHealthSummary} = createDomHarness([{
+      schema: 'bach.life_overview.v1',
+      health_energy: {status: 'ok', data_source: 'measured', local_only: true, zero_pii: true, ...counts},
+    }]);
+    await loadHealthSummary();
+    const summary = elements['health-energy-summary'];
+    assert.equal(summary.dataset.source, 'measured');
+    const metrics = summary.children[0].children;
+    assert.deepEqual([metrics[1].children[1].textContent, metrics[2].children[1].textContent], expected);
+  }
 });
 
 test('loadFinanceWishlist renders measured wishlist items and empty state via textContent', async () => {
