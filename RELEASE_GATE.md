@@ -1,5 +1,15 @@
 # Release gate: ellmos-system-gui
 
+## Release preparation 0.2.45 — 2026-12-11
+
+| Gate | Required evidence |
+|---|---|
+| Source | Version metadata, README and provenance align with the source through #221 and the production dependency updates from #194. Source tests and independent review bind to the exact candidate. |
+| Static package | Build from a clean checkout with `npm ci`, `npm run build:release` and `scripts/package_release.py`. Verify every archive file against its manifest, the source commit, the MIT license and third-party notices, and the archive SHA-256. |
+| **Consumer smoke and serving** | Run `scripts/consumer_smoke.py` against the extracted archive and the BACH revision responsible for the pin. Run `test_gui_gux_shared_contract.py` and `test_gui_release_integrity.py` against those same bytes. |
+| Dependencies and desktop | Evaluate current production audit findings. The separately released desktop bundle requires its own CI, platform artifacts and signing evidence. |
+| Delivery | Keep the local candidate evidence with the archive. Release publication, consumer pins and installation require their respective gates. |
+
 ## Release evidence 0.2.44 — 2026-12-06
 
 | Item | SOLL | IST (this commit) |
