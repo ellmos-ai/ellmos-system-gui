@@ -11,7 +11,7 @@ Mermaid remains pinned to 11.17.2. Its declared KaTeX range is `^0.16.47`; the r
 
 ## DOMPurify lockfile patch (2026-10-23)
 
-The lockfile resolves Mermaid's existing DOMPurify range to 3.4.17. No direct
+The October update resolved Mermaid's existing DOMPurify range to 3.4.17. The current lockfile resolves that same range to 3.5.1 and covers [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j). No direct
 dependency, override, Mermaid upgrade, or sanitizer configuration change is added.
 The maintainer's [3.4.17 release](https://github.com/cure53/DOMPurify/releases/tag/3.4.17)
 addresses [split shadow-root templates](https://github.com/advisories/GHSA-cg2g-xh64-v4q7),
@@ -31,3 +31,12 @@ connects to a consumer API or downloads a browser. It fails on missing browser
 output or any failed case. Normal Node tests also check the installed sanitizer,
 lockfile integrity, unchanged Mermaid/KaTeX pins and strict/theme configuration.
 A source or audit result does not update already installed consumer archives.
+
+## SVG dependency chain (2026-12-11)
+
+Astro 7.5.0 includes SVGO 4.1.0, whose published CSS dependencies still
+resolve to an affected css-what version. The override applies only to SVGO's
+branch of the dependency tree and pins css-select to 7.0.0 and css-what to 8.1.0.
+See [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4),
+[GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and
+[GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff).

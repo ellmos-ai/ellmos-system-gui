@@ -548,21 +548,30 @@ function lineIconSvg(id: string): string {
       if (state.schema !== 'ellmos-system-gui.brand.v1') return;
       if (typeof state.label !== 'string' || typeof state.product !== 'string'
           || typeof state.logo_text !== 'string') return;
-      const currentName = value => /^(?:open[ -]?ocean|ellmos(?: system gui)?|system gui)$/i.test(value.trim()) ? 'mile201' : value.trim();
+      const currentName = value => {
+        const name = value.trim();
+        if (/^bach\s*(?:\(legacy\)|legacy)$/i.test(name)) return 'mile200 (Legacy)';
+        return /^(?:bach(?:\s*\/\s*ocean\s+gui)?|ocean(?:\s*·\s*bach)?|open[ -]?ocean|ellmos(?: system gui)?|system gui)$/i.test(name)
+          ? 'mile201' : name;
+      };
       const label = currentName(state.label);
       const product = currentName(state.product);
       if (!label || !product || label.length > 48 || product.length > 48) return;
       document.getElementById('gui-brand-label').textContent = label;
       document.querySelectorAll('[data-gui-brand-label]').forEach(el => { el.textContent = label; });
       document.querySelectorAll('[data-gui-brand-product]').forEach(el => { el.textContent = product; });
-      document.title = document.title.replace(/ \| mile201$/, '') + ' | ' + product;
+      document.title = document.title === 'mile201'
+        ? product : document.title.replace(/ \| mile201$/, '') + ' | ' + product;
       const icon = document.getElementById('gui-brand-icon');
-      icon.textContent = state.logo_text;
+      const logoText = currentName(state.logo_text);
       const img = document.getElementById('gui-brand-image');
-      if (typeof state.logo_path === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(state.logo_path)
-          && !state.logo_path.includes('..')) {
+      const renamed = label !== state.label.trim() || product !== state.product.trim() || logoText !== state.logo_text.trim();
+      icon.textContent = renamed ? '◆' : logoText;
+      const logoPath = renamed ? '/favicon.png' : state.logo_path;
+      if (renamed || (typeof logoPath === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(logoPath)
+          && !logoPath.includes('..'))) {
         img.onerror = () => { img.hidden = true; icon.hidden = false; };
-        img.src = state.logo_path;
+        img.src = logoPath;
         img.hidden = false;
         icon.hidden = true;
       }

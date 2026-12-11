@@ -1,7 +1,7 @@
 [package]
 name = "ellmos-system-gui-desktop"
 version = "0.2.44"
-description = "Desktop consumer of the shared BACH and Ocean GUI"
+description = "Desktop app for mile201"
 edition = "2021"
 license = "MIT"
 publish = false

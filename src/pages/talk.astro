@@ -439,7 +439,7 @@ import BackButton from "../components/BackButton.astro";
         if (stateTitle) {
           stateTitle.textContent = active
             ? "Modus: Live-Duplex aktiv (Mikrofon-Stream verbunden)"
-            : "Modus: Bereit (Wake-Word: „Hey Buddha“ / „Hey Ocean“)";
+            : "Modus: Bereit";
         }
         toggleBtn.textContent = active ? "Live-Duplex beenden" : "Live-Duplex starten";
         if (window.bachUpdateTalkConfig) {
@@ -567,7 +567,7 @@ import BackButton from "../components/BackButton.astro";
           }
           if (stateTitle && !active) {
             stateTitle.textContent = wakeAvail
-              ? `Modus: Bereit (Wake-Word: „${wakewordInput?.value || "Hey Buddha"}“)`
+              ? "Modus: Bereit · Aktivierungswort verfügbar"
               : "Modus: Bereit (Push-to-Talk · Wake-Word nicht installiert)";
           }
         })

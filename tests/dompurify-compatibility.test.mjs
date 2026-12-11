@@ -17,14 +17,14 @@ test('Mermaid resolves the patched DOMPurify within its existing declared range'
   assert.equal(manifest.overrides?.mermaid?.dompurify, undefined);
   assert.equal(lock.packages['node_modules/mermaid'].dependencies.dompurify, '^3.3.3');
   const installed = JSON.parse(readFileSync(resolve(dirname(mermaidRequire.resolve('dompurify')), '../package.json'), 'utf8'));
-  assert.equal(installed.version, '3.4.17');
+  assert.equal(installed.version, '3.5.1');
   assert.equal(lock.packages['node_modules/dompurify'].version, installed.version);
 });
 
 test('the patched sanitizer has an exact registry tarball and integrity pin', () => {
   const sanitizer = lock.packages['node_modules/dompurify'];
-  assert.equal(sanitizer.resolved, 'https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz');
-  assert.equal(sanitizer.integrity, 'sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==');
+  assert.equal(sanitizer.resolved, 'https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz');
+  assert.equal(sanitizer.integrity, 'sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==');
   assert.equal(manifest.overrides?.mermaid?.katex, '0.18.7');
   assert.equal(lock.packages['node_modules/katex'].version, '0.18.7');
 });
