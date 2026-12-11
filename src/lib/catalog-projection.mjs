@@ -148,6 +148,8 @@ function itemRecord(item) {
   return {
     id: item.id, type: item.type, name: item.name, aliases: item.aliases, description: item.description, descriptionI18n, version: item.version,
     category: item.category, status: item.status, visibility: item.visibility, repository: item.repository,
+    ...(item.type === 'module' && item.id === 'roshambo' && item.public_archive_url === 'https://github.com/ellmos-ai/roshambo'
+      ? {publicArchiveUrl: item.public_archive_url} : {}),
     pin: {commit: item.pin.commit, contentHash: item.pin.content_hash, sourceVersion: item.pin.source_version, verified: item.pin.verified},
     provides: item.provides, requires: item.requires, optional: item.optional, relations,
     measured: {installed: item.measured.installed, runtimeActive: item.measured.runtime_active,

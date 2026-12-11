@@ -65,6 +65,7 @@ export function moduleCard(catalog, item) {
     key: 'module:' + item.id, id: item.id, name: item.name, description: item.description, descriptionI18n: item.descriptionI18n, version: item.version, area: item.category,
     status: statusClass(item.status), statusRaw: item.status, visibility: visibilityLabel(item), isPublic: isPublic(item),
     repoUrl: safeRepoUrl(item), git: gitSnapshot(item.git), measured: measuredSummary(item), links: capabilityLinks(catalog, item),
+    ...(item.publicArchiveUrl ? {publicArchiveUrl: item.publicArchiveUrl} : {}),
   };
 }
 
@@ -151,6 +152,7 @@ function entry(catalog, item) {
   return {
     key: item.type + ':' + item.id, type: item.type, kind: item.type === 'module' ? 'Modul' : 'Satellit', id: item.id, name: item.name,
     org: moduleOrg(item), visibility: visibilityLabel(item), isPublic: isPublic(item), column: item.category,
+    ...(item.publicArchiveUrl ? {publicArchiveUrl: item.publicArchiveUrl} : {}),
     provides: item.provides.length, requires: item.requires.length + item.optional.length, git: gitSnapshot(item.git), description: item.description, descriptionI18n: item.descriptionI18n,
   };
 }
