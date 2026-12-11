@@ -5,7 +5,7 @@ export const INVENTORY_SOURCES = [
   {kind: 'plugins', label: 'Plugins', route: '/api/capabilities/plugins/inventory', href: '/skills/plugins', schema: 'bach.capability-inventory.v1', field: 'items'},
   {kind: 'mcp', label: 'MCP-Verbindungen', route: '/api/capabilities/mcp/connections', href: '/skills/mcp', schema: 'bach.capability-inventory.v1', field: 'items'},
   {kind: 'software', label: 'Software', route: '/api/capabilities/software', href: '/skills/software', schema: 'bach.capability-inventory.v1', field: 'items'},
-  {kind: 'ocean', label: 'Ocean-Module und Quellen', route: '/api/capabilities/ocean', href: '/skills/ocean', schema: 'bach.capability-inventory.v1', field: 'items'},
+  {kind: 'ocean', label: 'mile201-Module und Quellen', route: '/api/capabilities/ocean', href: '/skills/ocean', schema: 'bach.capability-inventory.v1', field: 'items'},
 ];
 const STABLE_COMPONENT_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 
