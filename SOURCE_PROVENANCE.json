@@ -260,12 +260,12 @@
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
     "src/lib/gemini-avatar-assets.mjs": "72f30b9af1c0374ab30aef6cdb5f5a662af8d4f9448ff86596e0b6fd607e115a",
     "src/lib/i18n.mjs": "726aded8be4e35e10363ad7fccb85f5e4b041db2639884d67a65c4f9ef76e5ab",
-    "src/lib/installation-updates-model.mjs": "cf48d1d068e69c4c441dd19910e232d8604082a55221ad7bb312292612227794",
+    "src/lib/installation-updates-model.mjs": "46bae6878c9fb38f473b9b67bd76dc98bd11f58f7e4e7a3e4f449c9fd2c4a208",
     "src/lib/model-sockets-ui.mjs": "1325abb9e163348b3542e906ab5fa16e7b905a2ad10332369db5245f6c0a7379",
     "src/lib/model-sockets.mjs": "ad170a078e00f8347c31daa2915cb3b6db2bf729bfae8101ecf1cfc2fabd1e74",
     "src/lib/navigation-route-inventory.mjs": "619425d5a43f5e2075f4639724add2d906ba76cbe0b846c183a47fb16f462bd2",
     "src/lib/settings-connections.mjs": "1ef6196556c70917058cc243b6f5609468743feb49de219f42d3aec2be960955",
-    "src/lib/subscription-agents-client.mjs": "b0aa643ebadcc1b5f88671d75795982dcf6136d0a5b37879fe64a6b3fa85e1ab",
+    "src/lib/subscription-agents-client.mjs": "bb2076aef558d18b25357b4e46707c9bd61c9fe70bea0724304f6d06621b69de",
     "src/lib/task-assignment.mjs": "63336acb07ccba520890503e7ec4399a466d70f07ac6156f02c5cd86d05a2bcc",
     "src/lib/task-filters.mjs": "ad5a3404af703c2ada4f8c406c60777ead14f27d7a4dc5bb74fb28cc4f4a6a64",
     "src/lib/task-hindrances.mjs": "d4742b8c504f82c1ef7a3a531ee835963f596c5d9938ef33e561306201e77e10",
@@ -328,7 +328,7 @@
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
     "src/scripts/blueprint-studio.mjs": "af402794b132392de5f1a85369824f9c64991e1c3f32023c84808ec13c1047c7",
     "src/scripts/domain-studio.mjs": "5aed1658c09b34dd7cbbc33d215c1debe9e73ded0921c2c31f999f6cfeb6d60f",
-    "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
+    "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
     "src/styles/main.css": "5b5fba38c92f84622792030734e8579168972b6a02a0f1b492fdf03cef85bafb",
@@ -8273,6 +8273,48 @@
           "path": "tests/chat-warmup-ui.test.mjs",
           "previous_sha256": "2519f968f1d698a0d96c1a1d1c8a57c02496521238fc0858f9fc2410a43ab84a",
           "sha256": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Read native mile201 GUI capabilities without using route discovery as operation authority",
+      "source_base_commit": "e481c3ea063d06b0cbe2be87438b689d8c1b8003",
+      "files": [
+        {
+          "path": "src/lib/governance-readers.mjs",
+          "previous_sha256": "a125475b3e43fe87072cf00076451cf50af45e0856a5fefc94ffae652dfc875a",
+          "sha256": "5a28e154a2b0216f11b7e96b6dc34be97608e4b12ee0bef4ea72955e933340f7"
+        },
+        {
+          "path": "src/lib/gui-capabilities.mjs",
+          "previous_sha256": null,
+          "sha256": "f26119e2227995d2fe19c874acdae97748f2eeba2f15ce38fdd692828ffbbe3c"
+        },
+        {
+          "path": "src/lib/installation-updates-model.mjs",
+          "previous_sha256": "cf48d1d068e69c4c441dd19910e232d8604082a55221ad7bb312292612227794",
+          "sha256": "46bae6878c9fb38f473b9b67bd76dc98bd11f58f7e4e7a3e4f449c9fd2c4a208"
+        },
+        {
+          "path": "src/lib/subscription-agents-client.mjs",
+          "previous_sha256": "b0aa643ebadcc1b5f88671d75795982dcf6136d0a5b37879fe64a6b3fa85e1ab",
+          "sha256": "bb2076aef558d18b25357b4e46707c9bd61c9fe70bea0724304f6d06621b69de"
+        },
+        {
+          "path": "src/scripts/governance-reader.mjs",
+          "previous_sha256": "584d13867373f2a80ab997cf32c948e8f0150d5ee5f93fb0b0a88e85aa54dfd8",
+          "sha256": "24826b622d1a6451b9f3e5c45ea7736d4c323fa428b9c98fb97ae954efa80892"
+        },
+        {
+          "path": "src/scripts/installation-updates.mjs",
+          "previous_sha256": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
+          "sha256": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77"
+        },
+        {
+          "path": "tests/gui-capabilities.test.mjs",
+          "previous_sha256": null,
+          "sha256": "00d9608c4bd6566d086da27e1173a07fcd06aab278bab9cfbd6255d331cfcb35"
         }
       ]
     }

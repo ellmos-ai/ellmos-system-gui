@@ -151,18 +151,26 @@ export function mountCapabilities() {
     if (result.state === 'loading') { state.textContent = 'Capabilities werden gelesen …'; return; }
     if (!result.model) { state.textContent = failureText(result); return; }
     state.textContent = 'Capabilities-Antwort geladen; Laufzeit separat ausgewiesen.';
-    const {kit, policy, observedAt} = result.model;
-    const rows = [
-      ['Beobachtet', show(observedAt)],
+    const {kit, policy, observedAt, nativeFacts, nativePolicyReadDeclared} = result.model;
+    const kitRows = nativeFacts.length ? nativeFacts : [
       ['Kit geprüft', show(kit.verified)],
       ['Kit-Version', show(kit.version)],
       ['Kit-Quellcommit', show(kit.revision)],
+    ];
+    const policyRows = nativeFacts.length ? [
+      ['Policy-Adapter registriert', show(policy?.adapter_registered)],
+      ['Policy-Paket erkannt', policy?.available === true ? 'Ja' : policy?.available === false ? 'Nein' : UNKNOWN],
+      ['Policy-Lesezugriff', nativePolicyReadDeclared === true ? 'Route deklariert, Zugriff nicht geprüft'
+        : nativePolicyReadDeclared === false ? 'Nicht angeboten' : UNKNOWN],
+      ['Paket-Grundcode', show(policy?.reason_code)],
+    ] : [
       ['Policy-Adapter registriert', show(policy?.adapter_registered)],
       ['Policy-Provider verfügbar', show(policy?.available)],
       ['Policy-Laufzeit verifiziert', show(policy?.runtime_verified)],
       ['Provider-Grundcode', show(policy?.reason_code)],
       ['Provider-Beobachtung', show(policy?.observed_at)],
     ];
+    const rows = [['Beobachtet', show(observedAt)], ...kitRows, ...policyRows];
     for (const [key, value] of rows) { add(meta, 'dt', key); add(meta, 'dd', value); }
     setCapRaw(result.payload);
   });

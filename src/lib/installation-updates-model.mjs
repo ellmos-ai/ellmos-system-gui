@@ -1,3 +1,5 @@
+import {capabilityProvider} from './gui-capabilities.mjs';
+
 export const INVENTORY_SOURCES = [
   {kind: 'skills', label: 'Skills', route: '/api/capabilities/skills/library', href: '/skills', schema: 'bach.skill-library.v1', field: 'skills'},
   {kind: 'plugins', label: 'Plugins', route: '/api/capabilities/plugins/inventory', href: '/skills/plugins', schema: 'bach.capability-inventory.v1', field: 'items'},
@@ -8,9 +10,7 @@ export const INVENTORY_SOURCES = [
 const STABLE_COMPONENT_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 
 export function isCapabilitiesDocument(value) {
-  return Boolean(value && typeof value === 'object'
-    && value.schema === 'ellmos.gui.capabilities.v1'
-    && Array.isArray(value.endpoints));
+  return capabilityProvider(value) !== null && Array.isArray(value.endpoints);
 }
 
 export function hasAdvertisedReadRoute(capabilities, route) {

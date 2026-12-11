@@ -1,3 +1,5 @@
+import {capabilityProvider} from './gui-capabilities.mjs';
+
 const CAPABILITIES_URL = '/api/gui/capabilities';
 const BLUEPRINTS_URL = '/api/agent-studio/blueprints';
 const SKILLS_URL = '/api/capabilities/skills/library';
@@ -5,7 +7,6 @@ const COMPOSE_URL = '/api/agent-studio/subscription-agents/compose';
 const REQUEST_SCHEMA = 'bach.subscription-agent-onboarding.request.v1';
 const PREVIEW_SCHEMA = 'bach.subscription-agent-onboarding.preview.v1';
 const SKILL_SCHEMA = 'bach.skill-library.v1';
-const CAPABILITIES_SCHEMA = 'ellmos.gui.capabilities.v1';
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const SAFE_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
@@ -52,12 +53,13 @@ async function readResponse(response) {
 }
 
 export function declarationState(payload) {
-  if (!isObject(payload) || payload.schema !== CAPABILITIES_SCHEMA || !Array.isArray(payload.endpoints))
+  const provider = capabilityProvider(payload);
+  if (!provider || !Array.isArray(payload.endpoints))
     return 'unknown';
   const matches = payload.endpoints.filter(item => isObject(item)
     && item.method === 'POST' && item.path === COMPOSE_URL);
   if (matches.length !== 1) return matches.length === 0 ? 'unavailable' : 'unknown';
-  if (matches[0].available === true) return 'available';
+  if (matches[0].available === true) return provider === 'bach' ? 'available' : 'unknown';
   if (matches[0].available === false) return 'unavailable';
   return 'unknown';
 }
