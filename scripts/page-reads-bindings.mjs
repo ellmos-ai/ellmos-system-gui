@@ -45,6 +45,8 @@ export const BINDINGS = {
   'src/lib/prompt-library.mjs#createPromptClient@1': ['GET /api/prompt-library/{id}'],
   'src/lib/prompt-library.mjs#createPromptClient@2': ['PUT /api/prompt-library/{id}'],
   'src/lib/prompt-library.mjs#createPromptClient@3': ['DELETE /api/prompt-library/{id}'],
+  // Chat's cache-disabled transport uses only the prompt client's list and detail methods.
+  'src/scripts/chat-page.mjs#initialize@1': ['GET /api/prompt-library', 'GET /api/prompt-library/{id}'],
   // INVENTORY_SOURCES[i].route in installation-updates-model.mjs
   'src/scripts/installation-updates.mjs#loadSource@1': [
     'GET /api/capabilities/skills/library', 'GET /api/capabilities/plugins/inventory', 'GET /api/capabilities/mcp/connections',

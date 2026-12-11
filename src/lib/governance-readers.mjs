@@ -12,15 +12,6 @@ export function readTab(search = '') {
   return TABS.includes(tab) ? tab : 'status';
 }
 
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
-
-export function isLocalLockMasterOrigin(locationLike) {
-  if (!locationLike || typeof locationLike !== 'object') return false;
-  const {hostname, protocol} = locationLike;
-  if (typeof hostname !== 'string' || typeof protocol !== 'string') return false;
-  return LOOPBACK_HOSTS.has(hostname.toLowerCase()) && (protocol === 'http:' || protocol === 'https:');
-}
-
 export function registryQuery(filters = {}) {
   const query = new URLSearchParams();
   for (const key of ['scope', 'consumer', 'query']) {

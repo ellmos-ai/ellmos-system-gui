@@ -477,6 +477,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   </dialog>
 
   <style>
+    :global(.task-lease-events) { margin-top:.4rem; overflow-wrap:anywhere; }
+    :global(.task-lease-events summary) { cursor:pointer; font-size:.875rem; }
+    :global(.task-lease-events p), :global(.task-lease-events ul) { margin:.35rem 0; }
+    :global(.task-lease-events ul) { padding-inline-start:1rem; }
     :global(.worker-queue-details) {font-size:.8rem;line-height:1.45;margin:.5rem 0;color:var(--text);overflow-wrap:anywhere}
     :global(details.worker-queue-details summary) {cursor:pointer;font-weight:600}
     :global(.worker-queue-details p), :global(.worker-queue-details li) {margin:.3rem 0}
@@ -650,10 +654,11 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <script>import '../../lib/agent-avatar-browser.mjs';import '../../lib/ticket-symbol.mjs';import '../../lib/worker-queue-browser.mjs';import '../../lib/worker-selection-policy.mjs';import '../../scripts/agent-color.mjs';import * as AgentOverview from '../../lib/agent-overview.mjs';import {providerRequestStatusText} from '../../lib/provider-request-status.mjs';import {providerFailureSummary} from '../../lib/provider-failure.mjs';import * as TaskReturns from '../../lib/task-returns.mjs';import * as AgentTile from '../../lib/agent-tile.mjs';import * as UiIcons from '../../lib/ui-icons.mjs';import * as LivingAgentGroups from '../../lib/living-agent-groups.mjs';import {sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError} from '../../lib/chat-client.mjs';import {loadSessionPage,loadSession} from '../../lib/transcript-history.mjs';window.BachTaskReturns=TaskReturns;window.BachAgentOverview=AgentOverview;window.BachAgentTile=AgentTile;window.BachUiIcons=UiIcons;window.BachLivingAgentGroups=LivingAgentGroups;window.BachProviderRequestStatus=providerRequestStatusText;window.BachProviderFailureSummary=providerFailureSummary;window.BachChatModalTools={sendChatMessage,describeSendError,forkSession,resumeWorker,describeWorkerResume,describeWorkerResumeError,newChatId,ChatSendError,loadSessionPage,loadSession};</script>
   <script>
     import {installWorkerTaskInventoryBrowser} from '../../lib/worker-task-inventory.mjs';
-    import {taskTimelineView} from '../../lib/task-timeline.mjs';
+    import {loadTaskLeaseEvents, taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
     installWorkerTaskInventoryBrowser();
     window.BachTaskTimelineView = taskTimelineView;
+    window.BachLoadTaskLeaseEvents = loadTaskLeaseEvents;
     window.BachInspectTaskContinuation = inspectTaskContinuation;
     window.BachParseTaskId = parseTaskId;
   </script>
@@ -2047,22 +2052,89 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     }
 
     // ── LIVE-AKTIVITÄT & TIMELINE ──
+    const leaseEventTime = new Intl.DateTimeFormat('de-DE', {dateStyle:'short', timeStyle:'medium'});
+    const leaseEventMessages = {
+      device_required: 'Geräteanmeldung erforderlich.',
+      task_missing: 'Aufgabe nicht gefunden.',
+      source_missing: 'Lease-Quelle fehlt.',
+      unavailable: 'Lease-Quelle derzeit nicht verfügbar.',
+    };
+
+    function taskLeaseDetails(taskId) {
+      const details = coreElement('details', '', 'task-lease-events');
+      const summary = coreElement('summary', 'Lease-Verlauf');
+      summary.setAttribute('aria-label', 'Lease-Verlauf für Aufgabe #' + taskId);
+      const status = coreElement('p', '', 'text-muted');
+      status.setAttribute('role', 'status');
+      const events = document.createElement('ul');
+      events.hidden = true;
+      details.append(summary, status, events);
+      let loading = false;
+      details.addEventListener('toggle', async () => {
+        if (!details.open || loading) return;
+        loading = true;
+        events.hidden = true;
+        events.replaceChildren();
+        status.textContent = 'Lease-Verlauf wird geladen …';
+        const result = await window.BachLoadTaskLeaseEvents(taskId);
+        loading = false;
+        if (!details.isConnected) return;
+        if (result.state !== 'available') {
+          status.textContent = leaseEventMessages[result.state];
+        } else if (!result.events.length) {
+          status.textContent = 'Keine bestätigten Lease-Erwerbe für diese Aufgabe.';
+        } else {
+          status.textContent = result.hasMore ? 'Die 50 jüngsten Lease-Erwerbe' :
+            (result.events.length === 1 ? 'Ein Lease-Erwerb' : result.events.length + ' Lease-Erwerbe');
+          for (const event of result.events) {
+            const time = coreElement('time', leaseEventTime.format(new Date(event.occurredAt)));
+            time.dateTime = event.occurredAt;
+            const item = coreElement('li', 'Lease erworben · ');
+            item.append(time, ' · BACH-Aufgabenhistorie');
+            events.append(item);
+          }
+          events.hidden = false;
+        }
+      });
+      return details;
+    }
+
+    let activityRequest = 0;
     async function refreshActivity() {
       const tbody = document.getElementById('activity-tbody');
+      const request = ++activityRequest;
       try {
         const response = await fetch('/api/system/core-agents/timeline');
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
+        if (request !== activityRequest) return;
         if (data.schema !== 'bach.agent-timeline.v1' || !Array.isArray(data.events)) throw new Error('Timeline-Antwort ungültig');
         document.getElementById('activity-count').textContent = data.events.length + ' jüngste Ereignisse';
-        tbody.replaceChildren();
         if (!data.events.length) {
           const row = document.createElement('tr');
           const cell = coreElement('td', 'Noch keine Session- oder Task-Ereignisse.');
-          cell.colSpan = 5; row.append(cell); tbody.append(row);
+          cell.colSpan = 5; row.append(cell); tbody.replaceChildren(row);
+          return;
         }
-        for (const event of data.events) {
+        const keys = data.events.map(event => JSON.stringify(event));
+        const incoming = new Set(keys);
+        const previous = new Map();
+        for (const row of Array.from(tbody.rows)) {
+          if (!incoming.has(row.timelineKey) || previous.has(row.timelineKey)) row.remove();
+          else previous.set(row.timelineKey, row);
+        }
+        let next = tbody.firstElementChild;
+        for (const [index, event] of data.events.entries()) {
+          const key = keys[index];
+          const existing = previous.get(key);
+          if (existing) {
+            previous.delete(key);
+            if (existing !== next) tbody.insertBefore(existing, next);
+            next = existing.nextElementSibling;
+            continue;
+          }
           const row = document.createElement('tr');
+          row.timelineKey = key;
           const stamp = Date.parse(event.timestamp || '');
           const time = Number.isFinite(stamp) ? new Date(stamp).toLocaleString('de-DE') : 'Zeit unbekannt';
             const view = window.BachTaskTimelineView?.(event);
@@ -2072,6 +2144,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
               link.href = view.href;
               link.textContent = view.description;
               descriptionCell.append(link);
+              if (view.taskId <= 2_147_483_647) descriptionCell.append(taskLeaseDetails(view.taskId));
             } else {
               descriptionCell.textContent = view?.description || (event.status === 'error'
                 ? 'Workerfehler · Grund nicht klassifiziert'
@@ -2080,9 +2153,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             row.append(coreElement('td', time), coreElement('td', event.slot_id || event.source || 'System'),
               descriptionCell, coreElement('td', event.model_id || event.backend_id || '—'),
               coreElement('td', event.status || 'unknown'));
-          tbody.append(row);
+          tbody.insertBefore(row, next);
         }
       } catch (_error) {
+        if (request !== activityRequest) return;
         const row = document.createElement('tr');
         const cell = coreElement('td', 'Timeline derzeit nicht verfügbar.');
         cell.colSpan = 5; row.append(cell); tbody.replaceChildren(row);

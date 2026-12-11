@@ -24,10 +24,10 @@
     "package-lock.json": "65194d1d901d860cc35e682960e5f5540eee9335c88f2e15590712a4cfd7bc82",
     "package.json": "43d944df37df198e02b22bd348ccf9651e3309ca64f27a9483f7d816d83b74ed",
     "public/device-fetch.js": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-    "public/page-reads.v1.json": "0859e8c1638b34194cb38256460fb093841166d92ce1ff9dcc6b2f7dcb14dbd5",
+    "public/page-reads.v1.json": "ce71c23c1c48b55340eba1319eab4d8a973af9309bc00488ce22e4c5c49a49bb",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
-    "scripts/page-reads-bindings.mjs": "a72d65a74f3f7f072707548ba375576c932611b95eb688709336e26450d4bbf3",
+    "scripts/page-reads-bindings.mjs": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
     "scripts/release-manifest.mjs": "7dccd793be667056f137d4f44f9c7068c512bcb3160162a8549e97916bfe6b28",
     "scripts/release-source.mjs": "f3d0f6e9d5904d0f04b43122d60e8c531dd6db90ba5ca7488988cc4b9ce9b747",
     "scripts/verify-navigation-routes.mjs": "d56d3191c946f52409e82b2335b30aa01f031409b65ef0309c5bb7db75aba621",
@@ -283,12 +283,12 @@
     "src/pages/agenten/blueprints.astro": "ddd80c001d719bf1789f898b809bfdc615e2787612a1d4745e5fdcc03358ae31",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "e26133048420cc1d0da0e17cdd2efcac6b2c1b6aa4b94a8a5b2cf3aa03f0fc14",
+    "src/pages/agenten/running.astro": "fa5914b3caa747f45517a5c33e750069e4ee1c04fb9ba604581e61616a639b33",
     "src/pages/agenten/sessions.astro": "ee647b30c35d394c2e12eab0e2b7bff4486eacc690473e608085473a1af9920c",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "91176a22e039d30b4dfb84126439f827ea0903233724b14c18a6c95d74fdb919",
     "src/pages/ati.astro": "13d996a58db3398554e4cbf2b5951867f98471c8d71295886f6248e426df4c86",
-    "src/pages/chat.astro": "b62b709f8e8dc2351fac9dd9f7fa6a79f841cb74fb1870fc1b4840e449ba04a3",
+    "src/pages/chat.astro": "e48beb96e44bae989cf51fea16105a481b50b9615c6381bdac0b35bd8e2fb9aa",
     "src/pages/connectors.astro": "193bbba5e7a616562bfe059f2f84f2e020c4ae812f67ad14b44d4781585bd710",
     "src/pages/daemon.astro": "d027b8b2f72f417b4438fc7229becfe307ef47c3d68cf839fa083a19c594a390",
     "src/pages/denkarium.astro": "1094dbea038bc026ebda80e5a9a0259b3244600d3e9d6509fb6dc397f4751f81",
@@ -296,7 +296,7 @@
     "src/pages/financial.astro": "c45ca23d731145f943f0bad14051b49d0a25a916004f53f914397f335669040b",
     "src/pages/gesundheit.astro": "8f403313e4b0717b0d011597b3719b98174678c97a64f22e1308c77aa71a61e8",
     "src/pages/governance/funk.astro": "d2a3f8e17500ddf44376f3e53e431425508ce7694e570ffb2860498fcd86b76c",
-    "src/pages/governance/index.astro": "cb0bf02333a388937f87fe022c88ca26e58201ef15c6ebd7703cccb856190898",
+    "src/pages/governance/index.astro": "f8314d3d861d8fca93c84747a6667cef1f9155009756e5bd84969366e3de2d5d",
     "src/pages/governance/logs.astro": "2031045f8242fc6dca677be99f0cf84160fafe0f01166d27f994896c7c742842",
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
     "src/pages/help.astro": "59984517b59010c6a98ae64d2c916ad3625797964362baf63b3d798aa31f777d",
@@ -306,7 +306,7 @@
     "src/pages/life.astro": "af3a9247f0102fb5578d4f561c320e36ad733e3f85bfd305de701f7641612e22",
     "src/pages/maintenance.astro": "def361593caa729dc4d4e279c3b29af44f08b7ac98b6ed85f32e0bd3a781c8c5",
     "src/pages/memory.astro": "e9e1c137cc9caabec2d78f20b690a95063dcaf16c5a4e6389a565b9822be7fab",
-    "src/pages/modules.astro": "863d5466fc3911427ed191b2458e7a65b08d8a2d24e58730f3a56b4418878c96",
+    "src/pages/modules.astro": "17b03c6e669926e48353689bd6e771c330be2b1ba3f618970ae12d15cc6d0fd9",
     "src/pages/notizen.astro": "55f9b57e345d574794d67a458184128d6f675dfbe4b212b1d2770d4ff4cd7865",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
@@ -331,7 +331,7 @@
     "src/scripts/installation-updates.mjs": "c47fbc690de7d4ffb6d2e4a014726445082c1a8b4cdd777546ddaa0919a19f03",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "3796b33e77cc08a76a0c75773ee19db603fd9e18a37f262379dc750850560507",
+    "src/styles/main.css": "5b5fba38c92f84622792030734e8579168972b6a02a0f1b492fdf03cef85bafb",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "1825ffa78a03e37d98a3f2450b772846aa1e1d16667164f8cb28a0f7857afb63",
@@ -388,11 +388,11 @@
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
-    "src/lib/chat-client.mjs": "9edda0e21291e52d8103ead5f8957b264e5e96fc3478e5710011292b09bd83c9",
+    "src/lib/chat-client.mjs": "3e6b8c621180a7370eed8b818c38cd298e4d47acdf0277c4b73cac7add6f0cf4",
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
-    "src/scripts/chat-page.mjs": "bd47a441a30a6ad158e0de7af274e38129396fbc8bca5af4c914e8f551a99651",
+    "src/scripts/chat-page.mjs": "8ca7177479ded027cd2026d3b0e7077a56f406fcb00da8734588fb59a18fcc8d",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "c81608768904029fea06fa699711291ef357acdfe4eb278b769b81ba25cb02b1",
+    "tests/route-contract.test.mjs": "3327093260beff106aff4724ec41deb3617768532041fe1415b70f687375191f",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "2519f968f1d698a0d96c1a1d1c8a57c02496521238fc0858f9fc2410a43ab84a",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -435,7 +435,7 @@
     "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c",
     "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
-    "src/lib/task-timeline.mjs": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166"
+    "src/lib/task-timeline.mjs": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -8032,6 +8032,231 @@
           "path": "src/pages/talk.astro",
           "previous_sha256": "2dc4244701318b79b7297807a82c1010f6ae3524a86a330ec3281ef7e7edb9db",
           "sha256": "f001a4d429c78ddc98f5629ce6c32e6ecf769f43addd33f146cda5db9a2e8f6e"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "scope": "Show task-scoped lease acquisition in Running on demand. The page uses the optional BACH task history read or the Ocean task-scoped relay. It shows availability independently of the rest of the activity timeline.",
+      "source_base_commit": "8b2c623aeefad84a45f3a1fb953a81524b8e61e0",
+      "files": [
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "e26133048420cc1d0da0e17cdd2efcac6b2c1b6aa4b94a8a5b2cf3aa03f0fc14",
+          "sha256": "fa5914b3caa747f45517a5c33e750069e4ee1c04fb9ba604581e61616a639b33"
+        },
+        {
+          "path": "src/lib/task-timeline.mjs",
+          "previous_sha256": "9035a274d9d94279032eae2f3cd203d39a3b1846ef874ddaf1fa47c8e1f20166",
+          "sha256": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "0859e8c1638b34194cb38256460fb093841166d92ce1ff9dcc6b2f7dcb14dbd5",
+          "sha256": "be9f20a14f5ad2bf3ef88fb7d7de64e20caf5df5cb7b1cba0bb607fca18e294c"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "c81608768904029fea06fa699711291ef357acdfe4eb278b769b81ba25cb02b1",
+          "sha256": "2fa8423c00ca64d897341d8e4846887c6354a3d2116c515c5256b9b11d4e7fcb"
+        },
+        {
+          "path": "tests/fixtures/backend-routes.v1.json",
+          "previous_sha256": "ff2e36cb57f6566e7098cac94501e04a20b737b83b3046dd164412439fd1e45e",
+          "sha256": "d9093fbe89b92d5ba4cd06e92543bfb1df8e4f5f033f74fcc1abd337893609c6"
+        },
+        {
+          "path": "tests/task-timeline.test.mjs",
+          "previous_sha256": "d7c49294ea4ab77d6337fe607ce8e417b3a9558eb44beb2e502235e11dedf549",
+          "sha256": "09872e0e68969c4145c0160d7fcd1540056e4ecfd804ecf930a7981b93187532"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "scope": "Integrate the verified narrow module and governance layouts",
+      "source_base_commit": "a68ca35cc25709faa743aab21229a27777a0c450",
+      "files": [
+        {
+          "path": "src/pages/governance/index.astro",
+          "previous_sha256": "cb0bf02333a388937f87fe022c88ca26e58201ef15c6ebd7703cccb856190898",
+          "sha256": "f8314d3d861d8fca93c84747a6667cef1f9155009756e5bd84969366e3de2d5d"
+        },
+        {
+          "path": "src/pages/modules.astro",
+          "previous_sha256": "863d5466fc3911427ed191b2458e7a65b08d8a2d24e58730f3a56b4418878c96",
+          "sha256": "17b03c6e669926e48353689bd6e771c330be2b1ba3f618970ae12d15cc6d0fd9"
+        },
+        {
+          "path": "src/styles/governance.css",
+          "previous_sha256": "76c8a18587b30a261e60f44956b45b89f083b8f2f74be08df3034f2eb057e774",
+          "sha256": "aa24e6f6d086cb32352e7c4f60e6a000c21b22e9098925f2e0403f614bfa8c21"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "scope": "Keep asynchronous chat responses in the initiating conversation view",
+      "source_base_commit": "fe0854af0ee4f3711455bb18fa62b87eea5adcb1",
+      "files": [
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "bd47a441a30a6ad158e0de7af274e38129396fbc8bca5af4c914e8f551a99651",
+          "sha256": "cfc08fae12946a6fe42b7038cec4991a9b78cf80de7d64075fe48dfa59fbb790"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Keep the chat composer writable at narrow viewport widths",
+      "source_base_commit": "7f173c42a3b9d104d103276e93e2ba78ddd676c2",
+      "files": [
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "b62b709f8e8dc2351fac9dd9f7fa6a79f841cb74fb1870fc1b4840e449ba04a3",
+          "sha256": "c02840013b008ba3809d59c54f8631db474017dc038a23e4323281efce80ce70"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Keep shared header controls inside a narrow viewport",
+      "source_base_commit": "162b208a5ed4aa38f851382e40d064a6436d7621",
+      "files": [
+        {
+          "path": "src/styles/main.css",
+          "previous_sha256": "3796b33e77cc08a76a0c75773ee19db603fd9e18a37f262379dc750850560507",
+          "sha256": "5b5fba38c92f84622792030734e8579168972b6a02a0f1b492fdf03cef85bafb"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Search verified saved chat titles through their paged history",
+      "source_base_commit": "29c0cf1522e49d717c9a96758f3bb6502727e087",
+      "files": [
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "c02840013b008ba3809d59c54f8631db474017dc038a23e4323281efce80ce70",
+          "sha256": "cbfb74502bd349d3cbb15cbcfc1d10c7cc3325cdc64eddedfaa328f783b360ea"
+        },
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "cfc08fae12946a6fe42b7038cec4991a9b78cf80de7d64075fe48dfa59fbb790",
+          "sha256": "6628cb60f4b36b83238f50c048e22eeb79e05a1429a9e4d45c4a216c126cd8bc"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Open the newest selected-slot transcript while title search continues",
+      "source_base_commit": "39d468d0392270d26350461fd904053738d58581",
+      "files": [
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "6628cb60f4b36b83238f50c048e22eeb79e05a1429a9e4d45c4a216c126cd8bc",
+          "sha256": "471e1ac3ec7f1dfe9c2e63dbecee6370692ec8b69401278eafe230edd8c0edc9"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Allow a new personal chat to choose an operator-verified local model",
+      "source_base_commit": "e77fc70dcdb4c4a51d6d1c8c7dbbfed679e619a1",
+      "files": [
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "cbfb74502bd349d3cbb15cbcfc1d10c7cc3325cdc64eddedfaa328f783b360ea",
+          "sha256": "22155ce74e7f68cfeedf787ffa09b6df150469184abc49b451a1da26b4bb230e"
+        },
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "471e1ac3ec7f1dfe9c2e63dbecee6370692ec8b69401278eafe230edd8c0edc9",
+          "sha256": "0f770b3e4a8b65a45dbb63173e9b0b520adc73551cf6f3701656104ff0ae71c6"
+        },
+        {
+          "path": "src/lib/chat-client.mjs",
+          "previous_sha256": "9edda0e21291e52d8103ead5f8957b264e5e96fc3478e5710011292b09bd83c9",
+          "sha256": "3e6b8c621180a7370eed8b818c38cd298e4d47acdf0277c4b73cac7add6f0cf4"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Keep the integrated lock table available when a dedicated lock view is absent",
+      "source_base_commit": "7b8d510fd347e69f6495f7f1a39c594fd6788648",
+      "source_change_commit": "0ccff917d2b55865c3e9d915d28d5bc4bd842db7",
+      "files": [
+        {
+          "path": "src/lib/governance-readers.mjs",
+          "previous_sha256": "d7a1216c17d3f653879f5082779bcd66933660fdc878a193794854e9a88a5a7b",
+          "sha256": "a125475b3e43fe87072cf00076451cf50af45e0856a5fefc94ffae652dfc875a"
+        },
+        {
+          "path": "src/pages/governance/sperren.astro",
+          "previous_sha256": "8d58b1e6cafb8ce19a797bd8d7852ccbaff34a3a72c0f09190932d3b15601600",
+          "sha256": "4d1d367ef5c13eacf7c69bcd99df15d8eebed0c989a90697622c64836f3279d7"
+        },
+        {
+          "path": "src/scripts/governance-reader.mjs",
+          "previous_sha256": "c12f0fbf9df6789d0e3361e788c540292af1640a56a117ab5664ae5b333939f0",
+          "sha256": "584d13867373f2a80ab997cf32c948e8f0150d5ee5f93fb0b0a88e85aa54dfd8"
+        },
+        {
+          "path": "tests/governance-sperren.browser.test.mjs",
+          "previous_sha256": "d7aca3185bbe46c30b73785e79cb97b70600fe3c6ecbaf405ecf4bf2a260d2a7",
+          "sha256": "f5d01be17fa8c8898b36906629ef8972fc240845fb427480c5451f35dae5126f"
+        },
+        {
+          "path": "tests/governance-subpages.test.mjs",
+          "previous_sha256": "6bf99b11b1ffec84ac850660b190cfbf69023f2f376ff0e9b14745d46de0898e",
+          "sha256": "22c8ab50e2e25dba58b4d5c79bde90c15c023220364b03f3ac247ac1b71a1cc7"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Insert entries from the shared prompt library into chat drafts",
+      "source_base_commit": "0ccff917d2b55865c3e9d915d28d5bc4bd842db7",
+      "source_change_commit": "f4d8fc3d00bd71a2e7aabb21ff1ab98f41e90890",
+      "files": [
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "22155ce74e7f68cfeedf787ffa09b6df150469184abc49b451a1da26b4bb230e",
+          "sha256": "e48beb96e44bae989cf51fea16105a481b50b9615c6381bdac0b35bd8e2fb9aa"
+        },
+        {
+          "path": "src/scripts/chat-page.mjs",
+          "previous_sha256": "0f770b3e4a8b65a45dbb63173e9b0b520adc73551cf6f3701656104ff0ae71c6",
+          "sha256": "8ca7177479ded027cd2026d3b0e7077a56f406fcb00da8734588fb59a18fcc8d"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Declare the optional chat prompt reads and record the readiness model query parameter",
+      "source_base_commit": "397fd73d998c13a02520566f6b734e1a0753d550",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "be9f20a14f5ad2bf3ef88fb7d7de64e20caf5df5cb7b1cba0bb607fca18e294c",
+          "sha256": "ce71c23c1c48b55340eba1319eab4d8a973af9309bc00488ce22e4c5c49a49bb"
+        },
+        {
+          "path": "scripts/page-reads-bindings.mjs",
+          "previous_sha256": "a72d65a74f3f7f072707548ba375576c932611b95eb688709336e26450d4bbf3",
+          "sha256": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Describe the optional consumer route without tying it to a particular downstream implementation revision",
+      "files": [
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "2fa8423c00ca64d897341d8e4846887c6354a3d2116c515c5256b9b11d4e7fcb",
+          "sha256": "3327093260beff106aff4724ec41deb3617768532041fe1415b70f687375191f"
         }
       ]
     }

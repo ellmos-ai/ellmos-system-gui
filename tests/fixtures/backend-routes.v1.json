@@ -58,6 +58,7 @@
     "GET /api/agent-history/sessions",
     "GET /api/agent-history/sessions/{}",
     "GET /api/agent-history/tasks",
+    "GET /api/agent-history/tasks/{}/lease-events",
     "GET /api/agent-studio/blueprints",
     "GET /api/agent-studio/blueprints/{}/revisions",
     "GET /api/agent-studio/blueprints/{}/revisions/diff",

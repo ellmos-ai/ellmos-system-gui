@@ -76,7 +76,7 @@ import BachLayout from "../layouts/BachLayout.astro";
           ];
           boundGrid.innerHTML = entries.map((item) => `
             <div style="padding:0.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+              <div class="module-entry-header">
                 <strong>${item.id}</strong>
                 <span class="badge">${item.bound ? '✅ Gebunden' : '⚠️ Offline'}</span>
               </div>
@@ -94,7 +94,7 @@ import BachLayout from "../layouts/BachLayout.astro";
         );
         contractsGrid.innerHTML = filtered.map((c) => `
           <div style="padding:0.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <div class="module-entry-header">
               <strong>#${c.task_id} · ${c.module_id}</strong>
               <span class="badge">7/7 Schritte ✅</span>
             </div>
@@ -121,3 +121,28 @@ import BachLayout from "../layouts/BachLayout.astro";
     })();
   </script>
 </BachLayout>
+
+<style>
+  .modules-page {
+    overflow-wrap: anywhere;
+  }
+
+  .card-header,
+  .modules-page :global(.module-entry-header) {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .card-header > *,
+  .modules-page :global(.grid > *) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .modules-page :global(.module-entry-header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+</style>
