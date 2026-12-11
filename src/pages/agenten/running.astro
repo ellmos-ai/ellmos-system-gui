@@ -2090,7 +2090,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             const time = coreElement('time', leaseEventTime.format(new Date(event.occurredAt)));
             time.dateTime = event.occurredAt;
             const item = coreElement('li', 'Lease erworben · ');
-            item.append(time, ' · BACH-Aufgabenhistorie');
+            item.append(time, ' · Aufgabenhistorie');
             events.append(item);
           }
           events.hidden = false;
