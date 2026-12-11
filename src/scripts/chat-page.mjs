@@ -275,6 +275,11 @@ function initialize() {
   }
 
   // ---- opening and continuing a stored session
+  let sessionRead = null;
+  function cancelSessionRead() {
+    sessionRead?.controller.abort();
+    sessionRead = null;
+  }
   function setActions(row) {
     const bar = $('chat-session-bar'); bar.replaceChildren();
     if (!row) { bar.hidden = true; return; }
@@ -288,15 +293,18 @@ function initialize() {
     if (mode === 'worker') act('Worker fortsetzen', () => continueWorker(row));
     if (mode === 'none') bar.append(node('span', 'Dieser Verlauf ist nur zum Lesen.', 'text-muted'));
   }
-  async function openSession(id) {
+  function openSession(id) {
     const epoch = ++state.epoch;
     hideModelChoices();
-    const composerWasEnabled = !input.disabled;
-    const previousHint = input.placeholder;
+    const composerWasEnabled = sessionRead?.pending ? sessionRead.composerWasEnabled : !input.disabled;
+    const previousHint = sessionRead?.pending ? sessionRead.previousHint : input.placeholder;
+    cancelSessionRead();
+    const controller = new AbortController();
+    const read = {controller, composerWasEnabled, previousHint, pending: null};
+    sessionRead = read;
     setComposer(false, 'Verlauf wird geladen …');
     setStatus('Verlauf wird geladen …');
-    try {
-      const data = await loadSession(id);
+    read.pending = loadSession(id, null, {signal: controller.signal}).then(data => {
       if (epoch !== state.epoch) return;
       const row = {id, name: data.name, chat_id: data.chat_id ?? '', source: data.chat_source ?? 'system', archived: data.archived === true, created_at: data.created_at};
       state.viewing = row;
@@ -309,13 +317,14 @@ function initialize() {
       else setComposer(false, 'Zum Weiterschreiben „Als neuen Chat fortsetzen“ wählen oder links „Neuer Chat“.');
       setStatus('Verlauf geladen: ' + data.messages.filter(m => m.role !== 'tool').length + ' sichtbare Nachrichten.');
       renderList();
-    } catch (error) {
+    }).catch(error => {
       if (epoch === state.epoch) {
         setComposer(composerWasEnabled, previousHint);
         if (composerWasEnabled) refreshModelChoices();
         setStatus('Verlauf nicht verfügbar: ' + error.message, true);
       }
-    }
+    }).finally(() => { read.pending = null; });
+    return read.pending;
   }
   async function continueAsFork(row) {
     const epoch = state.epoch;
@@ -346,6 +355,7 @@ function initialize() {
   }
   function startNewChat(model) {
     closeQuickPrompts();
+    cancelSessionRead();
     state.epoch++; state.pendingSlotEpoch = null; state.viewing = null; state.chatId = newChatId(state.slot); remember();
     state.requestedModel = model;
     setActions(null); greeting(); setComposer(true); setStatus('Neuer Chat im Steckplatz „' + state.slot + '“.'); renderList(); input.focus();
@@ -354,43 +364,76 @@ function initialize() {
 
   // ---- sending
   const pendingChats = new Set();
+  let draftRevision = 0;
+  input.addEventListener('input', () => { draftRevision++; });
   function syncSendButton() {
     sendBtn.disabled = input.disabled || pendingChats.has(state.chatId);
   }
   async function send(text) {
-    const targetChatId = state.chatId, targetSlot = state.slot, epoch = state.epoch;
+    const targetChatId = state.chatId, targetSlot = state.slot, targetSnapshotId = state.viewing?.id, epoch = state.epoch;
     if (!targetChatId || pendingChats.has(targetChatId) || input.disabled || !text) return;
-    const isCurrent = () => state.epoch === epoch && state.chatId === targetChatId;
+    const isCurrentChat = () => !input.disabled && state.chatId === targetChatId &&
+      (targetSnapshotId === undefined || state.viewing?.id === targetSnapshotId);
+    const submittedDraft = input.value, submittedRevision = ++draftRevision;
     pendingChats.add(targetChatId);
     syncSendButton();
     const retry = log.querySelector('.chat-bubble-error'); retry?.remove();
-    bubble('user', 'Du', text);
+    const sent = bubble('user', 'Du', text);
     setStatus('Sende Nachricht …');
     try {
-      const answer = await sendChatMessage(text, targetChatId, {
-        model: state.requestedModel,
-        onReadiness: readiness => {
-          if (isCurrent() && (readiness.load_required === true || readiness.readiness_state === 'startable')) {
-            setStatus('Buddha wird gestartet; die erste Antwort kann länger dauern.');
+      let answer, failure;
+      try {
+        answer = await sendChatMessage(text, targetChatId, {
+          model: state.requestedModel,
+          onReadiness: readiness => {
+            if (state.epoch === epoch && isCurrentChat() && (readiness.load_required === true || readiness.readiness_state === 'startable')) {
+              setStatus('Buddha wird gestartet; die erste Antwort kann länger dauern.');
+            }
+          },
+        });
+      } catch (error) {
+        if (!(error instanceof ChatSendError)) throw error;
+        failure = error;
+      }
+      if (!failure && draftRevision === submittedRevision && input.value === submittedDraft && submittedDraft.trim() === text) {
+        input.value = '';
+      }
+      // The selected snapshot may have changed while the POST was in flight.
+      while (sessionRead?.pending) await sessionRead.pending;
+      if (!isCurrentChat()) return;
+      const currentEpoch = state.epoch;
+      if (failure) {
+        const attempted = log.contains(sent) ? sent : bubble('user', 'Du', text);
+        const again = node('button', 'Erneut senden', 'btn btn-secondary btn-sm'); again.type = 'button';
+        const shown = bubble('error', 'Fehler', describeSendError(failure), again);
+        shown.setAttribute('role', 'alert');
+        again.addEventListener('click', () => {
+          if (state.epoch !== currentEpoch || !isCurrentChat() || pendingChats.has(targetChatId)) return;
+          attempted.remove(); shown.remove(); send(text);
+        });
+        setStatus('Senden fehlgeschlagen.', true);
+        return;
+      }
+      if (log.contains(sent)) {
+        bubble('assistant', targetSlot, answer);
+      } else {
+        // Reopening replaced the optimistic turn. Read the committed transcript so
+        // a turn already present in the new snapshot is displayed only once.
+        try {
+          const data = await loadSession(state.viewing.id, null, {signal: sessionRead?.controller.signal});
+          if (state.epoch !== currentEpoch || !isCurrentChat()) return;
+          if (data.chat_id !== targetChatId) throw new Error('Chat-Kennung nicht bestätigt.');
+          renderMessages(data.messages);
+        } catch (error) {
+          if (state.epoch === currentEpoch && isCurrentChat()) {
+            setStatus('Antwort empfangen. Verlauf konnte nicht aktualisiert werden: ' + error.message, true);
+            refreshList();
           }
-        },
-      });
-      if (!isCurrent()) return;
-      bubble('assistant', targetSlot, answer);
+          return;
+        }
+      }
       setStatus('Antwort empfangen.');
-      if (input.value.trim() === text) input.value = '';
       refreshList();
-    } catch (error) {
-      if (!(error instanceof ChatSendError)) throw error;
-      if (!isCurrent()) return;
-      const again = node('button', 'Erneut senden', 'btn btn-secondary btn-sm'); again.type = 'button';
-      const shown = bubble('error', 'Fehler', describeSendError(error), again);
-      shown.setAttribute('role', 'alert');
-      again.addEventListener('click', () => {
-        if (!isCurrent() || pendingChats.has(targetChatId)) return;
-        shown.previousElementSibling?.remove(); shown.remove(); send(text);
-      });
-      setStatus('Senden fehlgeschlagen.', true);
     } finally {
       pendingChats.delete(targetChatId);
       syncSendButton();
@@ -435,6 +478,7 @@ function initialize() {
   });
   slotSelect.addEventListener('change', () => {
     hideModelChoices();
+    cancelSessionRead();
     state.pendingSlotEpoch = ++state.epoch;
     state.slot = slotSelect.value;
     state.slotFilter = slotSelect.value;
@@ -472,7 +516,10 @@ function initVoice() {
     recognition.onresult = event => {
       let transcript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
-      if (input && transcript) input.value = transcript;
+      if (input && transcript) {
+        input.value = transcript;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+      }
     };
     recognition.onend = () => { listening = false; voiceBtn?.setAttribute('aria-pressed', 'false'); if (statusEl) statusEl.textContent = 'Diktat beendet (ellmos-voice-io).'; };
   }
