@@ -416,8 +416,8 @@
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
     "src/components/SkillKeeper.astro": "fcb88be6967ecfe71b5efb92e47213cff10aef23069e925cbf91ed814c639c71",
     "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
-    "src/lib/ocean-system-ui.mjs": "f59da021cb4f67e7b63b146419b77e873b83cafedf43cf00dfbc9b2420a3e826",
-    "src/lib/ocean-system.mjs": "d9dff168c6db4917f65f4ea2549185bab9bc1b0a75ed4abd758d7b29c23bf78d",
+    "src/lib/ocean-system-ui.mjs": "58897da32ca548bcd12ee4b1903bf64bec4559e510aee2c081fa220a5ca539e6",
+    "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "0c4c6e8d95c6aa2fe810b5404603c0f83afbc0ea6639e982f186163de64a41f7",
     "tests/capability-board-mcp-list.browser.test.mjs": "cc62ff2cc1e56196e1c811a155f95eb639dea7bd8f89d6631b80ad845b694f18",
     "tests/capability-board-mcp-list.test.mjs": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
@@ -427,7 +427,7 @@
     "tests/memory-map-default.test.mjs": "99462ecf5e51621cece5cec84616eaed303e36ec86575936a460d3b53aabc054",
     "tests/ocean-module-list.browser.test.mjs": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
-    "tests/ocean-system.test.mjs": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
+    "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
     "tests/pb25-items-1-4-10-12.test.mjs": "389a2c63a77d95675daf2de1ddf5d32e86ec2dcc5c83ade80e593e9a0038b9c3",
     "tests/agent-roles-tab.browser.test.mjs": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
@@ -8315,6 +8315,33 @@
           "path": "tests/gui-capabilities.test.mjs",
           "previous_sha256": null,
           "sha256": "00d9608c4bd6566d086da27e1173a07fcd06aab278bab9cfbd6255d331cfcb35"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Show the verified public Roshambo competition archive beside the active module source",
+      "source_base_commit": "712420fa7cd54b0d761d1d7a66d8f5e860417441",
+      "files": [
+        {
+          "path": "src/lib/catalog-projection.mjs",
+          "previous_sha256": "a9aca9a2a5fce42ec6e50763774c976eb33742c8150041c4c3cfb14037d226ac",
+          "sha256": "05eddb3bae29cb0633475c9c8f188bb6dd6f081b1892e268b12669b24d4b2b34"
+        },
+        {
+          "path": "src/lib/ocean-system-ui.mjs",
+          "previous_sha256": "f59da021cb4f67e7b63b146419b77e873b83cafedf43cf00dfbc9b2420a3e826",
+          "sha256": "58897da32ca548bcd12ee4b1903bf64bec4559e510aee2c081fa220a5ca539e6"
+        },
+        {
+          "path": "src/lib/ocean-system.mjs",
+          "previous_sha256": "d9dff168c6db4917f65f4ea2549185bab9bc1b0a75ed4abd758d7b29c23bf78d",
+          "sha256": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41"
+        },
+        {
+          "path": "tests/ocean-system.test.mjs",
+          "previous_sha256": "7ee08163f26f98fc3f6a80d7404d4696b7a4045898dcd90e2c0aa78aac47831e",
+          "sha256": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332"
         }
       ]
     }
