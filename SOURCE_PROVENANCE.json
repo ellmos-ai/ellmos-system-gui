@@ -405,11 +405,11 @@
     "tests/abort-notice-settings.browser.test.mjs": "265e2d42036b275b1b7fcaed81f1a2823953e262b8d18963a6a40c7006f102cd",
     "tests/help-audit.test.mjs": "49650eb3d28b8d89ba809c053a79a10592432009ec5deb291ec9f22bc80bab79",
     "tests/life-finance-summary.test.mjs": "c87ed0a461c0830d4356fdb7799adb97cdabc49ac24182db506ffff2a338bc5e",
-    "src/lib/report-session.mjs": "005cd51bc14b39f19de212755229b6626d8f91d321b43db2d27cb9009ee5ed65",
+    "src/lib/report-session.mjs": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1",
     "src/scripts/foerderplaner-page.mjs": "8ac91ceab9ee0d70ddde74875ccc736407a50eb07a90fa3ee4bb55050733f995",
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
     "tests/foerderplaner.browser.test.mjs": "62193adb7c88a27256b91ab7dd9b54017c8c88d6ebe28ac0d0c590eaf8c5b338",
-    "tests/report-session.test.mjs": "6dff6dbd56efc964bb7bd2df7d3e2433e5a9ffa17a0b22624ffa161ff5ecda2a",
+    "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
     "src/pages/system/ocean.astro": "1f1ac89b86bc049db792e046a5cd8a618356ae470ea2d91fb6093854ef99c83a",
     "THIRD_PARTY_LICENSES.md": "3ad4d7b6b11db09954f353240cf5a1b61fdb2aa29701d3c321869f2bcbb485d0",
     "src/components/MemoryModelDiagram.astro": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
@@ -8609,6 +8609,28 @@
         {
           "path": "tests/ocean-host-status.test.mjs",
           "sha256": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Show local report guidance as dependent on a configured installation and scope the legacy terminal command to mile200 help.",
+      "source_base_commit": "98f557e0f4613866a3dd22ae81016965702365dd",
+      "files": [
+        {
+          "path": "src/lib/report-session.mjs",
+          "previous_sha256": "005cd51bc14b39f19de212755229b6626d8f91d321b43db2d27cb9009ee5ed65",
+          "sha256": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1"
+        },
+        {
+          "path": "src/pages/foerderplaner.astro",
+          "previous_sha256": "636058b531593876f678fd56a59072db032f5a494f0977b4fe215ce7131aafe7",
+          "sha256": "07960d2508cfce28ad50657be9504f0a07b5b0e778462ef8f5955f0c2dcc111d"
+        },
+        {
+          "path": "tests/report-session.test.mjs",
+          "previous_sha256": "6dff6dbd56efc964bb7bd2df7d3e2433e5a9ffa17a0b22624ffa161ff5ecda2a",
+          "sha256": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea"
         }
       ]
     }
